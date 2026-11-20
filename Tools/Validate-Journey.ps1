@@ -1,4 +1,4 @@
-param([string]$UnityEditorPath = 'C:/Program Files/Unity 2022.3.62f1/Editor')
+﻿param([string]$UnityEditorPath = 'C:/Program Files/Unity 2022.3.62f1/Editor')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 Push-Location -LiteralPath $projectRoot
@@ -28,7 +28,7 @@ try {
     & $dotnet $compiler '@Logs/JourneyValidation/editor.rsp'
     if ($LASTEXITCODE -ne 0) { throw 'Editor C# compilation failed.' }
     $testOptions = @($options | Where-Object { $_ -match '^[-/]' -and $_ -notmatch '(^-out:|^-target:)' })
-    $testOptions += @('-target:exe', '-out:"Logs/JourneyValidation/JourneyLogicTests.exe"', '-r:"Logs/JourneyValidation/Assembly-CSharp.dll"', '"Tests/JourneyLogicTests.cs"', '"Tests/LifeEventLogicTests.cs"', '"Tests/JourneyPrefabLogicTests.cs"')
+    $testOptions += @('-target:exe', '-out:"Logs/JourneyValidation/JourneyLogicTests.exe"', '-r:"Logs/JourneyValidation/Assembly-CSharp.dll"', '"Tests/JourneyLogicTests.cs"', '"Tests/LifeEventLogicTests.cs"', '"Tests/JourneyPrefabLogicTests.cs"', '"Tests/JourneyDemonLogicTests.cs"')
     $testOptions | Set-Content -LiteralPath Logs/JourneyValidation/tests.rsp -Encoding utf8
     & $dotnet $compiler '@Logs/JourneyValidation/tests.rsp'
     if ($LASTEXITCODE -ne 0) { throw 'Logic test compilation failed.' }

@@ -1,36 +1,63 @@
 using UnityEngine;
 
+// Boss-owned water, never a player weapon. Physical height stays on the shared ground plane;
+// only the art is offset into the lane. Lane filtering happens before any collision can hurt the player.
 public class JourneyProjectile : MonoBehaviour
 {
-    JourneyBossController target;
-    float lifetime;
-    public void Initialize(JourneyBossController boss, Sprite sprite)
+    public int LaneIndex { get; private set; }
+    public bool IsDangerous => isActiveAndEnabled && hitbox != null && hitbox.enabled;
+    JourneyDemonAttack owner;
+    LifeJourneySession journey;
+    BoxCollider2D hitbox;
+    Rigidbody2D body;
+    float speed, lifetime;
+
+    public void Initialize(LifeJourneySession session, JourneyDemonAttack attack, Sprite sprite, int lane, float travelSpeed, float height)
     {
-        target = boss;
-        var renderer = gameObject.AddComponent<SpriteRenderer>();
-        renderer.sprite = sprite;
-        renderer.sortingOrder = 10;
+        journey = session;
+        owner = attack;
+        LaneIndex = lane;
+        speed = Mathf.Max(1, travelSpeed);
+        body = gameObject.AddComponent<Rigidbody2D>();
+        body.bodyType = RigidbodyType2D.Kinematic;
+        body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        hitbox = gameObject.AddComponent<BoxCollider2D>();
+        hitbox.isTrigger = true;
+        hitbox.size = new Vector2(0.9f, Mathf.Max(0.2f, height));
+        var art = new GameObject("Water art");
+        art.transform.SetParent(transform, false);
+        art.transform.localPosition = new Vector3(0, lane * (PlayerController.Instance != null ? PlayerController.Instance.LaneSpacing : 1.25f), 0);
+        var visual = art.AddComponent<SpriteRenderer>();
+        visual.sprite = sprite;
+        visual.sortingLayerID = SortingLayer.NameToID("item");
+        visual.sortingOrder = 13;
+        visual.color = Color.white;
         if (sprite != null)
-            transform.localScale = Vector3.one * (0.35f / Mathf.Max(sprite.bounds.size.x, 0.01f));
+            art.transform.localScale = new Vector3(1.25f / Mathf.Max(0.01f, sprite.bounds.size.x), Mathf.Max(0.55f, height) / Mathf.Max(0.01f, sprite.bounds.size.y), 1);
     }
-
-    void Update()
+    void FixedUpdate()
     {
-        var journey = LifeJourneySession.Instance;
-        if (journey == null || !journey.IsPlaying)
-            return;
-        lifetime += Time.deltaTime;
-        if (target == null || !target.IsAlive || lifetime > 3)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        transform.position = Vector3.MoveTowards(transform.position, target.transform.position, 18 * Time.deltaTime);
-        if (Vector3.Distance(transform.position, target.transform.position) <= 0.7f)
-        {
-            target.TakeHit(1);
-            Destroy(gameObject);
-        }
+        if (journey == null || !journey.IsPlaying || body == null) return;
+        lifetime += Time.fixedDeltaTime;
+        body.MovePosition(body.position + Vector2.left * speed * Time.fixedDeltaTime);
+        var player = PlayerController.Instance;
+        if (owner == null || lifetime > 4 || (player != null && transform.position.x < player.transform.position.x - 8))
+            Dispose();
     }
+    void OnTriggerEnter2D(Collider2D other) { Touch(other); }
+    void OnTriggerStay2D(Collider2D other) { Touch(other); }
+    void Touch(Collider2D other)
+    {
+        var player = other.GetComponentInParent<PlayerController>();
+        if (owner == null || player == null || player.LaneIndex != LaneIndex || journey == null || !journey.IsPlaying) return;
+        owner.Touch(other);
+        Dispose();
+    }
+    void Dispose()
+    {
+        if (hitbox != null) hitbox.enabled = false;
+        gameObject.SetActive(false);
+        Destroy(gameObject);
+    }
+    void OnDisable() { if (hitbox != null) hitbox.enabled = false; }
 }

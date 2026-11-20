@@ -7,7 +7,7 @@ public class LifeJourneySession : MonoBehaviour
 {
     public static LifeJourneySession Instance { get; private set; }
     public LifeJourneySettings Settings { get; private set; }
-    public JourneySaveData Save { get; private set; }
+    public JourneyRunState Run { get; private set; }
     public JourneyState State { get; private set; } = JourneyState.Menu;
     public LifeStageProfile Profile { get; private set; }
     public int StageIndex { get; private set; } = -1;
@@ -15,17 +15,19 @@ public class LifeJourneySession : MonoBehaviour
     public bool IsStageScene => StageIndex >= 0 && Profile != null;
     public bool IsPlaying => IsStageScene && State == JourneyState.Playing;
     public bool EncounterActive => IsPlaying && Encounter != null && Encounter.IsPresent;
-    public float DurationScale => Save != null && Save.shortJourney ? Settings.shortJourneyScale : 1;
+    public float DurationScale => 1;
     public JourneyUI UI { get; private set; }
     public LifeEventDirector Events { get; private set; }
     public LifeCourseGenerator Course { get; private set; }
     public JourneyEncounterDirector Encounter { get; private set; }
     public JourneyBossController Boss => Encounter != null ? Encounter.Actor : null;
-    public bool EncounterResolved => !IsStageScene || Profile.demon == MindDemon.None || (Save != null && (Save.demonMask & (1 << StageIndex)) != 0);
+    public bool EncounterResolved => !IsStageScene || Profile.demon == MindDemon.None || (Run != null && (Run.demonMask & (1 << StageIndex)) != 0);
     // Compatibility entry point for the original player and validation code.
     public bool BossDefeated => EncounterResolved;
 
-    float saveTimer;
+    float debugProgress;
+    int restartStageToBegin = -1;
+    public bool IsTestRun { get; private set; }
     float deathTimer;
     bool resuming;
     Coroutine resumeCountdown;
@@ -55,9 +57,12 @@ public class LifeJourneySession : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         Settings = LifeJourneySettings.Load();
-        Save = JourneySave.Load();
+        Run = null;
         UI = gameObject.AddComponent<JourneyUI>();
         Events = gameObject.AddComponent<LifeEventDirector>();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        gameObject.AddComponent<JourneyDebugTools>();
+#endif
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
@@ -89,8 +94,14 @@ public class LifeJourneySession : MonoBehaviour
         Encounter = null;
         Progress = 0;
         Profile = IsValidStage(StageIndex) ? Settings.stages[StageIndex] : null;
+        HideLegacyInterface(scene);
+        JourneyLegacyIsolation.Apply(scene);
+        Events.Routes.ResetForStage();
         if (Profile == null)
         {
+            restartStageToBegin = -1;
+            Run = null;
+            IsTestRun = false;
             State = JourneyState.Menu;
             Time.timeScale = 1;
             UI.ShowMenu();
@@ -98,24 +109,24 @@ public class LifeJourneySession : MonoBehaviour
         }
 
         // Opening a stage directly in the editor starts a fresh session for that stage.
-        if (Save == null || Save.stageIndex != StageIndex || Save.finished)
-            Save = new JourneySaveData
+        if (Run == null || Run.stageIndex != StageIndex || Run.finished)
+        {
+            IsTestRun = Application.isEditor || Debug.isDebugBuild;
+            Run = new JourneyRunState
             {
                 stageIndex = StageIndex,
                 completedStages = (1 << StageIndex) - 1,
                 routeSeed = NewRouteSeed()
             };
-        Save.checkpointSegment = Mathf.Min(Save.checkpointSegment, JourneyRoutePlan.SegmentCount(Profile, DurationScale) - 2);
+        }
         SetState(JourneyState.Introduction);
         presentation = Camera.main != null ? Camera.main.gameObject.AddComponent<JourneyPresentation>() : null;
-        HideLegacyInterface(scene);
-        JourneyLegacyIsolation.Apply(scene);
         var encounterRoot = new GameObject("Journey Encounters");
         SceneManager.MoveGameObjectToScene(encounterRoot, scene);
         Encounter = encounterRoot.AddComponent<JourneyEncounterDirector>();
         Encounter.Initialize(this);
-        UI.ShowIntroduction(Profile);
-        Persist();
+        if (restartStageToBegin == StageIndex) UI.ShowLoading();
+        else UI.ShowIntroduction(Profile);
     }
 
     static void HideLegacyInterface(Scene scene)
@@ -136,12 +147,19 @@ public class LifeJourneySession : MonoBehaviour
     {
         if (Settings == null)
             return;
+        // Wait for the new scene's Start callbacks to finish building the course
+        // and initializing player abilities, then begin a restart without another intro.
+        if (restartStageToBegin == StageIndex && State == JourneyState.Introduction && loading == null
+            && Course != null && PlayerController.Instance != null && PlayerController.Instance.Profile == Profile)
+        {
+            restartStageToBegin = -1;
+            BeginStage();
+        }
         if (IsStageScene && Input.GetKeyDown(KeyCode.Escape))
             TogglePause();
         if (IsPlaying)
         {
-            Save.elapsedSeconds += Time.deltaTime;
-            saveTimer += Time.deltaTime;
+            Run.elapsedSeconds += Time.deltaTime;
             if (Course != null)
             {
                 Progress = Course.Progress;
@@ -149,8 +167,6 @@ public class LifeJourneySession : MonoBehaviour
                     CompleteStage();
             }
 
-            if (saveTimer >= 15)
-                Persist();
         }
 
         if (State == JourneyState.Dying)
@@ -188,6 +204,12 @@ public class LifeJourneySession : MonoBehaviour
     public void RegisterCourse(LifeCourseGenerator course)
     {
         Course = course;
+        course.gameObject.AddComponent<JourneyLaneGuide>();
+        if (debugProgress > 0)
+        {
+            course.SeekProgress(debugProgress);
+            debugProgress = 0;
+        }
         Progress = course.Progress;
     }
 
@@ -206,58 +228,50 @@ public class LifeJourneySession : MonoBehaviour
         if (State != JourneyState.Introduction)
             return;
         SetState(JourneyState.Playing);
-        if (Events.RestorePending()) return;
         UI.ShowHUD();
         UI.Notify(Profile.Controls, 7);
     }
 
-    public void NewJourney(bool shortJourney)
+    public void NewJourney()
     {
-        if (loading != null)
-            return;
-        Save = new JourneySaveData
-        {
-            shortJourney = shortJourney,
-            routeSeed = NewRouteSeed()
-        };
-        JourneySave.Write(Save);
+        if (loading != null) return;
+        IsTestRun = false;
+        restartStageToBegin = -1;
+        debugProgress = 0;
+        Run = new JourneyRunState { routeSeed = NewRouteSeed() };
         LoadStage(0);
     }
 
-    public void ContinueJourney()
+    // Serialized legacy button adapters always start a new life.
+    public void NewJourney(bool ignored) => NewJourney();
+
+    public void RestartCurrentStage()
     {
-        if (loading != null)
-            return;
-        Save = JourneySave.Load();
-        if (Save == null)
-        {
-            NewJourney(false);
-            return;
-        }
-
-        if (Save.finished)
-        {
-            SetState(JourneyState.Ending);
-            UI.ShowEnding();
-            return;
-        }
-
-        LoadStage(Save.stageIndex);
+        if (!IsStageScene || !IsValidStage(StageIndex) || loading != null || State == JourneyState.Loading
+            || State == JourneyState.Dying || State == JourneyState.Dead) return;
+        int stage = StageIndex;
+        restartStageToBegin = stage;
+        debugProgress = 0;
+        Run = new JourneyRunState { stageIndex = stage, routeSeed = NewRouteSeed(), completedStages = (1 << stage) - 1 };
+        LoadStage(stage);
     }
 
-    public void RetryCheckpoint()
+    public bool DebugEnterStage(int stage, float progress = 0)
     {
-        if (State != JourneyState.Dead && State != JourneyState.Paused)
-            return;
-        Persist();
-        LoadStage(StageIndex);
+        if ((!Application.isEditor && !Debug.isDebugBuild) || !IsValidStage(stage) || loading != null) return false;
+        IsTestRun = true;
+        restartStageToBegin = -1;
+        debugProgress = Mathf.Clamp(progress, 0, 0.99f);
+        Run = new JourneyRunState { stageIndex = stage, routeSeed = NewRouteSeed(), completedStages = (1 << stage) - 1 };
+        LoadStage(stage);
+        return true;
     }
 
     public void Die()
     {
         if (!IsPlaying)
             return;
-        Save.deaths++;
+        Run.deaths++;
         Encounter?.CancelAttacks();
         deathTimer = 0;
         SetState(JourneyState.Dying);
@@ -265,7 +279,6 @@ public class LifeJourneySession : MonoBehaviour
             PlayerController.Instance.FreezeBody();
         UI.HideModal();
         UI.Notify("", 0);
-        Persist();
     }
 
     public void TogglePause()
@@ -273,7 +286,6 @@ public class LifeJourneySession : MonoBehaviour
         if (State == JourneyState.Playing)
         {
             SetState(JourneyState.Paused);
-            Persist();
             UI.ShowPause();
         }
         else if (State == JourneyState.Paused)
@@ -326,42 +338,30 @@ public class LifeJourneySession : MonoBehaviour
         UI.ShowPause();
     }
 
-    public void ReachCheckpoint(int segment)
-    {
-        if (!IsPlaying || segment <= Save.checkpointSegment)
-            return;
-        Save.checkpointSegment = segment;
-        Persist();
-        UI.Notify("这一程，已经记下。", 2);
-    }
 
     public void Remember(int slot)
     {
-        if (!IsPlaying || !Save.Remember(StageIndex, slot))
+        if (!IsPlaying || !Run.Remember(StageIndex, slot))
             return;
         string text = Profile.memories != null && slot < Profile.memories.Length ? Profile.memories[slot] : "记住这一刻。";
         UI.Notify(text, 5);
-        Persist();
     }
 
     public void CompleteStage()
     {
         if (!IsPlaying || !BossDefeated || (Course != null && Course.Progress < 1))
             return;
-        Save.completedStages |= 1 << StageIndex;
+        Run.completedStages |= 1 << StageIndex;
         if (StageIndex == Settings.stages.Length - 1)
         {
-            Save.finished = true;
+            Run.finished = true;
             SetState(JourneyState.Ending);
-            Persist();
             UI.ShowEnding();
         }
         else
         {
-            Save.stageIndex = StageIndex + 1;
-            Save.checkpointSegment = 0;
+            Run.stageIndex = StageIndex + 1;
             SetState(JourneyState.Transition);
-            Persist();
             UI.ShowTransition(Profile, Settings.stages[StageIndex + 1]);
         }
     }
@@ -376,9 +376,8 @@ public class LifeJourneySession : MonoBehaviour
     {
         if (!IsPlaying || EncounterResolved || Encounter == null || !Encounter.IsResolved)
             return;
-        Save.demonMask |= 1 << StageIndex;
+        Run.demonMask |= 1 << StageIndex;
         UI.Notify(text, 5);
-        Persist();
     }
 
     static int NewRouteSeed()
@@ -390,15 +389,16 @@ public class LifeJourneySession : MonoBehaviour
     public void NextStage()
     {
         if (State == JourneyState.Transition)
-            LoadStage(Save.stageIndex);
+            LoadStage(Run.stageIndex);
     }
 
     public void ReturnToMenu()
     {
         if (loading != null)
             return;
-        Persist();
+        CancelResumeCountdown();
         Events.ClearRuntime();
+        Run = null;
         UI.ClearHeldInput();
         SetState(JourneyState.Loading);
         UI.ShowLoading();
@@ -409,11 +409,19 @@ public class LifeJourneySession : MonoBehaviour
     {
         if (!IsValidStage(stage) || loading != null)
             return;
-        Save.stageIndex = stage;
+        CancelResumeCountdown();
+        Run.stageIndex = stage;
         UI.ClearHeldInput();
         SetState(JourneyState.Loading);
         UI.ShowLoading();
         StartCoroutine(LoadScene(Settings.stages[stage].sceneName));
+    }
+
+    void CancelResumeCountdown()
+    {
+        if (resumeCountdown != null) StopCoroutine(resumeCountdown);
+        resumeCountdown = null;
+        resuming = false;
     }
 
     IEnumerator LoadScene(string scene)
@@ -433,18 +441,11 @@ public class LifeJourneySession : MonoBehaviour
         loading = null;
     }
 
-    public void Persist()
-    {
-        saveTimer = 0;
-        JourneySave.Write(Save);
-    }
-
     void OnApplicationPause(bool paused)
     {
         if (!paused)
             return;
         SuspendIfNeeded();
-        Persist();
     }
 
     void OnApplicationFocus(bool focused)
@@ -469,7 +470,6 @@ public class LifeJourneySession : MonoBehaviour
 
     void OnApplicationQuit()
     {
-        Persist();
         Time.timeScale = 1;
     }
 }

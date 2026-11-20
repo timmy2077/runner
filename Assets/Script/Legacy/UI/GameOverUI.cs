@@ -31,7 +31,7 @@ public class GameOverUI : MonoBehaviour
     {
         if (LifeJourneySession.Instance != null && LifeJourneySession.Instance.IsStageScene)
         {
-            LifeJourneySession.Instance.RetryCheckpoint();
+            LifeJourneySession.Instance.NewJourney();
             return;
         }
 

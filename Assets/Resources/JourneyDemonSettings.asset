@@ -14,67 +14,62 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   demons:
   - demon: 1
-    title: 恐惧
-    sprite: {fileID: 0}
-    tint: {r: 0.48, g: 0.36, b: 0.65, a: 1}
-    startProgress: 0.45
-    arenaEndProgress: 0.7
-    arrivalSeconds: 2
-    warningSeconds: 2
-    activeSeconds: 1
-    recoverySeconds: 3
-    secondPhaseRecovery: 2
-    introduction: 看清前方的封路预警。按 J 攻击，也可以停下等待。
-    resolution: 你穿过了恐惧留下的间隙。路还在前方。
+    title: 黑影怪
+    sprite: {fileID: 21300000, guid: aec146989bac4390b62ae418005be107, type: 3}
+    projectileSprite: {fileID: 21300000, guid: e09cef311f1c431dbb31bffb52ae6abf, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    startProgress: 0.72
+    arenaEndProgress: 0.94
+    arrivalSeconds: 2.6
+    departureSeconds: 2.4
+    visualHeight: 2.2
+    warningSeconds: 2.2
+    activeSeconds: 1.6
+    recoverySeconds: 3.0
+    introduction: 先看叹号所在的跑道。水弹可以跳过，也可以换道避开。
+    resolution: 你跑进了阳光，黑影缩回树荫。恐惧暂时让出了道路。
   - demon: 2
-    title: 焦虑
-    sprite: {fileID: 0}
-    tint: {r: 0.9, g: 0.65, b: 0.3, a: 1}
-    startProgress: 0.45
-    arenaEndProgress: 0.7
-    arrivalSeconds: 2
-    warningSeconds: 2
-    activeSeconds: 1
-    recoverySeconds: 3
-    secondPhaseRecovery: 2
-    introduction: 先看落点，再迈步。落物不会填满所有空隙。
-    resolution: 你终于找回了自己的步调。
+    title: 焦虑的黑影
+    sprite: {fileID: 21300000, guid: aec146989bac4390b62ae418005be107, type: 3}
+    projectileSprite: {fileID: 21300000, guid: e09cef311f1c431dbb31bffb52ae6abf, type: 3}
+    tint: {r: 0.9, g: 0.95, b: 1, a: 1}
+    startProgress: 0.72
+    arenaEndProgress: 0.94
+    arrivalSeconds: 2.6
+    departureSeconds: 2.4
+    visualHeight: 2.2
+    warningSeconds: 2.0
+    activeSeconds: 1.6
+    recoverySeconds: 2.7
+    introduction: 焦虑有些急，但危险总会先给你提示。另一条跑道始终开放。
+    resolution: 呼吸慢了下来。你走出了焦虑留下的阴影。
   - demon: 3
-    title: 迷茫
-    sprite: {fileID: 0}
-    tint: {r: 0.4, g: 0.65, b: 0.75, a: 1}
-    startProgress: 0.45
-    arenaEndProgress: 0.7
-    arrivalSeconds: 2
-    warningSeconds: 2
-    activeSeconds: 1
-    recoverySeconds: 3
-    secondPhaseRecovery: 2
-    introduction: 地面的标记会告诉你，移动的障碍将去哪里。
-    resolution: 答案还未齐全，你已经走出了这片雾。
+    title: 迷茫的黑影
+    sprite: {fileID: 21300000, guid: aec146989bac4390b62ae418005be107, type: 3}
+    projectileSprite: {fileID: 21300000, guid: e09cef311f1c431dbb31bffb52ae6abf, type: 3}
+    tint: {r: 0.86, g: 1, b: 0.96, a: 1}
+    startProgress: 0.72
+    arenaEndProgress: 0.94
+    arrivalSeconds: 2.6
+    departureSeconds: 2.4
+    visualHeight: 2.2
+    warningSeconds: 2.4
+    activeSeconds: 1.7
+    recoverySeconds: 3.3
+    introduction: 失去了冲刺，也仍有路可走。看清水弹来向，再选择跑道。
+    resolution: 答案还未齐全，你已经沿着自己的路离开。
   - demon: 4
-    title: 压力
-    sprite: {fileID: 0}
-    tint: {r: 0.78, g: 0.42, b: 0.38, a: 1}
-    startProgress: 0.45
-    arenaEndProgress: 0.7
-    arrivalSeconds: 2
-    warningSeconds: 2
-    activeSeconds: 1
-    recoverySeconds: 3
-    secondPhaseRecovery: 2
-    introduction: 重量落下前，先离开地面的标记。路口封闭时可以等待。
-    resolution: 这一次，你为自己放下了一点重量。
-  - demon: 5
-    title: 死亡
-    sprite: {fileID: 0}
-    tint: {r: 0.65, g: 0.73, b: 0.7, a: 1}
-    startProgress: 0.45
-    arenaEndProgress: 0.9
-    arrivalSeconds: 2
-    warningSeconds: 2
-    activeSeconds: 1
-    recoverySeconds: 3
-    secondPhaseRecovery: 2
-    introduction: 远处的身影没有催促你。带着这一生，慢慢向海边走。
-    resolution: 你依然舍不得。但这一次，你没有再躲开。
+    title: 负重的黑影
+    sprite: {fileID: 21300000, guid: aec146989bac4390b62ae418005be107, type: 3}
+    projectileSprite: {fileID: 21300000, guid: e09cef311f1c431dbb31bffb52ae6abf, type: 3}
+    tint: {r: 1, g: 0.94, b: 0.88, a: 1}
+    startProgress: 0.72
+    arenaEndProgress: 0.94
+    arrivalSeconds: 2.6
+    departureSeconds: 2.4
+    visualHeight: 2.2
+    warningSeconds: 2.6
+    activeSeconds: 1.8
+    recoverySeconds: 3.8
+    introduction: 只需单跳与换道。留意预告，在安全间隙继续向前。
+    resolution: 你走出了长街，风势变轻，海边的道路出现了。

@@ -1,4 +1,3 @@
-using System.Collections;
 using TMPro;
 using UnityEngine;
 
@@ -24,11 +23,18 @@ public class PlayerController : MonoBehaviour
     public int energy;
     [HideInInspector]
     public TextMeshProUGUI damageText, energyText, healthText;
-    public TextMeshPro lootText;
     public bool IsGrounded { get; private set; }
     public bool IsSliding { get; private set; }
     public LifeStageProfile Profile { get; private set; }
-    public float CurrentSpeed => stopped || WaitingForBoss ? 0 : (sprinting ? sprintSpeed : moveSpeed);
+    public float CurrentSpeed => stopped || WaitingForBoss ? 0 : (sprinting ? EffectiveSprintSpeed : moveSpeed);
+    public bool DebugAllSkillsUnlocked { get; private set; }
+    public bool CanSprint => DebugAllSkillsUnlocked || Profile == null || Profile.canSprint;
+    public bool CanDoubleJump => DebugAllSkillsUnlocked || Profile == null || Profile.canDoubleJump;
+    public bool CanSlide => DebugAllSkillsUnlocked || Profile == null || Profile.canSlide;
+    public bool CanJump => EffectiveJumpForce > 0;
+    public float EffectiveJumpForce => DebugAllSkillsUnlocked ? Mathf.Max(8, jumpForce) : jumpForce;
+    public float EffectiveSprintSpeed => DebugAllSkillsUnlocked ? Mathf.Max(10, sprintSpeed, moveSpeed * 1.6f) : sprintSpeed;
+    float EffectiveDoubleJumpForce => DebugAllSkillsUnlocked ? Mathf.Max(8, doubleJumpSpeed) : doubleJumpSpeed;
 
     bool WaitingForBoss => Journey != null && Journey.Encounter != null && transform.position.x >= Journey.Encounter.MovementLimit;
     public float Gravity => Mathf.Abs(Physics2D.gravity.y * body.gravityScale);
@@ -42,7 +48,23 @@ public class PlayerController : MonoBehaviour
     bool touchStop, touchSprint, touchSlide, touchJump, touchAttack;
     float groundedAt = -100, jumpRequestedAt = -100, readyAt, invulnerableUntil;
     bool jumpedSinceGrounded;
-    float nextAttackAt;
+    [Header("双跑道（物理共享地面，视觉前后错层）")]
+    [Min(0.5f)] public float laneSpacing = 1.25f;
+    public int LaneIndex { get; private set; }
+    public float LaneSpacing => laneSpacing;
+    public float LaneOffsetY => LaneIndex * laneSpacing;
+    public bool DebugInvulnerable { get; set; }
+    Transform visualRoot;
+    GameObject routeVisual;
+    SpriteRenderer originalRenderer;
+    Sprite originalSprite;
+    SpriteRenderer animatedSource;
+    bool routeAppearanceActive, useRouteAnimator;
+    RuntimeAnimatorController originalAnimator;
+    Vector3 originalSpriteScale;
+    Vector3 visualBasePosition;
+    Vector3 originalVisualPosition, originalSpritePosition;
+    float nextLaneAt;
     LifeJourneySession Journey => LifeJourneySession.Instance;
 
     bool Active => Journey == null || !Journey.IsStageScene || Journey.IsPlaying;
@@ -53,6 +75,24 @@ public class PlayerController : MonoBehaviour
         body = GetComponent<Rigidbody2D>();
         capsule = GetComponent<CapsuleCollider2D>();
         animator = GetComponentInChildren<Animator>();
+        animatedSource = GetComponentInChildren<SpriteRenderer>();
+        if (animatedSource != null)
+        {
+            originalSprite = animatedSource.sprite;
+            visualRoot = new GameObject("Lane Visual").transform;
+            visualRoot.SetParent(transform, false);
+            originalRenderer = new GameObject("Character Artwork").AddComponent<SpriteRenderer>();
+            originalRenderer.transform.SetParent(visualRoot, false);
+            originalRenderer.sharedMaterial = animatedSource.sharedMaterial;
+            originalRenderer.sortingLayerID = animatedSource.sortingLayerID;
+            originalRenderer.sortingOrder = animatedSource.sortingOrder;
+            animatedSource.enabled = false;
+            CopyAnimatedAppearance();
+            originalSpriteScale = originalRenderer.transform.localScale;
+            originalSpritePosition = originalRenderer.transform.localPosition;
+            visualBasePosition = originalVisualPosition = Vector3.zero;
+        }
+        originalAnimator = animator != null ? animator.runtimeAnimatorController : null;
         standingSize = capsule.size;
         standingOffset = capsule.offset;
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
@@ -74,18 +114,17 @@ public class PlayerController : MonoBehaviour
             readyAt = Time.time + DelayTimeBeforeMove;
         if (groundLayer.value == 0)
             groundLayer = 1 << 9;
+        SetDebugAllSkills(Journey != null && Journey.GetComponent<JourneyDebugTools>() != null
+            && Journey.GetComponent<JourneyDebugTools>().AllSkillsUnlocked);
     }
 
-    void OnEnable()
+    public void SetDebugAllSkills(bool enabled)
     {
-        InventoryManager.OnLootTextChanged += OnLoot;
+        DebugAllSkillsUnlocked = (Application.isEditor || Debug.isDebugBuild) && enabled;
+        canDoubleJump = CanDoubleJump && (IsGrounded || DebugAllSkillsUnlocked);
     }
 
-    void OnDisable()
-    {
-        InventoryManager.OnLootTextChanged -= OnLoot;
-        ClearInput();
-    }
+    void OnDisable() => ClearInput();
 
     void OnDestroy()
     {
@@ -101,20 +140,19 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        stopped = touchStop || Input.GetKey(KeyCode.Z) || Input.GetKey(KeyCode.DownArrow) || Time.time < readyAt;
-        sprinting = (Profile == null || Profile.canSprint) && !stopped && (touchSprint || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+        stopped = touchStop || Input.GetKey(KeyCode.Z) || Time.time < readyAt;
+        sprinting = CanSprint && !stopped && (touchSprint || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
         if (Input.GetKeyDown(KeyCode.Space) || touchJump)
         {
             jumpRequestedAt = Time.time;
             touchJump = false;
         }
 
-        if (touchAttack || Input.GetKey(KeyCode.J))
-            TryAttack();
-        if (WaitingForBoss)
-            Journey.UI.SetHazardHint("心魔仍挡在前方 · 按住 J 攻击，留意脚下的预警", 0.6f);
-        bool crawl = Profile != null && Profile.stage == LifeStage.Infancy;
-        SetSlide(crawl || ((Profile == null || Profile.canSlide) && IsGrounded && (touchSlide || Input.GetKey(KeyCode.C))));
+        if (Input.GetKeyDown(KeyCode.Tab)) ToggleLane();
+        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) SetLane(1);
+        if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) SetLane(0);
+        bool crawl = !DebugAllSkillsUnlocked && Profile != null && Profile.stage == LifeStage.Infancy;
+        SetSlide(crawl || (CanSlide && IsGrounded && (touchSlide || Input.GetKey(KeyCode.C))));
         if (animator != null)
             animator.SetBool("IsRun", !stopped && !crawl);
     }
@@ -139,23 +177,23 @@ public class PlayerController : MonoBehaviour
         {
             groundedAt = Time.time;
             jumpedSinceGrounded = false;
-            canDoubleJump = Profile == null || Profile.canDoubleJump;
+            canDoubleJump = CanDoubleJump;
         }
 
         body.velocity = new Vector2(CurrentSpeed, body.velocity.y);
-        if (jumpForce > 0 && Time.time - jumpRequestedAt <= jumpBufferTime)
+        if (CanJump && Time.time - jumpRequestedAt <= jumpBufferTime)
         {
             if (!jumpedSinceGrounded && Time.time - groundedAt <= coyoteTime)
             {
                 SetSlide(false);
-                body.velocity = new Vector2(CurrentSpeed, jumpForce);
+                body.velocity = new Vector2(CurrentSpeed, EffectiveJumpForce);
                 jumpedSinceGrounded = true;
                 groundedAt = -100;
                 jumpRequestedAt = -100;
             }
-            else if (!IsGrounded && canDoubleJump && doubleJumpSpeed > 0)
+            else if (!IsGrounded && canDoubleJump && EffectiveDoubleJumpForce > 0)
             {
-                body.velocity = new Vector2(CurrentSpeed, doubleJumpSpeed);
+                body.velocity = new Vector2(CurrentSpeed, EffectiveDoubleJumpForce);
                 canDoubleJump = false;
                 jumpRequestedAt = -100;
             }
@@ -178,14 +216,20 @@ public class PlayerController : MonoBehaviour
 
     void OnCollisionEnter2D(Collision2D collision)
     {
+        if (collision.collider.GetComponentInParent<JourneyLaneHazard>() != null) return;
         if (collision.gameObject.CompareTag("Obstacle") || collision.gameObject.CompareTag("Hole"))
             HitHazard();
     }
 
     public void HitHazard()
     {
-        if (!Active || Time.time < invulnerableUntil)
+        if (!Active || DebugInvulnerable || Time.time < invulnerableUntil)
             return;
+        if (Journey != null && Journey.Events.Routes.TryProtect())
+        {
+            invulnerableUntil = Time.time + 1.5f;
+            return;
+        }
         if (protectedOnce)
         {
             protectedOnce = false;
@@ -227,15 +271,8 @@ public class PlayerController : MonoBehaviour
             touchJump = true;
     }
 
-    public void TryAttack()
-    {
-        if (!Active || Journey == null || Journey.Boss == null || !Journey.Boss.CanTakeHit || Time.time < nextAttackAt)
-            return;
-        nextAttackAt = Time.time + Journey.Settings.attackCooldown;
-        var shot = new GameObject("Attack");
-        shot.transform.position = transform.position + Vector3.up * 0.2f;
-        shot.AddComponent<JourneyProjectile>().Initialize(Journey.Boss, Journey.Settings.projectileSprite);
-    }
+    // Legacy button compatibility; the player no longer attacks.
+    public void TryAttack() { }
 
     public void ClearInput()
     {
@@ -278,19 +315,69 @@ public class PlayerController : MonoBehaviour
             energyText.text = "×" + energy;
     }
 
-    void OnLoot(LootSO loot)
+    public void ToggleLane() => SetLane(1 - LaneIndex);
+
+    public void SetLane(int lane)
     {
-        if (lootText == null || loot == null)
-            return;
-        lootText.text = loot.lootText;
-        StartCoroutine(HideLoot());
+        if (!Active || Time.time < nextLaneAt) return;
+        LaneIndex = Mathf.Clamp(lane, 0, 1);
+        nextLaneAt = Time.time + 0.18f;
     }
 
-    IEnumerator HideLoot()
+    void LateUpdate()
     {
-        lootText.gameObject.SetActive(true);
-        yield return new WaitForSecondsRealtime(2);
-        if (lootText != null)
-            lootText.gameObject.SetActive(false);
+        if (animatedSource != null && (!routeAppearanceActive || useRouteAnimator)) CopyAnimatedAppearance();
+        if (visualRoot != null)
+            visualRoot.localPosition = Vector3.Lerp(visualRoot.localPosition, visualBasePosition + Vector3.up * LaneOffsetY, 1 - Mathf.Exp(-20 * Time.unscaledDeltaTime));
+    }
+
+    void CopyAnimatedAppearance()
+    {
+        if (originalRenderer == null || animatedSource == null) return;
+        animatedSource.enabled = false;
+        originalRenderer.sprite = animatedSource.sprite;
+        originalRenderer.flipX = animatedSource.flipX;
+        originalRenderer.flipY = animatedSource.flipY;
+        originalRenderer.color = animatedSource.color;
+        originalRenderer.transform.localPosition = transform.InverseTransformPoint(animatedSource.transform.position);
+        originalRenderer.transform.rotation = animatedSource.transform.rotation;
+        Vector3 sourceScale = animatedSource.transform.lossyScale, rootScale = transform.lossyScale;
+        originalRenderer.transform.localScale = new Vector3(sourceScale.x / rootScale.x, sourceScale.y / rootScale.y, sourceScale.z / rootScale.z);
+    }
+
+    public void SetRouteAppearance(Sprite sprite, RuntimeAnimatorController controller, GameObject prefab)
+    {
+        if (routeVisual != null) { routeVisual.SetActive(false); Destroy(routeVisual); }
+        if (originalRenderer == null) return;
+        routeAppearanceActive = sprite != null || controller != null || prefab != null;
+        useRouteAnimator = controller != null && prefab == null;
+        originalRenderer.transform.localPosition = originalSpritePosition;
+        visualBasePosition = originalVisualPosition;
+        originalRenderer.enabled = prefab == null;
+        if (animator != null)
+        {
+            animator.runtimeAnimatorController = controller != null ? controller : originalAnimator;
+            animator.enabled = prefab == null && (sprite == null || controller != null);
+        }
+        originalRenderer.sprite = sprite != null ? sprite : originalSprite;
+        originalRenderer.transform.localScale = originalSpriteScale;
+        if (sprite != null)
+        {
+            float height = standingSize.y * 1.35f;
+            var scale = originalRenderer.transform.localScale;
+            float targetScale = height / Mathf.Max(0.01f, sprite.bounds.size.y);
+            originalRenderer.transform.localScale = new Vector3(Mathf.Sign(scale.x) * targetScale, targetScale, 1);
+            var position = originalRenderer.transform.localPosition;
+            position.y = standingOffset.y - standingSize.y * 0.5f - sprite.bounds.min.y * targetScale;
+            originalRenderer.transform.localPosition = position;
+        }
+        if (prefab != null)
+        {
+            routeVisual = Instantiate(prefab, visualRoot, false);
+            // Appearance prefabs are visual only. They cannot add a second player or physical body.
+            foreach (var component in routeVisual.GetComponentsInChildren<Collider2D>(true)) component.enabled = false;
+            foreach (var component in routeVisual.GetComponentsInChildren<Rigidbody2D>(true)) component.simulated = false;
+            foreach (var component in routeVisual.GetComponentsInChildren<MonoBehaviour>(true)) component.enabled = false;
+        }
     }
 }

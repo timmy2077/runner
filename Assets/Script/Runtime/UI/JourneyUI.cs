@@ -6,12 +6,12 @@ using UnityEngine.UI;
 
 public class JourneyUI : MonoBehaviour
 {
+    public float Volume { get; private set; } = 0.8f;
     LifeJourneySession journey;
     Font font;
     RectTransform canvas, hud, modal, content;
     Text stageLabel, progressLabel, messageLabel, hazardLabel, demonLabel, countdownLabel;
-    Image progressFill, fearShade, bossFill;
-    GameObject bossTrack;
+    Image progressFill, fearShade;
     float messageUntil, hazardUntil;
     bool countingDown;
     readonly Color ink = new Color(0.09f, 0.1f, 0.12f, 0.92f);
@@ -42,23 +42,23 @@ public class JourneyUI : MonoBehaviour
         layout.childForceExpandHeight = false;
         hud.gameObject.SetActive(false);
         modal.gameObject.SetActive(false);
-        AudioListener.volume = PlayerPrefs.GetFloat("runner.journey.volume", 0.8f);
+        AudioListener.volume = Volume;
     }
 
     void Update()
     {
+        AdaptLayout();
         if (journey == null || stageLabel == null || !hud.gameObject.activeSelf)
             return;
         if (journey.Profile != null)
-            stageLabel.text = journey.Profile.title + "    " + (journey.Save.shortJourney ? "短篇旅程" : "人生旅程");
-        progressLabel.text = Mathf.FloorToInt(journey.Progress * 100) + "%   ·   回忆 " + journey.Save.MemoryCount + "/18";
+            stageLabel.text = journey.Profile.title + (journey.IsTestRun ? "    测试人生" : "") + "    " + (PlayerController.Instance != null && PlayerController.Instance.LaneIndex == 1 ? "远道" : "近道")
+                + (PlayerController.Instance != null && PlayerController.Instance.DebugAllSkillsUnlocked ? "    全技能测试" : "");
+        string distance = journey.Course != null ? "   " + journey.Course.TravelledDistance.ToString("0.#") + " / " + journey.Course.TotalDistance.ToString("0.#") + " 米" : "";
+        progressLabel.text = Mathf.FloorToInt(journey.Progress * 100) + "%" + distance + "   ·   回忆 " + journey.Run.MemoryCount + "/18";
         progressFill.fillAmount = journey.Progress;
         messageLabel.gameObject.SetActive(Time.unscaledTime < messageUntil);
         hazardLabel.gameObject.SetActive(Time.unscaledTime < hazardUntil && journey.IsPlaying);
-        demonLabel.text = journey.EncounterActive && journey.Boss != null ? "心魔 · " + journey.Boss.Definition.title + "   " + (journey.Profile.HasCombatEncounter ? journey.Boss.Health + "/" + journey.Boss.MaxHealth + "   " : "") + (journey.Boss.SecondPhase ? "第二阶段 · " : "") + journey.Boss.Status : "";
-        bossTrack.SetActive(journey.EncounterActive && journey.Boss != null && journey.Profile.HasCombatEncounter);
-        if (journey.Boss != null && journey.Boss.MaxHealth > 0)
-            bossFill.fillAmount = (float)journey.Boss.Health / journey.Boss.MaxHealth;
+        demonLabel.text = journey.EncounterActive && journey.Boss != null ? "心魔 · " + journey.Boss.Definition.title + "    " + journey.Boss.Status : "";
         bool fear = journey.EncounterActive && (journey.Profile.demon == MindDemon.Fear || journey.Profile.demon == MindDemon.Confusion);
         fearShade.color = new Color(0.02f, 0.025f, 0.03f, fear ? 0.18f : 0);
     }
@@ -66,28 +66,20 @@ public class JourneyUI : MonoBehaviour
     public void ShowMenu()
     {
         ClearHeldInput();
-        var save = JourneySave.Load();
-        Panel("走过这一生", "从第一次爬行，到最后一次小跳。\n有些能力会到来，也会离开。你可以慢下来，继续走。", 120);
-        if (save != null)
-            Button(save.finished ? "回到这一生的结尾" : "继续人生 · " + journey.Settings.stages[save.stageIndex].title, journey.ContinueJourney);
-        Button("开启人生 · 标准旅程（约 60 分钟）", () => ConfirmNewJourney(false));
-        Button("开启人生 · 短篇旅程（约 12 分钟）", () => ConfirmNewJourney(true));
-        if (save != null)
-            Button("回看已记住的瞬间", () => ShowMemoryPage(0, ShowMenu));
+        Panel("浮生六阶", "从幼年到暮年，走过只属于你的一生。\n每个选择都留下经历，每次重生都从幼年出发。", 120);
+        Button("开始人生", journey.NewJourney);
+        Button("闪卡图鉴", () => { HideForEvent(); journey.Events.Routes.ShowCollection(ShowMenu); });
+        Button("设置与操作", ShowSettings);
         Button("退出游戏", Quit);
     }
 
-    public void ConfirmNewJourney(bool shortJourney)
-    {
-        if (JourneySave.Load() == null)
-        {
-            journey.NewJourney(shortJourney);
-            return;
-        }
+    public void ConfirmNewJourney(bool ignored = false) => journey.NewJourney();
 
-        Panel("重活一世", "这会从婴儿期重新开始，并覆盖当前旅程的进度与回忆。\n\n准备好，再出发。", 150);
-        Button("从头开始", () => journey.NewJourney(shortJourney));
-        Button("保留这一生", RestorePanel);
+    public void ShowSettings()
+    {
+        Panel("设置与操作", "角色自动前进；↑ / W 进入远道，↓ / S 回近道，Tab 换道。\n空格跳跃，Shift 冲刺，C 俯身，Z 停下，Esc 暂停。\n可用能力随年龄变化。人生途中退出后，下次从幼年重新开始。\n所有数据只在本次运行中有效，退出后全部重置。", 220);
+        AddVolume();
+        Button("返回", ShowMenu);
     }
 
     public void ShowIntroduction(LifeStageProfile profile)
@@ -101,7 +93,8 @@ public class JourneyUI : MonoBehaviour
             change = "\n\n脚步慢了，跳跃也变小了。这段路，允许你慢慢走。";
         Panel(profile.title, profile.introduction + change + "\n\n" + profile.Controls, 230);
         Button("继续这一程", journey.BeginStage);
-        Button("保存并返回", journey.ReturnToMenu);
+        Button("重新开始这一程", journey.RestartCurrentStage);
+        Button("结束本次人生并返回", journey.ReturnToMenu);
     }
 
     public void ShowHUD()
@@ -117,6 +110,7 @@ public class JourneyUI : MonoBehaviour
         top.gameObject.AddComponent<Image>().color = ink;
         stageLabel = FixedText(top, "Stage", new Vector2(0, 1), new Vector2(18, -14), new Vector2(700, 35), 25);
         progressLabel = FixedText(top, "Progress", new Vector2(1, 1), new Vector2(-150, -20), new Vector2(370, 30), 20);
+        progressLabel.rectTransform.anchoredPosition = new Vector2(-150, -48);
         progressLabel.alignment = TextAnchor.MiddleRight;
         var bar = Rect("Progress track", top, new Vector2(0.5f, 0), new Vector2(0, 13), new Vector2(1200, 5));
         bar.gameObject.AddComponent<Image>().color = new Color(1, 1, 1, 0.15f);
@@ -132,16 +126,9 @@ public class JourneyUI : MonoBehaviour
         };
         demonLabel = FixedText(hud, "Demon", new Vector2(0.5f, 1), new Vector2(0, -126), new Vector2(850, 36), 22);
         demonLabel.alignment = TextAnchor.MiddleCenter;
-        var healthTrack = Rect("Boss health", hud, new Vector2(0.5f, 1), new Vector2(0, -170), new Vector2(440, 8));
-        healthTrack.gameObject.AddComponent<Image>().color = new Color(0.1f, 0.1f, 0.1f, 0.8f);
-        bossTrack = healthTrack.gameObject;
-        bossFill = FullRect("Boss health fill", healthTrack).gameObject.AddComponent<Image>();
-        bossFill.color = new Color(0.78f, 0.49f, 0.39f);
-        bossFill.type = Image.Type.Filled;
-        bossFill.fillMethod = Image.FillMethod.Horizontal;
-        messageLabel = FixedText(hud, "Memory text", new Vector2(0.5f, 0), new Vector2(0, 120), new Vector2(1160, 52), 23);
+        messageLabel = FixedText(hud, "Memory text", new Vector2(0.5f, 1), new Vector2(0, -218), new Vector2(1160, 52), 23);
         messageLabel.alignment = TextAnchor.MiddleCenter;
-        hazardLabel = FixedText(hud, "Hazard warning", new Vector2(0.5f, 0), new Vector2(0, 82), new Vector2(1160, 28), 23);
+        hazardLabel = FixedText(hud, "Hazard warning", new Vector2(0.5f, 1), new Vector2(0, -172), new Vector2(1160, 28), 23);
         hazardLabel.alignment = TextAnchor.MiddleCenter;
         var controls = Rect("Touch controls", hud, new Vector2(0.5f, 0), new Vector2(0, 20), new Vector2(740, 56));
         var row = controls.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -149,36 +136,35 @@ public class JourneyUI : MonoBehaviour
         row.childForceExpandWidth = true;
         row.childForceExpandHeight = true;
         AddHold(controls, "停下 · Z", value => PlayerController.Instance?.SetTouchStop(value));
-        if (journey.Profile.CanJump)
+        if (PlayerController.Instance != null ? PlayerController.Instance.CanJump : journey.Profile.CanJump)
             AddButton(controls, "跳跃 · 空格", () => PlayerController.Instance?.RequestJump(), 50);
-        if (journey.Profile.canSprint)
+        if (PlayerController.Instance != null ? PlayerController.Instance.CanSprint : journey.Profile.canSprint)
             AddHold(controls, "冲刺 · Shift", value => PlayerController.Instance?.SetTouchSprint(value));
-        if (journey.Profile.canSlide)
+        if (PlayerController.Instance != null ? PlayerController.Instance.CanSlide : journey.Profile.canSlide)
             AddHold(controls, "俯身 · C", value => PlayerController.Instance?.SetTouchSlide(value));
-        if (journey.Profile.HasCombatEncounter)
-            AddHold(controls, "攻击 · J", value => PlayerController.Instance?.SetTouchAttack(value));
+        AddButton(controls, "换道 · Tab", () => PlayerController.Instance?.ToggleLane(), 50);
+        controls.gameObject.SetActive(Application.isMobilePlatform || journey.Settings.showTouchControls);
         if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(null);
+        AdaptLayout();
     }
 
     public void ShowDeath(string text)
     {
-        Panel("这一程，暂时停下了", text + "\n\n你走过的安全路段已经记下。", 160);
-        Button("继续这一程 · 从检查点出发", journey.RetryCheckpoint);
-        Button("重活一世 · 从婴儿期开始", () => ConfirmNewJourney(journey.Save.shortJourney));
-        Button("保存并返回", journey.ReturnToMenu);
+        Panel("这一生，走到这里了", text + "\n\n人生不能倒带，但可以重活一世。", 160);
+        Button("重活一世 · 从幼年期开始", journey.NewJourney);
+        Button("返回主界面", journey.ReturnToMenu);
     }
 
     public void ShowPause()
     {
         countingDown = false;
-        Panel("歇一会儿", journey.Profile.title + "    回忆 " + journey.Save.MemoryCount + "/18\n" + journey.Profile.Controls, 100);
+        Panel("歇一会儿", journey.Profile.title + "    回忆 " + journey.Run.MemoryCount + "/18\n" + journey.Profile.Controls, 100);
         Button("继续走", journey.Resume);
-        Button("从这一程的检查点重试", journey.RetryCheckpoint);
         Button("回看记住的瞬间", () => ShowMemoryPage(journey.StageIndex, ShowPause));
         Button("回看人生抉择", () => ShowEventHistory(0, ShowPause));
         AddVolume();
-        Button("保存并返回", journey.ReturnToMenu);
+        Button("结束本次人生并返回", journey.ReturnToMenu);
     }
 
     public void ShowResumeCountdown()
@@ -200,21 +186,21 @@ public class JourneyUI : MonoBehaviour
     {
         Panel(previous.title + " → " + next.title, previous.departureText + "\n\n" + next.introduction, 220);
         Button("走向" + next.title, journey.NextStage);
-        Button("保存并返回", journey.ReturnToMenu);
+        Button("结束本次人生并返回", journey.ReturnToMenu);
     }
 
     public void ShowEnding()
     {
-        Panel("这一生，已经走过", journey.Settings.endingText + "\n\n记住的瞬间：" + journey.Save.MemoryCount + "/18", 240);
+        Panel("这一生，已经走过", journey.Settings.endingText + "\n\n记住的瞬间：" + journey.Run.MemoryCount + "/18", 240);
         Button("回看这一生", () => ShowMemoryPage(0, ShowEnding));
         Button("这一生的选择", () => ShowEventHistory(0, ShowEnding));
-        Button("重活一世", () => ConfirmNewJourney(journey.Save.shortJourney));
+        Button("重活一世", () => ConfirmNewJourney(false));
         Button("回到起点", journey.ReturnToMenu);
     }
 
     public void ShowEventHistory(int index, Action back)
     {
-        var records = (journey.Save ?? JourneySave.Load())?.lifeEvents?.choices;
+        var records = journey.Run?.lifeEvents?.choices;
         if (records == null || records.Count == 0)
         {
             Panel("人生抉择", "还没有记下的选择。走进人生事件点，留下你的回答。", 160);
@@ -225,7 +211,7 @@ public class JourneyUI : MonoBehaviour
         var item = records[index];
         Panel("人生抉择 " + (index + 1) + "/" + records.Count + " · " + item.title,
             item.prompt + "\n\n你的回答：" + item.answer + "\n经历：" + item.traitName
-            + "\n" + item.plannedEffect + "\n\n经历已记录，能力效果暂未启用。", 290);
+            + "\n" + item.plannedEffect + "\n\n选择与阶段效果已记录。", 290);
         int current = index;
         if (index > 0) Button("上一个选择", () => ShowEventHistory(current - 1, back));
         if (index + 1 < records.Count) Button("下一个选择", () => ShowEventHistory(current + 1, back));
@@ -234,11 +220,11 @@ public class JourneyUI : MonoBehaviour
 
     void ShowMemoryPage(int stage, Action back)
     {
-        var save = journey.Save ?? JourneySave.Load();
+        var run = journey.Run;
         var profile = journey.Settings.stages[stage];
         var text = new StringBuilder();
         for (int i = 0; i < 3; i++)
-            text.AppendLine(save != null && save.HasMemory(stage, i) ? profile.memories[i] : "—— 还有一个瞬间，留在那段路上。 ——").AppendLine();
+            text.AppendLine(run != null && run.HasMemory(stage, i) ? profile.memories[i] : "—— 还有一个瞬间，留在那段路上。 ——").AppendLine();
         Panel(profile.title + " · 回忆", text.ToString(), 230);
         if (stage > 0)
             Button("上一程", () => ShowMemoryPage(stage - 1, back));
@@ -305,10 +291,29 @@ public class JourneyUI : MonoBehaviour
         }
     }
 
+    void AdaptLayout()
+    {
+        if (canvas == null) return;
+        float width = Mathf.Max(320, canvas.rect.width - 32);
+        if (content != null) content.sizeDelta = new Vector2(Mathf.Min(820, width), Mathf.Min(650, canvas.rect.height - 24));
+        if (hud == null || !hud.gameObject.activeSelf) return;
+        foreach (RectTransform child in hud)
+        {
+            float desired = child.name == "Header" ? 1240 : child.name == "Touch controls" ? 1000 : child.name == "Demon" ? 850 : 1160;
+            if (child.name == "Mind atmosphere") continue;
+            child.sizeDelta = new Vector2(Mathf.Min(desired, width), child.sizeDelta.y);
+        }
+        if (stageLabel != null) stageLabel.rectTransform.sizeDelta = new Vector2(Mathf.Min(700, width - 150), 35);
+        var header = hud.Find("Header") as RectTransform;
+        var bar = header != null ? header.Find("Progress track") as RectTransform : null;
+        if (bar != null) bar.sizeDelta = new Vector2(header.rect.width - 40, 5);
+    }
+
     void Panel(string title, string body, float bodyHeight)
     {
         ClearHeldInput();
         EnsureEventSystem();
+        AdaptLayout();
         hud.gameObject.SetActive(false);
         modal.gameObject.SetActive(true);
         ClearChildren(content);
@@ -363,10 +368,10 @@ public class JourneyUI : MonoBehaviour
         slider.targetGraphic = handle.GetComponent<Image>();
         slider.minValue = 0;
         slider.maxValue = 1;
-        slider.value = PlayerPrefs.GetFloat("runner.journey.volume", 0.8f);
+        slider.value = Volume;
         slider.onValueChanged.AddListener(value =>
         {
-            PlayerPrefs.SetFloat("runner.journey.volume", value);
+            Volume = value;
             AudioListener.volume = value;
             if (Camera.main != null)
                 Camera.main.GetComponent<JourneyPresentation>()?.SetMasterVolume(value);
@@ -411,6 +416,10 @@ public class JourneyUI : MonoBehaviour
         label.horizontalOverflow = HorizontalWrapMode.Wrap;
         label.verticalOverflow = VerticalWrapMode.Overflow;
         label.supportRichText = false;
+        var shadow = label.GetComponent<Shadow>();
+        if (shadow == null) shadow = label.gameObject.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0.1f, 0.07f, 0.04f, 0.85f);
+        shadow.effectDistance = new Vector2(1, -1);
     }
 
     static RectTransform FullRect(string name, RectTransform parent)
@@ -453,7 +462,6 @@ public class JourneyUI : MonoBehaviour
 
     void Quit()
     {
-        journey.Persist();
         Application.Quit();
     }
 }

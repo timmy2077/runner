@@ -322,6 +322,8 @@ MonoBehaviour:
   spawnOffset: 25
   initialChunkCount: 1
   initialSpawnPosition: {x: 0, y: 0}
+  chunkStartLocalX: -9
+  playerStartInset: 1.5
   usePrefabChunks: 1
 --- !u!4 &1194682189
 Transform:

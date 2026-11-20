@@ -10,6 +10,7 @@ public class JourneyObstacleView : MonoBehaviour
     SpriteRenderer visual;
     Transform art;
     JourneyHazard gate;
+    JourneyLaneHazard laneHazard;
     public void Build(JourneyObstacle kind)
     {
         Kind = kind;
@@ -20,6 +21,11 @@ public class JourneyObstacleView : MonoBehaviour
         visual.sortingOrder = 5;
         if (kind == JourneyObstacle.Gate)
             gate = gameObject.AddComponent<JourneyHazard>();
+        else if (kind == JourneyObstacle.Step || kind == JourneyObstacle.Ceiling)
+        {
+            laneHazard = gameObject.AddComponent<JourneyLaneHazard>();
+            laneHazard.Initialize();
+        }
     }
 
     public void Configure(Transform parent, Vector2 position, Vector2 size, Sprite sprite, float ground, int seed)
@@ -29,14 +35,21 @@ public class JourneyObstacleView : MonoBehaviour
         transform.rotation = Quaternion.identity;
         transform.localScale = Vector3.one;
         hitbox.size = size;
-        hitbox.isTrigger = Kind == JourneyObstacle.Gate;
-        hitbox.enabled = !hitbox.isTrigger;
+        hitbox.isTrigger = gate != null || laneHazard != null;
+        hitbox.enabled = gate == null;
         gameObject.tag = hitbox.isTrigger ? "Untagged" : "Obstacle";
         visual.sprite = sprite;
         visual.color = Color.white;
         art.localScale = sprite == null ? Vector3.one : new Vector3(size.x / Mathf.Max(sprite.bounds.size.x, 0.01f), size.y / Mathf.Max(sprite.bounds.size.y, 0.01f), 1);
         if (gate != null)
+        {
+            gate.laneIndex = seed & 1;
+            art.localPosition = new Vector3(0, gate.laneIndex == 0 || PlayerController.Instance == null ? 0 : PlayerController.Instance.LaneSpacing, 0);
             gate.Initialize(JourneyObstacle.Gate, ground, seed, true);
+        }
+        else art.localPosition = Vector3.zero;
+        if (laneHazard != null)
+            laneHazard.Configure(seed & 1, PlayerController.Instance != null ? PlayerController.Instance.LaneSpacing : 1.25f, false);
         IsRented = true;
         gameObject.SetActive(true);
     }

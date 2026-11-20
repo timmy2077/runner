@@ -5,7 +5,8 @@ using UnityEngine;
 public class LifeEventDirector : MonoBehaviour
 {
     public LifeEventSettings Settings { get; private set; }
-    public LifeEventPending Pending => preview ?? journey.Save?.lifeEvents?.pending;
+    public JourneyRouteRuntime Routes { get; private set; }
+    public LifeEventPending Pending => preview ?? journey.Run?.lifeEvents?.pending;
     public bool IsPreview => preview != null;
     public int SelectedIndex => Pending != null ? Pending.selectedIndex : -1;
     public string LastStatus { get; private set; } = "等待进入事件触发器";
@@ -22,6 +23,7 @@ public class LifeEventDirector : MonoBehaviour
     {
         journey = GetComponent<LifeJourneySession>();
         Settings = LifeEventSettings.Load();
+        Routes = gameObject.AddComponent<JourneyRouteRuntime>();
         panel = gameObject.AddComponent<JourneyEventPanel>();
         panel.Initialize(this, journey);
     }
@@ -35,10 +37,23 @@ public class LifeEventDirector : MonoBehaviour
     {
         requests.RemoveAll(item => item == null || !item.isActiveAndEnabled || !item.HasPlayerInside
             || item.gameObject.scene != UnityEngine.SceneManagement.SceneManager.GetActiveScene());
-        if (!journey.IsPlaying || journey.Save == null || Pending != null) return;
+        if (!journey.IsPlaying || journey.Run == null || Pending != null) return;
+        if (journey.StageIndex < 1 || journey.StageIndex > 4) return;
+        if (Settings != null && Settings.scheduleByProgress)
+        {
+            LifeEventDefinition next = null;
+            foreach (var item in Settings.events)
+                if (item != null && (int)item.stage == journey.StageIndex && !journey.Run.lifeEvents.HasChoice(item.eventId)
+                    && (next == null || item.triggerProgress < next.triggerProgress)) next = item;
+            string error;
+            if (next != null && journey.Progress >= next.triggerProgress && next.IsValid(out error)
+                && PlayerController.Instance != null && PlayerController.Instance.IsGrounded)
+                Trigger(next, "安全路段");
+            return;
+        }
         foreach (var trigger in requests)
         {
-            if (journey.Save.lifeEvents.HasChoice(trigger.eventId)) continue;
+            if (journey.Run.lifeEvents.HasChoice(trigger.eventId)) continue;
             var item = Settings != null ? Settings.Find(trigger.eventId) : null;
             string error = null;
             if (item == null || !item.IsValid(out error) || (int)item.stage != journey.StageIndex || !trigger.Area.enabled)
@@ -48,14 +63,17 @@ public class LifeEventDirector : MonoBehaviour
                 continue;
             }
             if (trigger.requireGrounded && (PlayerController.Instance == null || !PlayerController.Instance.IsGrounded)) continue;
-            var pending = Snapshot(item);
-            journey.Save.lifeEvents.pending = pending;
-            journey.Persist();
-            OpenPending();
-            LastStatus = "已触发 " + item.eventId + " · " + trigger.name;
-            if (Settings.verboseLogging) Debug.Log(LastStatus, trigger);
+            Trigger(item, trigger.name);
             break;
         }
+    }
+
+    void Trigger(LifeEventDefinition item, string source)
+    {
+        journey.Run.lifeEvents.pending = Snapshot(item);
+        OpenPending();
+        LastStatus = "已触发 " + item.eventId + " · " + source;
+        if (Settings.verboseLogging) Debug.Log(LastStatus);
     }
 
     LifeEventPending Snapshot(LifeEventDefinition item)
@@ -72,14 +90,6 @@ public class LifeEventDirector : MonoBehaviour
         };
     }
 
-    public bool RestorePending()
-    {
-        if (journey.Save?.lifeEvents?.pending == null) return false;
-        if (journey.Save.lifeEvents.pending.stageIndex != journey.StageIndex) return false;
-        OpenPending();
-        return true;
-    }
-
     void OpenPending()
     {
         journey.SetEventState(Pending.committed ? JourneyState.EventResult : JourneyState.EventChoice);
@@ -90,7 +100,6 @@ public class LifeEventDirector : MonoBehaviour
     {
         if (!focused || journey.State != JourneyState.EventChoice || Pending == null || Pending.committed || index < 0 || index > 2) return;
         Pending.selectedIndex = index;
-        if (!IsPreview) journey.Persist();
         panel.RefreshSelection();
     }
 
@@ -100,12 +109,22 @@ public class LifeEventDirector : MonoBehaviour
         if (IsPreview) Pending.committed = true;
         else
         {
-            if (!journey.Save.lifeEvents.Commit(SelectedIndex)) return;
-            journey.Persist();
+            var option = Pending.snapshot.options[SelectedIndex];
+            if (!string.IsNullOrWhiteSpace(option.routeId))
+            {
+                var route = Routes.Settings != null ? Routes.Settings.Find(option.routeId) : null;
+                if (route == null || route.stage != Pending.snapshot.stage)
+                {
+                    journey.UI.Notify("这个走向尚未正确配置，请检查走向 ID。", 5);
+                    return;
+                }
+            }
+            if (!journey.Run.lifeEvents.Commit(SelectedIndex)) return;
+            Routes.Apply(option, Pending.snapshot.stage);
         }
         journey.SetEventState(JourneyState.EventResult);
         panel.Show();
-        LastStatus = "已选择 " + Pending.snapshot.options[SelectedIndex].optionId + (IsPreview ? "（预览，未存档）" : "（仅记录，未应用能力）");
+        LastStatus = "已选择 " + Pending.snapshot.options[SelectedIndex].optionId + (IsPreview ? "（预览，不改变人生与图鉴）" : "（本期效果已应用）");
         if (Settings != null && Settings.verboseLogging) Debug.Log(LastStatus);
     }
 
@@ -113,13 +132,13 @@ public class LifeEventDirector : MonoBehaviour
     {
         if (!focused || journey.State != JourneyState.EventResult || Pending == null) return;
         if (IsPreview) { ClosePreview(); return; }
-        journey.Save.lifeEvents.pending = null;
-        journey.Persist();
+        journey.Run.lifeEvents.pending = null;
         panel.Hide();
+        Routes.GrantRecoveryGrace();
         journey.ResumeAfterEvent(Settings != null ? Settings.resumeCountdownSeconds : 3);
     }
 
-    public void SaveAndReturn()
+    public void ReturnToMenu()
     {
         if (!focused) return;
         if (IsPreview) { ClosePreview(); return; }
@@ -136,7 +155,7 @@ public class LifeEventDirector : MonoBehaviour
         var item = Settings != null ? Settings.Find(eventId) : null;
         if (item == null) { error = "找不到唯一事件 ID：" + eventId; return false; }
         if (!item.IsValid(out error)) return false;
-        if (journey.Save?.lifeEvents?.pending != null) { error = "请先完成真实的待选事件。"; return false; }
+        if (journey.Run?.lifeEvents?.pending != null) { error = "请先完成真实的待选事件。"; return false; }
         previewReturnState = journey.State;
         preview = Snapshot(item);
         OpenPending();
@@ -164,6 +183,5 @@ public class LifeEventDirector : MonoBehaviour
     {
         // Batch-mode validation has no foreground window; interactive input still requires focus.
         focused = hasFocus || Application.isBatchMode;
-        if (!hasFocus && Pending != null && !IsPreview) journey.Persist();
     }
 }

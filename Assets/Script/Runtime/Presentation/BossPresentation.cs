@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Only Visual is animated; Appearance handles size and the root belongs to gameplay.
+[DisallowMultipleComponent]
+public sealed class BossPresentation : MonoBehaviour
+{
+    [SerializeField] Transform appearance;
+    [SerializeField] SpriteRenderer visual;
+    [SerializeField] Animator animator;
+    AnimatorOverrideController overrides;
+    RuntimeAnimatorController template;
+    BossFormDefinition form;
+    Sprite fallback;
+    float height = 2.2f, normalSpeed = 1;
+    bool paused;
+    public SpriteRenderer Renderer => visual;
+    public float VisualHeight => height;
+
+    public void ConfigureReferences(Transform mount, SpriteRenderer renderer, Animator value)
+    { appearance = mount; visual = renderer; animator = value; }
+
+    public void Configure(BossFormDefinition value, Sprite fallbackSprite, float fallbackHeight)
+    {
+        form = value;
+        fallback = value != null && value.sprite != null ? value.sprite : fallbackSprite;
+        height = value != null ? value.visualHeight : fallbackHeight;
+        visual.transform.localPosition = Vector3.zero;
+        visual.transform.localRotation = Quaternion.identity;
+        visual.transform.localScale = Vector3.one;
+        visual.sprite = fallback;
+        if (template == null && animator != null) template = animator.runtimeAnimatorController;
+        if (template != null)
+        {
+            if (overrides == null) overrides = new AnimatorOverrideController(template);
+            var clips = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+            overrides.GetOverrides(clips);
+            for (int i = 0; i < clips.Count; i++)
+            {
+                var key = clips[i].Key;
+                AnimationClip replacement = null;
+                foreach (BossAnimationState state in System.Enum.GetValues(typeof(BossAnimationState)))
+                    if (key.name == "BossSlot_" + state) replacement = Clip(state);
+                clips[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, replacement);
+            }
+            overrides.ApplyOverrides(clips);
+            animator.runtimeAnimatorController = overrides;
+            animator.Rebind();
+        }
+        visual.sprite = fallback;
+        SetDisplay(1, Color.white);
+        Play(BossAnimationState.Idle);
+    }
+
+    AnimationClip Clip(BossAnimationState state)
+    {
+        var animations = form != null ? form.animations : null;
+        if (animations == null) return null;
+        var clip = animations.Get(state);
+        // Missing actions use idle; transform/death keep the sprite still.
+        return clip != null ? clip : state == BossAnimationState.Transform || state == BossAnimationState.Death
+            ? null : animations.idle;
+    }
+
+    public void Play(BossAnimationState state, float duration = 0)
+    {
+        if (animator == null || animator.runtimeAnimatorController == null) return;
+        var clip = form != null && form.animations != null ? form.animations.Get(state) : null;
+        if (clip == null && (state == BossAnimationState.Transform || state == BossAnimationState.Death))
+        {
+            normalSpeed = 0;
+            animator.speed = 0;
+            return;
+        }
+        normalSpeed = clip != null && !clip.isLooping && duration > 0 ? clip.length / duration : 1;
+        animator.speed = paused ? 0 : normalSpeed;
+        animator.Play(state.ToString(), 0, 0);
+        animator.Update(0);
+    }
+
+    public void SetPaused(bool value)
+    {
+        paused = value;
+        if (animator != null) animator.speed = value ? 0 : normalSpeed;
+    }
+
+    public void SetDisplay(float scale, Color color)
+    {
+        float size = fallback != null ? height / Mathf.Max(0.01f, fallback.bounds.size.y) : 1;
+        appearance.localScale = Vector3.one * size * scale;
+        visual.color = color;
+    }
+
+    void OnDestroy()
+    {
+        if (overrides == null) return;
+        if (Application.isPlaying) Destroy(overrides); else DestroyImmediate(overrides);
+    }
+}

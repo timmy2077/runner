@@ -3,6 +3,8 @@ using UnityEngine;
 // Ordinary waiting gate. Boss attacks have their own single-use warning/active lifecycle.
 public class JourneyHazard : MonoBehaviour
 {
+    [Tooltip("-1 表示共用地形；0/1 表示只威胁对应跑道。")]
+    public int laneIndex = -1;
     BoxCollider2D trigger;
     SpriteRenderer visual;
     float clock;
@@ -35,7 +37,10 @@ public class JourneyHazard : MonoBehaviour
         if (visual != null)
             visual.color = new Color(1, 1, 1, active ? 1 : warning ? 0.35f + 0.2f * Mathf.Sin(clock * 8) : 0.12f);
         if (distance > -0.5f && distance < warningDistance)
-            journey.UI.SetHazardHint(active ? "前方封闭 · 按住 Z / ↓ 等待间隙" : warning ? "前方即将封闭 · 可以停下等待" : "间隙出现了 · 可以前进", 0.3f);
+        {
+            string lane = laneIndex < 0 ? "前方" : laneIndex == 0 ? "近道" : "远道";
+            journey.UI.SetHazardHint(active ? lane + "封闭 · 换道或停下等待间隙" : warning ? lane + "即将封闭 · 换道或等待" : "间隙出现了 · 可以前进", 0.3f);
+        }
     }
 
     void OnDisable()
@@ -56,7 +61,8 @@ public class JourneyHazard : MonoBehaviour
 
     void Touch(Collider2D other)
     {
-        if (trigger != null && trigger.enabled && other.CompareTag("Player"))
-            other.GetComponent<PlayerController>()?.HitHazard();
+        if (trigger == null || !trigger.enabled || !other.CompareTag("Player")) return;
+        var player = other.GetComponent<PlayerController>();
+        if (player != null && (laneIndex < 0 || player.LaneIndex == laneIndex)) player.HitHazard();
     }
 }

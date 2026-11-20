@@ -11,11 +11,14 @@ public class LifeJourneySettings : ScriptableObject
     public Sprite projectileSprite;
     public JourneyDemonSettings demonSettings;
     public JourneyGenerationSettings generationSettings;
-    [Min(0.1f)]
+    [Tooltip("桌面默认使用键盘；启用后显示屏幕操作按钮。移动平台自动显示。")]
+    public bool showTouchControls;
+    [HideInInspector, Min(0.1f)]
     public float attackCooldown = 0.65f;
     [Min(2)]
+    [Tooltip("普通地形安全休息段的间隔，不是存档或复活点。")]
     public int checkpointEverySegments = 4;
-    [Range(0.1f, 1)]
+    [HideInInspector, Range(0.1f, 1)]
     public float shortJourneyScale = 0.2f;
     [Min(0.5f)]
     public float deathFadeSeconds = 1.8f;

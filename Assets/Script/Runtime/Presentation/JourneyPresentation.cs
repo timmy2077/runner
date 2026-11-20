@@ -15,7 +15,8 @@ public class JourneyPresentation : MonoBehaviour
     float masterVolume;
     void Awake()
     {
-        masterVolume = PlayerPrefs.GetFloat("runner.journey.volume", 0.8f);
+        masterVolume = LifeJourneySession.Instance != null && LifeJourneySession.Instance.UI != null
+            ? LifeJourneySession.Instance.UI.Volume : 0.8f;
         var camera = GetComponent<Camera>();
         if (camera != null)
         {

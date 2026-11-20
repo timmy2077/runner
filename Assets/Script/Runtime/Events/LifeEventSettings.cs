@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum LifeChoiceKind { StageBenefit, Direction, DemonBenefit }
+public enum LifeBenefit { None, Protection, EarlierWarning, RecoveryGrace }
+
 [Serializable]
 public class LifeEventOption
 {
@@ -9,10 +12,14 @@ public class LifeEventOption
     public string optionId;
     public string answer;
     public string traitName;
-    [TextArea(2, 6), Tooltip("策划中的能力说明。本版本只展示，不执行效果。")]
+    [TextArea(2, 6), Tooltip("选择后实际应用的效果说明，不改变年龄能力上限。")]
     public string plannedEffect;
     [TextArea(2, 5)] public string resultText;
     public string narrativeFlag;
+    [Tooltip("人生走向选项关联 JourneyRouteSettings 中的稳定 ID。")]
+    public string routeId;
+    public LifeBenefit benefit;
+    [Min(0)] public float benefitAmount = 1;
 }
 
 [Serializable]
@@ -20,6 +27,8 @@ public class LifeEventDefinition
 {
     public string eventId;
     public LifeStage stage;
+    public LifeChoiceKind kind;
+    [Range(0.05f, 0.9f)] public float triggerProgress = 0.15f;
     public string title;
     [TextArea(2, 6)] public string prompt;
     public LifeEventOption[] options = new LifeEventOption[3];
@@ -47,11 +56,13 @@ public class LifeEventSettings : ScriptableObject
 {
     [Header("全部事件：ID 区分大小写，发布后保持稳定")]
     public LifeEventDefinition[] events = new LifeEventDefinition[0];
+    [Tooltip("自动在各时期15%、35%、58%的安全路段触发；关闭后使用场景中的事件触发器。")]
+    public bool scheduleByProgress = true;
     [Header("界面与调试参数")]
     [Range(0, 5), Tooltip("确认后继续前行时的恢复倒计时。")]
     public int resumeCountdownSeconds = 3;
     public bool keyboardShortcuts = true;
-    [Tooltip("只控制日志，不改变触发或存档规则。")]
+    [Tooltip("只控制日志，不改变触发规则。")]
     public bool verboseLogging;
     [Range(18, 34)] public int cardFontSize = 24;
     [Range(0, 1)] public float backdropOpacity = 0.94f;
@@ -89,7 +100,23 @@ public class LifeEventSettings : ScriptableObject
             foreach (var option in item.options ?? new LifeEventOption[0])
                 if (option != null && !optionIds.Add(option.optionId ?? ""))
                     errors.Add("全局选项 ID 重复：" + option.optionId);
+            if ((int)item.stage < 1 || (int)item.stage > 4) errors.Add("幼年和老年不安排抉择：" + item.eventId);
+            foreach (var option in item.options ?? new LifeEventOption[0])
+            {
+                if (option == null) continue;
+                if (item.kind == LifeChoiceKind.Direction && string.IsNullOrWhiteSpace(option.routeId)) errors.Add("走向选项缺少走向 ID：" + option.optionId);
+                if (item.kind != LifeChoiceKind.Direction && !string.IsNullOrWhiteSpace(option.routeId)) errors.Add("只有第二次抉择可以解锁走向：" + option.optionId);
+                if (item.kind != LifeChoiceKind.Direction && option.benefit == LifeBenefit.None) errors.Add("增益选项尚未配置效果：" + option.optionId);
+            }
         }
+        for (int stage = 1; stage <= 4; stage++)
+            for (int kind = 0; kind < 3; kind++)
+            {
+                int count = 0;
+                foreach (var item in events ?? new LifeEventDefinition[0])
+                    if (item != null && (int)item.stage == stage && (int)item.kind == kind) count++;
+                if (count != 1) errors.Add("时期 " + stage + " 的抉择职责 " + kind + " 必须恰好配置一次。");
+            }
         return errors;
     }
 }

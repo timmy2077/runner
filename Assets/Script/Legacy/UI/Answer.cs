@@ -38,9 +38,9 @@ public class Answer : MonoBehaviour
         if (journey == null || index < 0 || index > 3)
             return;
         if (index == 0)
-            journey.RetryCheckpoint();
+            journey.NewJourney();
         else if (index == 1)
-            journey.UI.ConfirmNewJourney(journey.Save != null && journey.Save.shortJourney);
+            journey.UI.ConfirmNewJourney(false);
         else
             journey.ReturnToMenu();
     }

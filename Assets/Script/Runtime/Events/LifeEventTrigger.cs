@@ -6,7 +6,7 @@ using UnityEngine;
 public class LifeEventTrigger : MonoBehaviour
 {
     [Tooltip("进入范围后打开的事件 ID。大小写敏感，在自定义 Inspector 中可从事件库选择。")]
-    public string eventId = "I01";
+    public string eventId = "C01";
     [Tooltip("打开事件前等待角色落地。关闭后可在空中触发，恢复时保留原速度。")]
     public bool requireGrounded = true;
     [Tooltip("开启后，分段生成器将范围附近生成平地；不改变触发器位置，也不改变心魔攻击。")]

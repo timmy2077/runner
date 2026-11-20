@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5228f860488411788d96a5336e0889f, type: 3}
+  m_Name: JourneyRouteSettings
+  m_EditorClassIdentifier:
+  routes:
+  - routeId: C_explorer
+    stage: 1
+    title: "探索自然"
+    description: "童年的选择：探索自然"
+    cardTitle: "小小探索家"
+    cardQuote: "想把每一片叶子认清。"
+    cardSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterAnimator: {fileID: 0}
+    characterVisualPrefab: {fileID: 0}
+    usesPreviewArt: 1
+    accent: {r: 0.45, g: 0.72, b: 0.45, a: 1}
+  - routeId: C_artist
+    stage: 1
+    title: "学习绘画"
+    description: "童年的选择：学习绘画"
+    cardTitle: "画出想象"
+    cardQuote: "把脑海里的世界画给你看。"
+    cardSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterAnimator: {fileID: 0}
+    characterVisualPrefab: {fileID: 0}
+    usesPreviewArt: 1
+    accent: {r: 0.45, g: 0.72, b: 0.45, a: 1}
+  - routeId: C_sport
+    stage: 1
+    title: "喜欢运动"
+    description: "童年的选择：喜欢运动"
+    cardTitle: "追风的孩子"
+    cardQuote: "和朋友一起跑向风。"
+    cardSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterAnimator: {fileID: 0}
+    characterVisualPrefab: {fileID: 0}
+    usesPreviewArt: 1
+    accent: {r: 0.45, g: 0.72, b: 0.45, a: 1}
+  - routeId: T_football
+    stage: 2
+    title: "奔向球场"
+    description: "少年的选择：奔向球场"
+    cardTitle: "少年小智"
+    cardQuote: "这是一首简单的歌，没有什么独特，我得到了惩罚啊～"
+    cardSprite: {fileID: 21300000, guid: 670a5a8d79c84d73aba0dee8e41958a0, type: 3}
+    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterAnimator: {fileID: 0}
+    characterVisualPrefab: {fileID: 0}
+    usesPreviewArt: 0
+    accent: {r: 0.3, g: 0.57, b: 0.85, a: 1}
+  - routeId: T_science
+    stage: 2
+    title: "钻研科学"
+    description: "少年的选择：钻研科学"
+    cardTitle: "未来的研究者"
+    cardQuote: "先问为什么，再试一次。"
+    cardSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterAnimator: {fileID: 0}
+    characterVisualPrefab: {fileID: 0}
+    usesPreviewArt: 1
+    accent: {r: 0.3, g: 0.57, b: 0.85, a: 1}
+  - routeId: T_literature
+    stage: 2
+    title: "热爱文字"
+    description: "少年的选择：热爱文字"
+    cardTitle: "写下青春"
+    cardQuote: "把不能说出口的心事写下来。"
+    cardSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterAnimator: {fileID: 0}
+    characterVisualPrefab: {fileID: 0}
+    usesPreviewArt: 1
+    accent: {r: 0.3, g: 0.57, b: 0.85, a: 1}
+  - routeId: Y_doctor
+    stage: 3
+    title: "成为医生"
+    description: "青年的选择：成为医生"
+    cardTitle: "白衣的日常"
+    cardQuote: "今天，也想接住一个人的不安。"
+    cardSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterAnimator: {fileID: 0}
+    characterVisualPrefab: {fileID: 0}
+    usesPreviewArt: 1
+    accent: {r: 0.25, g: 0.58, b: 0.56, a: 1}
+  - routeId: Y_teacher
+    stage: 3
+    title: "成为老师"
+    description: "青年的选择：成为老师"
+    cardTitle: "课堂里的光"
+    cardQuote: "让另一个人看见自己的可能。"
+    cardSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterAnimator: {fileID: 0}
+    characterVisualPrefab: {fileID: 0}
+    usesPreviewArt: 1
+    accent: {r: 0.25, g: 0.58, b: 0.56, a: 1}
+  - routeId: Y_creator
+    stage: 3
+    title: "自由创作"
+    description: "青年的选择：自由创作"
+    cardTitle: "自己的节奏"
+    cardQuote: "认真做着喜欢的事情。"
+    cardSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterAnimator: {fileID: 0}
+    characterVisualPrefab: {fileID: 0}
+    usesPreviewArt: 1
+    accent: {r: 0.25, g: 0.58, b: 0.56, a: 1}
+  - routeId: M_professional
+    stage: 4
+    title: "专注事业"
+    description: "中年的选择：专注事业"
+    cardTitle: "深耕这一程"
+    cardQuote: "不再赶路，也在向前。"
+    cardSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterAnimator: {fileID: 0}
+    characterVisualPrefab: {fileID: 0}
+    usesPreviewArt: 1
+    accent: {r: 0.75, g: 0.49, b: 0.31, a: 1}
+  - routeId: M_family
+    stage: 4
+    title: "陪伴家人"
+    description: "中年的选择：陪伴家人"
+    cardTitle: "回家的灯"
+    cardQuote: "给重要的人留一盏灯。"
+    cardSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterAnimator: {fileID: 0}
+    characterVisualPrefab: {fileID: 0}
+    usesPreviewArt: 1
+    accent: {r: 0.75, g: 0.49, b: 0.31, a: 1}
+  - routeId: M_balance
+    stage: 4
+    title: "平衡生活"
+    description: "中年的选择：平衡生活"
+    cardTitle: "留白的日子"
+    cardQuote: "让责任和自己都有位置。"
+    cardSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterAnimator: {fileID: 0}
+    characterVisualPrefab: {fileID: 0}
+    usesPreviewArt: 1
+    accent: {r: 0.75, g: 0.49, b: 0.31, a: 1}
+  lockedSilhouette: {fileID: 21300000, guid: 5d737309734f4ca7af97054bb3dd569e, type: 3}

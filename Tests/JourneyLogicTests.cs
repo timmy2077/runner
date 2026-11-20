@@ -46,8 +46,8 @@ public static class JourneyLogicTests
 
     static void TestAbilities(LifeStageProfile[] p)
     {
-        Check(!p[0].CanJump && !p[0].canSprint, "Infancy must be crawl-only.");
-        Check(p[1].CanJump && p[1].canSprint && !p[1].canDoubleJump, "Childhood learns jumping and sprinting.");
+        Check(p[0].CanJump && p[0].jumpForce < p[1].jumpForce && p[0].canSlide && !p[0].canSprint, "Infancy needs a tiny hop and crawl.");
+        Check(p[1].CanJump && p[1].canSprint && p[1].canDoubleJump, "Childhood learns jumping and sprinting.");
         Check(p[2].canSprint && p[2].canDoubleJump, "Adolescence must have the full movement set.");
         Check(!p[3].canSprint && p[3].canDoubleJump, "Young adulthood loses sprinting.");
         Check(!p[4].canSprint && !p[4].canDoubleJump && p[4].CanJump, "Middle age loses the double jump.");
@@ -59,7 +59,7 @@ public static class JourneyLogicTests
             if (i > 2) Check(p[i].moveSpeed < p[i - 1].moveSpeed, "Movement must decline after adolescence.");
             Check(!p[i].HasCombatEncounter || (p[i].CanJump && p[i].bossHealth > 1), "Boss battles need valid combat tuning.");
         }
-        Check(p[0].demon == MindDemon.None && p[5].demon == MindDemon.Death && !p[5].HasCombatEncounter, "Death is an encounter without combat.");
+        Check(p[0].demon == MindDemon.None && p[5].demon == MindDemon.None && !p[5].HasCombatEncounter, "Death is an encounter without combat.");
         Check(p[5].jumpForce < p[4].jumpForce, "The final jump must feel smaller.");
     }
 
@@ -97,10 +97,10 @@ public static class JourneyLogicTests
             }
     }
 
-    static void TestSave()
+    static void TestRunState()
     {
-        var save = new JourneySaveData();
-        Check(save.IsValid && save.MemoryCount == 0, "A fresh save should be valid.");
+        var save = new JourneyRunState();
+        Check(save.IsValid && save.MemoryCount == 0, "A fresh run should be valid.");
         for (int stage = 0; stage < 6; stage++)
             for (int slot = 0; slot < 3; slot++)
             {
@@ -108,14 +108,14 @@ public static class JourneyLogicTests
                 Check(!save.Remember(stage, slot), "A retry duplicated a memory.");
                 Check(save.HasMemory(stage, slot), "A memory was stored under the wrong stage.");
             }
-        Check(save.MemoryCount == 18 && save.IsValid, "All memories must fit the save format.");
+        Check(save.MemoryCount == 18 && save.IsValid, "All memories must fit current run state.");
         Check(!save.Remember(-1, 0) && !save.Remember(6, 0) && !save.Remember(0, 3), "Out-of-range memory ids must be rejected.");
         save.elapsedSeconds = float.NaN; Check(!save.IsValid, "Corrupt elapsed time was accepted.");
         save.elapsedSeconds = -1; Check(!save.IsValid, "Negative elapsed time was accepted.");
         save.elapsedSeconds = 0; save.stageIndex = 6; Check(!save.IsValid, "Invalid chapter was accepted.");
         save.stageIndex = 5; save.finished = true; Check(!save.IsValid, "An incomplete run was marked finished.");
         save.completedStages = 63; Check(save.IsValid, "A finished run should remain reviewable.");
-        save.version = 9; Check(!save.IsValid, "Unsupported save versions must be rejected.");
+        Check(new JourneyRunState().MemoryCount == 0 && new JourneyRunState().lifeEvents.choices.Count == 0, "A fresh run inherited previous choices or memories.");
     }
 
     static void TestRandomGeneration(LifeStageProfile[] profiles)
@@ -155,7 +155,7 @@ public static class JourneyLogicTests
         var tuning = new JourneyGenerationTuning { startDensity = 1, endDensity = 1,
             rules = new[] { new JourneyObstacleRule { obstacle = JourneyObstacle.Gap, weight = 1, stageMask = 63 } } };
         Check(tuning.IsValid, "Valid weighted configuration rejected.");
-        Check(JourneyRoutePlan.Build(profiles[0], 3, 100, 4, gravity, 3, tuning).obstacle == JourneyObstacle.None, "Unsafe weighted rule bypassed the infancy filter.");
+        Check(JourneyRoutePlan.Build(profiles[0], 3, 100, 4, gravity, 3, tuning).gapWidth < profiles[0].JumpRange(gravity), "Infancy gap exceeds its tiny hop.");
         Check(JourneyRoutePlan.Build(profiles[1], 3, 100, 4, gravity, 3, tuning).obstacle == JourneyObstacle.Gap, "Weighted rule was not applied.");
         tuning.rules[0].stageMask = 0;
         Check(JourneyRoutePlan.Build(profiles[1], 3, 100, 4, gravity, 3, tuning).obstacle == JourneyObstacle.None, "Empty rule selection must fall back to safe ground.");
@@ -169,21 +169,11 @@ public static class JourneyLogicTests
 
     static void TestDemonPatterns()
     {
-        foreach (MindDemon demon in Enum.GetValues(typeof(MindDemon)))
-            foreach (bool secondPhase in new[] { false, true })
-                for (int sequence = 0; sequence < 4; sequence++)
-                {
-                    var strikes = JourneyDemonPatterns.Build(demon, sequence, secondPhase, 100, 3, 101);
-                    bool combat = demon != MindDemon.None && demon != MindDemon.Death;
-                    Check(combat ? strikes.Length > 0 && strikes.Length <= 2 : strikes.Length == 0, "Unexpected demon attack count.");
-                    foreach (var strike in strikes)
-                    {
-                        Check(strike.x - strike.width * 0.5f - strike.travel > 101.3f, "A boss attack traps a player stopped at the arena boundary.");
-                        Check(strike.width > 0 && strike.travel >= 0, "Invalid strike geometry.");
-                    }
-                }
-        var pressure = JourneyDemonPatterns.Build(MindDemon.Pressure, 0, false, 100, 3, 200);
-        Check(pressure[0].x == 100, "Pressure must sometimes challenge a stationary player away from the arena edge.");
+        assertions += JourneyDemonLogicTests.Run();
+        var data = new JourneyFlashcardData();
+        Check(data.Unlock("adolescence.football"), "A new card was not unlocked.");
+        Check(!data.Unlock("adolescence.football") && data.unlocked.Count == 1, "Repeated cards must not duplicate.");
+        Check(!data.Unlock("") && !data.Unlock(null), "Empty card IDs must be rejected.");
     }
 
     public static int Main(string[] args)
@@ -195,12 +185,12 @@ public static class JourneyLogicTests
             foreach (var p in profiles) Check(buildSettings.Contains("Assets/Scenes/" + p.sceneName + ".unity"), "A chapter is missing from Build Settings.");
             TestAbilities(profiles);
             TestRoutes(profiles);
-            TestSave();
+            TestRunState();
             TestRandomGeneration(profiles);
             TestDemonPatterns();
             assertions += LifeEventLogicTests.Run();
             assertions += JourneyPrefabLogicTests.Run();
-            Console.WriteLine("PASS: " + assertions + " assertions across six stages, both journey lengths, route reachability, and save invariants.");
+            Console.WriteLine("PASS: " + assertions + " assertions across six stages, route reachability, Boss lane warnings, memory-only run invariants and collection deduplication.");
             return 0;
         }
         catch (Exception error) { Console.Error.WriteLine(error); return 1; }

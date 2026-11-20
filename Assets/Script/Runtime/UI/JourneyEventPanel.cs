@@ -58,7 +58,7 @@ public class JourneyEventPanel : MonoBehaviour
         var pending = director.Pending;
         var item = pending.snapshot;
         string stage = journey.Settings.stages[(int)item.stage].title;
-        Label(page, stage + " · " + item.title + (director.IsPreview ? "  [预览 · 不写存档]" : ""), 30, 48);
+        Label(page, stage + " · " + item.title + (director.IsPreview ? "  [预览]" : ""), 30, 48);
         Label(page, item.prompt, 24, portrait ? 100 : 76);
         if (!pending.committed) BuildCards();
         else BuildResult();
@@ -89,13 +89,13 @@ public class JourneyEventPanel : MonoBehaviour
             cardImages[i] = button.GetComponent<Image>();
             var option = director.Pending.snapshot.options[i];
             ScrollText(button.transform, (i + 1) + "  " + option.answer + "\n\n" + option.traitName
-                + "\n\n" + option.plannedEffect + "\n\n预期能力 · 暂未启用",
+                + "\n\n" + option.plannedEffect,
                 director.Settings != null ? director.Settings.cardFontSize : 24);
         }
         selection = Label(page, "请选择一张卡，再确认。", 20, 30);
         var footer = ButtonRow(page);
         confirm = MakeButton(footer, "确认这个选择 · Enter", director.Confirm, 48);
-        MakeButton(footer, director.IsPreview ? "关闭预览" : "保存并返回", director.SaveAndReturn, 48);
+        MakeButton(footer, director.IsPreview ? "关闭预览" : "结束此生，返回主界面", director.ReturnToMenu, 48);
         RefreshSelection();
     }
 
@@ -106,13 +106,30 @@ public class JourneyEventPanel : MonoBehaviour
         var body = new GameObject("Choice result", typeof(RectTransform), typeof(LayoutElement));
         body.transform.SetParent(page, false);
         body.GetComponent<LayoutElement>().flexibleHeight = 1;
-        ScrollText(body.transform, "你选择了：" + option.answer + "\n\n"
+        var layout = body.AddComponent<HorizontalLayoutGroup>();
+        layout.spacing = 14; layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        var route = !string.IsNullOrWhiteSpace(option.routeId) && director.Routes.Settings != null ? director.Routes.Settings.Find(option.routeId) : null;
+        if (route != null)
+        {
+            var art = new GameObject("Unlocked flashcard", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            art.transform.SetParent(body.transform, false);
+            art.GetComponent<LayoutElement>().preferredWidth = portrait ? 170 : 300;
+            art.GetComponent<Image>().sprite = route.cardSprite != null ? route.cardSprite : route.characterSprite;
+            art.GetComponent<Image>().preserveAspect = true;
+        }
+        var words = new GameObject("Result text", typeof(RectTransform), typeof(LayoutElement));
+        words.transform.SetParent(body.transform, false);
+        words.GetComponent<LayoutElement>().flexibleWidth = 1;
+        ScrollText(words.transform, "你选择了：" + option.answer + "\n\n"
             + (string.IsNullOrWhiteSpace(option.resultText) ? "你记下了这一次选择。" : option.resultText)
             + "\n\n经历：" + option.traitName + "\n" + option.plannedEffect
-            + "\n\n" + (director.IsPreview ? "本次预览不会保存。" : "经历已记录。能力效果暂未启用。"), 25);
+            + "\n\n" + (director.IsPreview ? "预览不改变角色、图鉴或本次人生。" : route != null
+                ? (director.Routes.LastCardWasNew ? "新闪卡已加入图鉴：" : "再次遇见这张闪卡：") + route.cardTitle + "\n" + route.cardQuote + (route.usesPreviewArt ? "\n方向角色目前使用样例立绘。" : "")
+                : "本期增益已生效，成长后自然放下。"), 25);
         var footer = ButtonRow(page);
         MakeButton(footer, director.IsPreview ? "结束预览 · Enter" : "继续前行 · Enter", director.Continue, 52);
-        MakeButton(footer, director.IsPreview ? "关闭预览" : "保存并返回", director.SaveAndReturn, 52);
+        MakeButton(footer, director.IsPreview ? "关闭预览" : "结束此生，返回主界面", director.ReturnToMenu, 52);
     }
 
     public void RefreshSelection()
