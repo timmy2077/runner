@@ -25,7 +25,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
         var scale = root.GetComponent<CanvasScaler>();
         scale.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scale.referenceResolution = new Vector2(1280, 720);
-        scale.matchWidthOrHeight = 0.5f;
+        scale.matchWidthOrHeight = 1;
         root.AddComponent<Image>().color = paper;
         Hide();
     }
@@ -37,6 +37,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
         portrait = Screen.height > Screen.width;
         foreach (Transform child in canvas) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
         page = Rect("Collection page", canvas, 26);
+        page.gameObject.AddComponent<JourneySafeArea>();
         var column = page.gameObject.AddComponent<VerticalLayoutGroup>();
         column.spacing = 12;
         column.childControlWidth = column.childControlHeight = true;
@@ -59,7 +60,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
         BuildList(body);
         detail = new GameObject("Card detail", typeof(RectTransform), typeof(LayoutElement)).GetComponent<RectTransform>();
         detail.SetParent(body, false);
-        detail.GetComponent<LayoutElement>().flexibleWidth = 1;
+        detail.GetComponent<LayoutElement>().flexibleWidth = 1.2f;
         detail.gameObject.AddComponent<Image>().color = new Color(1, 0.98f, 0.93f);
         MakeButton(page, "返回", () => { Hide(); onClose?.Invoke(); }, 46);
         if (selected == null && routes.Settings != null && routes.Settings.routes.Length > 0) selected = routes.Settings.routes[0];
@@ -71,7 +72,9 @@ public class JourneyFlashcardPanel : MonoBehaviour
         var root = new GameObject("Flashcard list", typeof(RectTransform), typeof(ScrollRect), typeof(LayoutElement));
         root.transform.SetParent(parent, false);
         var size = root.GetComponent<LayoutElement>();
-        size.preferredWidth = 430;
+        // Share available width so the detail card remains readable on 4:3 tablets too.
+        size.preferredWidth = 0;
+        size.flexibleWidth = 1;
         if (portrait) size.preferredHeight = 220;
         var viewport = Rect("Viewport", root.transform, 0);
         viewport.gameObject.AddComponent<Image>().color = new Color(0.90f, 0.88f, 0.82f);

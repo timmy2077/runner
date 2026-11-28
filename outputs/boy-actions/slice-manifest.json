@@ -1,0 +1,830 @@
+[
+  {
+    "name": "BoyLaneNear",
+    "source": "C:\\Users\\chensiman\\Downloads\\切近道\\少年切近道.png",
+    "sha256": "b4c51c14d9a1d9701047c13b3846161548f035656e395fe21ea5472364388a92",
+    "layout": [
+      4,
+      3
+    ],
+    "scale": 0.9317647058823529,
+    "frames": [
+      {
+        "frame": 1,
+        "cell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          148,
+          53,
+          385,
+          478
+        ],
+        "output_alpha_bounds": [
+          155,
+          84,
+          376,
+          480
+        ],
+        "guid": "0ae08efa03d84d09a950da72e9230478"
+      },
+      {
+        "frame": 2,
+        "cell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          141,
+          65,
+          382,
+          478
+        ],
+        "output_alpha_bounds": [
+          149,
+          95,
+          374,
+          480
+        ],
+        "guid": "df367b1d5d79415c89b65e83faf525d4"
+      },
+      {
+        "frame": 3,
+        "cell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          130,
+          93,
+          376,
+          478
+        ],
+        "output_alpha_bounds": [
+          139,
+          121,
+          368,
+          480
+        ],
+        "guid": "55252aa9f68f42068e5ef7c7e5c59285"
+      },
+      {
+        "frame": 4,
+        "cell": [
+          1536,
+          0,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          92,
+          118,
+          402,
+          478
+        ],
+        "output_alpha_bounds": [
+          103,
+          145,
+          392,
+          480
+        ],
+        "guid": "f31f4b4e754a45689c2ceee8a3779364"
+      },
+      {
+        "frame": 5,
+        "cell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          77,
+          126,
+          435,
+          477
+        ],
+        "output_alpha_bounds": [
+          89,
+          153,
+          423,
+          480
+        ],
+        "guid": "e68540e2d266470fa987e83fc9d7bfca"
+      },
+      {
+        "frame": 6,
+        "cell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          72,
+          138,
+          450,
+          477
+        ],
+        "output_alpha_bounds": [
+          85,
+          164,
+          437,
+          480
+        ],
+        "guid": "174d8acaa9cd456c861c62bdd243c658"
+      },
+      {
+        "frame": 7,
+        "cell": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          71,
+          140,
+          447,
+          477
+        ],
+        "output_alpha_bounds": [
+          84,
+          166,
+          434,
+          480
+        ],
+        "guid": "3c4e1949771f402da19655a0d9a4ad89"
+      },
+      {
+        "frame": 8,
+        "cell": [
+          1536,
+          512,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          82,
+          135,
+          405,
+          477
+        ],
+        "output_alpha_bounds": [
+          94,
+          161,
+          395,
+          480
+        ],
+        "guid": "0215512f0d184dc5992e79c0f64fd9d8"
+      },
+      {
+        "frame": 9,
+        "cell": [
+          0,
+          1024,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          110,
+          122,
+          379,
+          478
+        ],
+        "output_alpha_bounds": [
+          120,
+          148,
+          371,
+          480
+        ],
+        "guid": "8a908d639e7549f0959ba2566d1ac2b9"
+      },
+      {
+        "frame": 10,
+        "cell": [
+          512,
+          1024,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          134,
+          103,
+          378,
+          478
+        ],
+        "output_alpha_bounds": [
+          142,
+          131,
+          369,
+          480
+        ],
+        "guid": "7dfd34b1f02946b5831f2b43930e725b"
+      },
+      {
+        "frame": 11,
+        "cell": [
+          1024,
+          1024,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          137,
+          79,
+          375,
+          477
+        ],
+        "output_alpha_bounds": [
+          145,
+          109,
+          367,
+          480
+        ],
+        "guid": "4149b29e68964ec89b123b51f07c2b25"
+      },
+      {
+        "frame": 12,
+        "cell": [
+          1536,
+          1024,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          148,
+          53,
+          385,
+          478
+        ],
+        "output_alpha_bounds": [
+          155,
+          84,
+          376,
+          480
+        ],
+        "guid": "3fcaee69f97a442da2155f4f5c8d928b"
+      }
+    ]
+  },
+  {
+    "name": "BoyLaneFar",
+    "source": "C:\\Users\\chensiman\\Downloads\\切远道\\少年切远道.png",
+    "sha256": "ca0cef524398848213807c57831632cec939139805393f7be5b357418e8258da",
+    "layout": [
+      4,
+      3
+    ],
+    "scale": 0.9496402877697842,
+    "frames": [
+      {
+        "frame": 1,
+        "cell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          132,
+          61,
+          383,
+          478
+        ],
+        "output_alpha_bounds": [
+          138,
+          84,
+          376,
+          480
+        ],
+        "guid": "9e55962fbe444af0adc476c3c78dbdd7"
+      },
+      {
+        "frame": 2,
+        "cell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          130,
+          67,
+          381,
+          478
+        ],
+        "output_alpha_bounds": [
+          136,
+          90,
+          374,
+          480
+        ],
+        "guid": "bcb120a4734e4940a2c7fe87366426f7"
+      },
+      {
+        "frame": 3,
+        "cell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          129,
+          80,
+          380,
+          478
+        ],
+        "output_alpha_bounds": [
+          135,
+          102,
+          373,
+          480
+        ],
+        "guid": "c69d6874195f459bb0cd68715f17a17f"
+      },
+      {
+        "frame": 4,
+        "cell": [
+          1536,
+          0,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          100,
+          94,
+          403,
+          478
+        ],
+        "output_alpha_bounds": [
+          108,
+          115,
+          396,
+          480
+        ],
+        "guid": "8ba3d50dfcf14e77b8481318de38f898"
+      },
+      {
+        "frame": 5,
+        "cell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          74,
+          106,
+          424,
+          476
+        ],
+        "output_alpha_bounds": [
+          83,
+          129,
+          415,
+          480
+        ],
+        "guid": "4266fff7d8cc41c1af2f06a456bdc710"
+      },
+      {
+        "frame": 6,
+        "cell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          56,
+          116,
+          423,
+          475
+        ],
+        "output_alpha_bounds": [
+          66,
+          139,
+          415,
+          480
+        ],
+        "guid": "f6f540b13a664640942f452e86bf0dc1"
+      },
+      {
+        "frame": 7,
+        "cell": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          54,
+          122,
+          425,
+          474
+        ],
+        "output_alpha_bounds": [
+          64,
+          146,
+          416,
+          480
+        ],
+        "guid": "7f7eb5e06cef4034b7a178e689d909e1"
+      },
+      {
+        "frame": 8,
+        "cell": [
+          1536,
+          512,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          87,
+          125,
+          411,
+          472
+        ],
+        "output_alpha_bounds": [
+          96,
+          150,
+          404,
+          480
+        ],
+        "guid": "9befafb19cfe4aaa955e7a32252f4d26"
+      },
+      {
+        "frame": 9,
+        "cell": [
+          0,
+          1024,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          122,
+          120,
+          388,
+          474
+        ],
+        "output_alpha_bounds": [
+          129,
+          144,
+          382,
+          480
+        ],
+        "guid": "ed09fe4f684646479dbc643117cbc7b7"
+      },
+      {
+        "frame": 10,
+        "cell": [
+          512,
+          1024,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          133,
+          104,
+          385,
+          479
+        ],
+        "output_alpha_bounds": [
+          139,
+          124,
+          378,
+          480
+        ],
+        "guid": "aa24a4acef494da5bc97fd07ba23c192"
+      },
+      {
+        "frame": 11,
+        "cell": [
+          1024,
+          1024,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          139,
+          85,
+          386,
+          478
+        ],
+        "output_alpha_bounds": [
+          145,
+          107,
+          380,
+          480
+        ],
+        "guid": "cbd3e3970ac34031acd7cffa74f4bf6d"
+      },
+      {
+        "frame": 12,
+        "cell": [
+          1536,
+          1024,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          132,
+          61,
+          383,
+          478
+        ],
+        "output_alpha_bounds": [
+          138,
+          84,
+          376,
+          480
+        ],
+        "guid": "99cf28fda3844ee2a3a3335305472f01"
+      }
+    ]
+  },
+  {
+    "name": "BoySlide",
+    "source": "C:\\Users\\chensiman\\Downloads\\滑铲\\少年双脚滑铲.png",
+    "sha256": "0163bca99308534480e099b48043755b8b82641aa48b3ac887201acedcc13658",
+    "layout": [
+      4,
+      3
+    ],
+    "scale": 0.9145496535796767,
+    "frames": [
+      {
+        "frame": 1,
+        "cell": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          136,
+          44,
+          364,
+          477
+        ],
+        "output_alpha_bounds": [
+          146,
+          84,
+          355,
+          480
+        ],
+        "guid": "80406b4ef2aa42f0b465a4705101fa68"
+      },
+      {
+        "frame": 2,
+        "cell": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          127,
+          83,
+          373,
+          477
+        ],
+        "output_alpha_bounds": [
+          138,
+          120,
+          363,
+          480
+        ],
+        "guid": "5fe4f8b797a94ad88ef183bfa8c952f3"
+      },
+      {
+        "frame": 3,
+        "cell": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          122,
+          123,
+          375,
+          477
+        ],
+        "output_alpha_bounds": [
+          133,
+          156,
+          364,
+          480
+        ],
+        "guid": "a6b42c5cb9984447b0a2226cf8ed831e"
+      },
+      {
+        "frame": 4,
+        "cell": [
+          1536,
+          0,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          105,
+          174,
+          420,
+          478
+        ],
+        "output_alpha_bounds": [
+          118,
+          202,
+          406,
+          480
+        ],
+        "guid": "b8fef58baa7846ba9d0bff4d90eef9f6"
+      },
+      {
+        "frame": 5,
+        "cell": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          83,
+          178,
+          430,
+          478
+        ],
+        "output_alpha_bounds": [
+          98,
+          206,
+          415,
+          480
+        ],
+        "guid": "af50299ca2544c08a112d17c940b9946"
+      },
+      {
+        "frame": 6,
+        "cell": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          61,
+          209,
+          437,
+          478
+        ],
+        "output_alpha_bounds": [
+          78,
+          234,
+          422,
+          480
+        ],
+        "guid": "275a823a377f43b38130f7fb42693997"
+      },
+      {
+        "frame": 7,
+        "cell": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          60,
+          209,
+          437,
+          478
+        ],
+        "output_alpha_bounds": [
+          77,
+          234,
+          422,
+          480
+        ],
+        "guid": "3ee7338cb32347da893affcc95a0a868"
+      },
+      {
+        "frame": 8,
+        "cell": [
+          1536,
+          512,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          61,
+          208,
+          415,
+          478
+        ],
+        "output_alpha_bounds": [
+          78,
+          233,
+          402,
+          480
+        ],
+        "guid": "d1cceb65410445dda7b037b17f195a5a"
+      },
+      {
+        "frame": 9,
+        "cell": [
+          0,
+          1024,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          85,
+          187,
+          406,
+          477
+        ],
+        "output_alpha_bounds": [
+          100,
+          215,
+          394,
+          480
+        ],
+        "guid": "e265f8a6a69f413d860ec5f88fbe5510"
+      },
+      {
+        "frame": 10,
+        "cell": [
+          512,
+          1024,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          119,
+          130,
+          366,
+          477
+        ],
+        "output_alpha_bounds": [
+          131,
+          163,
+          357,
+          480
+        ],
+        "guid": "9883258f4c044d5b9fad00ea4a87c762"
+      },
+      {
+        "frame": 11,
+        "cell": [
+          1024,
+          1024,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          132,
+          79,
+          371,
+          477
+        ],
+        "output_alpha_bounds": [
+          143,
+          116,
+          362,
+          480
+        ],
+        "guid": "234e1606e5374ddc9dba0e0ffe6f699f"
+      },
+      {
+        "frame": 12,
+        "cell": [
+          1536,
+          1024,
+          512,
+          512
+        ],
+        "source_alpha_bounds": [
+          136,
+          44,
+          364,
+          477
+        ],
+        "output_alpha_bounds": [
+          146,
+          84,
+          355,
+          480
+        ],
+        "guid": "e9c859e819bd4f9b9438e62887d32f0a"
+      }
+    ]
+  }
+]

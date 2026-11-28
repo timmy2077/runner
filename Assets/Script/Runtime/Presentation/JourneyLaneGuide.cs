@@ -32,7 +32,8 @@ public class JourneyLaneGuide : MonoBehaviour
         if (lines == null || player == null || course == null || camera == null) return;
         for (int i = 0; i < 2; i++)
         {
-            lines[i].transform.position = new Vector3(camera.transform.position.x, course.GroundTop + i * player.LaneSpacing + 0.04f, 0);
+            lines[i].enabled = player.LaneRays == null || player.LaneRays.showInGame;
+            lines[i].transform.position = new Vector3(camera.transform.position.x, player.GetLaneHeight(i), 0);
             lines[i].transform.localScale = new Vector3(camera.orthographicSize * camera.aspect * 2.1f, 0.035f, 1);
             lines[i].color = new Color(1, 0.95f, 0.72f, player.LaneIndex == i ? 0.55f : 0.18f);
         }

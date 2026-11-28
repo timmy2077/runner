@@ -2,21 +2,72 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public enum JourneyLaneAssignment { Alternating, Seeded, Near, Far }
+public enum JourneyObstacleLane
+{
+    [InspectorName("自动分配")] Automatic,
+    [InspectorName("近道")] Near,
+    [InspectorName("远道")] Far,
+    [InspectorName("两道")] Both
+}
 
-// Ordinary prefab hazards use a shared physics plane and lane-specific art and trigger checks.
-[DisallowMultipleComponent]
+// Obstacles share a physics plane; lanes filter both lethal triggers and solid platforms.
+[DisallowMultipleComponent, AddComponentMenu("浮生六阶/障碍跑道")]
 public class JourneyLaneHazard : MonoBehaviour
 {
-    [Range(0, 1)] public int laneIndex;
+    [Tooltip("手动选择优先于 Chunk Spawner 的分配；自动分配才跟随关卡规则。")]
+    public JourneyObstacleLane laneSelection;
+    [Tooltip("开启：接触时触发危险判定。关闭：同道保留实体阻挡和平台支撑，接触不会致死；异道忽略碰撞。")]
+    public bool killOnTouch = true;
+    [HideInInspector] public int laneIndex;
     public int LaneIndex => laneIndex;
     public bool IsSuppressed { get; private set; }
     Collider2D[] hitboxes;
     bool[] originalEnabled;
     readonly List<SpriteRenderer> sources = new List<SpriteRenderer>();
-    readonly List<SpriteRenderer> visuals = new List<SpriteRenderer>();
     readonly List<bool> originalVisualEnabled = new List<bool>();
-    float spacing = 1.25f;
+    int automaticLane;
     bool built;
+    static readonly HashSet<JourneyLaneHazard> activeObstacles = new HashSet<JourneyLaneHazard>();
+
+    void OnEnable()
+    {
+        activeObstacles.Add(this);
+        if (built) RefreshPhysics(PlayerController.Instance);
+    }
+
+    void OnDisable() { activeObstacles.Remove(this); }
+
+    public bool AffectsLane(int lane)
+    {
+        int selected = ResolveSelection(laneSelection, automaticLane);
+        return selected < 0 || selected == lane;
+    }
+
+    public bool CanSupport(int lane) => isActiveAndEnabled && !IsSuppressed && !killOnTouch && AffectsLane(lane);
+    internal bool OwnsCollider(Collider2D box) => built && System.Array.IndexOf(hitboxes, box) >= 0;
+
+    // Called before player physics and immediately on lane changes, so solid obstacles
+    // cannot push the player from a different lane, including the first contact frame.
+    public static void RefreshPlayerCollisions(PlayerController player)
+    {
+        foreach (var obstacle in activeObstacles)
+            if (obstacle != null && obstacle.built) obstacle.RefreshPhysics(player);
+    }
+
+    void RefreshPhysics(PlayerController player)
+    {
+        var playerBox = player != null ? player.GetComponent<CapsuleCollider2D>() : null;
+        foreach (var box in hitboxes)
+        {
+            if (box == null) continue;
+            if (!killOnTouch && box.gameObject.layer != 8) box.gameObject.layer = 8;
+            if (box.isTrigger != killOnTouch) box.isTrigger = killOnTouch;
+            if (playerBox == null || !playerBox.enabled || !playerBox.gameObject.activeInHierarchy
+                || !box.enabled || !box.gameObject.activeInHierarchy) continue;
+            bool ignore = !killOnTouch && !AffectsLane(player.LaneIndex);
+            if (Physics2D.GetIgnoreCollision(box, playerBox) != ignore) Physics2D.IgnoreCollision(box, playerBox, ignore);
+        }
+    }
 
     public void Initialize()
     {
@@ -25,10 +76,14 @@ public class JourneyLaneHazard : MonoBehaviour
         var boxes = new List<Collider2D>();
         foreach (var box in GetComponentsInChildren<Collider2D>(true))
         {
-            // Ground and holes are shared terrain, never converted into optional lane hazards.
-            if (box.gameObject.layer == 9 || box.CompareTag("Hole")) continue;
+            if (box.GetComponentInParent<JourneyLaneHazard>(true) != this) continue;
+            // Explicit ownership can convert this object's old Ground/Hole collider.
+            // Shared terrain children are still excluded.
+            if ((box.gameObject.layer == 9 || box.CompareTag("Hole"))
+                && (box.gameObject != gameObject || laneSelection == JourneyObstacleLane.Automatic)) continue;
+            if (box.gameObject.layer == 9) box.gameObject.layer = 8;
             boxes.Add(box);
-            box.isTrigger = true;
+            box.isTrigger = killOnTouch;
             if (box.gameObject != gameObject)
             {
                 var relay = box.GetComponent<JourneyLaneHazardRelay>();
@@ -39,28 +94,14 @@ public class JourneyLaneHazard : MonoBehaviour
         hitboxes = boxes.ToArray();
         originalEnabled = new bool[hitboxes.Length];
         for (int i = 0; i < hitboxes.Length; i++) originalEnabled[i] = hitboxes[i].enabled;
-        // Snapshot first: proxy children must not be included in the source iteration.
+        // Keep authored artwork in place. Lane selection changes collision filtering only.
         foreach (var source in GetComponentsInChildren<SpriteRenderer>(true))
         {
-            if (source.gameObject.layer == 9 || source.CompareTag("Hole")) continue;
-            var art = new GameObject("Lane hazard art");
-            art.layer = source.gameObject.layer;
-            art.transform.SetParent(source.transform, false);
-            var visual = art.AddComponent<SpriteRenderer>();
-            visual.sprite = source.sprite;
-            visual.color = source.color;
-            visual.sharedMaterial = source.sharedMaterial;
-            visual.sortingLayerID = source.sortingLayerID;
-            visual.sortingOrder = source.sortingOrder;
-            visual.flipX = source.flipX;
-            visual.flipY = source.flipY;
-            visual.drawMode = source.drawMode;
-            visual.size = source.size;
-            visual.maskInteraction = source.maskInteraction;
+            if (source.GetComponentInParent<JourneyLaneHazard>(true) != this) continue;
+            if ((source.gameObject.layer == 9 || source.CompareTag("Hole"))
+                && (source.gameObject != gameObject || laneSelection == JourneyObstacleLane.Automatic)) continue;
             sources.Add(source);
-            visuals.Add(visual);
             originalVisualEnabled.Add(source.enabled);
-            source.enabled = false;
         }
         // Converted dynamic obstacles no longer rely on solid contact to stay on the shared floor.
         foreach (var body in GetComponentsInChildren<Rigidbody2D>(true))
@@ -74,41 +115,48 @@ public class JourneyLaneHazard : MonoBehaviour
     public void Configure(int lane, float laneSpacing, bool suppressed)
     {
         Initialize();
-        laneIndex = Mathf.Clamp(lane, 0, 1);
-        spacing = Mathf.Max(0, laneSpacing);
+        automaticLane = Mathf.Clamp(lane, 0, 1);
+        laneIndex = ResolveSelection(laneSelection, automaticLane);
         IsSuppressed = suppressed;
         for (int i = 0; i < hitboxes.Length; i++)
             if (hitboxes[i] != null) hitboxes[i].enabled = !suppressed && originalEnabled[i];
+        RefreshPhysics(PlayerController.Instance);
         RefreshVisuals();
     }
 
-    void LateUpdate() { if (built) RefreshVisuals(); }
+    void LateUpdate()
+    {
+        if (!built) return;
+        laneIndex = ResolveSelection(laneSelection, automaticLane);
+        RefreshPhysics(PlayerController.Instance);
+        RefreshVisuals();
+    }
     void RefreshVisuals()
     {
         for (int i = 0; i < sources.Count; i++)
-        {
-            if (sources[i] == null || visuals[i] == null) continue;
-            sources[i].enabled = false;
-            visuals[i].enabled = !IsSuppressed && originalVisualEnabled[i];
-            visuals[i].sprite = sources[i].sprite;
-            visuals[i].color = sources[i].color;
-            visuals[i].flipX = sources[i].flipX;
-            visuals[i].flipY = sources[i].flipY;
-            visuals[i].transform.localPosition = sources[i].transform.InverseTransformVector(Vector3.up * laneIndex * spacing);
-        }
+            if (sources[i] != null) sources[i].enabled = !IsSuppressed && originalVisualEnabled[i];
     }
     void OnTriggerEnter2D(Collider2D other) { Touch(other); }
     void OnTriggerStay2D(Collider2D other) { Touch(other); }
     public void Touch(Collider2D other)
     {
         var journey = LifeJourneySession.Instance;
-        if (!isActiveAndEnabled || IsSuppressed || journey == null || !journey.IsPlaying) return;
+        if (!killOnTouch || !isActiveAndEnabled || IsSuppressed || journey == null || !journey.IsPlaying) return;
         var player = other.GetComponentInParent<PlayerController>();
-        if (player == null || player != PlayerController.Instance || player.LaneIndex != laneIndex) return;
+        if (player == null || player != PlayerController.Instance) return;
+        laneIndex = ResolveSelection(laneSelection, automaticLane);
+        if (laneIndex >= 0 && player.LaneIndex != laneIndex) return;
         // Check real, unshifted physics geometry. Jump height and crouching therefore remain valid.
         foreach (var box in hitboxes)
             if (box != null && box.enabled && box.gameObject.activeInHierarchy && box.Distance(other).isOverlapped)
             { player.HitHazard(); return; }
+    }
+    public static int ResolveSelection(JourneyObstacleLane selection, int automaticLane)
+    {
+        if (selection == JourneyObstacleLane.Near) return 0;
+        if (selection == JourneyObstacleLane.Far) return 1;
+        if (selection == JourneyObstacleLane.Both) return -1;
+        return Mathf.Clamp(automaticLane, 0, 1);
     }
     public static int ResolveLane(JourneyLaneAssignment mode, int segment, int obstacleIndex, int seed)
     {

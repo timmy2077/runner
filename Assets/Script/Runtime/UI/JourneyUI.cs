@@ -9,7 +9,7 @@ public class JourneyUI : MonoBehaviour
     public float Volume { get; private set; } = 0.8f;
     LifeJourneySession journey;
     Font font;
-    RectTransform canvas, hud, modal, content;
+    RectTransform canvas, hudRoot, hud, modal, content, dialogSafeArea;
     Text stageLabel, progressLabel, messageLabel, hazardLabel, demonLabel, countdownLabel;
     Image progressFill, fearShade;
     float messageUntil, hazardUntil;
@@ -29,18 +29,20 @@ public class JourneyUI : MonoBehaviour
         var scaler = root.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280, 720);
-        scaler.matchWidthOrHeight = 0.5f;
-        hud = FullRect("Journey HUD", canvas);
+        scaler.matchWidthOrHeight = 1;
+        hudRoot = FullRect("Journey HUD", canvas);
+        hud = JourneySafeArea.Create(hudRoot);
         modal = FullRect("Journey Dialog", canvas);
         modal.gameObject.AddComponent<Image>().color = new Color(0.035f, 0.04f, 0.05f, 0.88f);
-        content = Rect("Content", modal, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, 650));
+        dialogSafeArea = JourneySafeArea.Create(modal);
+        content = Rect("Content", dialogSafeArea, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, 650));
         var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(28, 28, 20, 20);
         layout.spacing = 12;
         layout.childControlWidth = layout.childControlHeight = true;
         layout.childForceExpandWidth = true;
         layout.childForceExpandHeight = false;
-        hud.gameObject.SetActive(false);
+        hudRoot.gameObject.SetActive(false);
         modal.gameObject.SetActive(false);
         AudioListener.volume = Volume;
     }
@@ -48,7 +50,7 @@ public class JourneyUI : MonoBehaviour
     void Update()
     {
         AdaptLayout();
-        if (journey == null || stageLabel == null || !hud.gameObject.activeSelf)
+        if (journey == null || stageLabel == null || !hudRoot.gameObject.activeSelf)
             return;
         if (journey.Profile != null)
             stageLabel.text = journey.Profile.title + (journey.IsTestRun ? "    测试人生" : "") + "    " + (PlayerController.Instance != null && PlayerController.Instance.LaneIndex == 1 ? "远道" : "近道")
@@ -77,7 +79,7 @@ public class JourneyUI : MonoBehaviour
 
     public void ShowSettings()
     {
-        Panel("设置与操作", "角色自动前进；↑ / W 进入远道，↓ / S 回近道，Tab 换道。\n空格跳跃，Shift 冲刺，C 俯身，Z 停下，Esc 暂停。\n可用能力随年龄变化。人生途中退出后，下次从幼年重新开始。\n所有数据只在本次运行中有效，退出后全部重置。", 220);
+        Panel("设置与操作", "角色自动前进；↑ / W 进入远道，↓ / S 回近道，Tab 换道。\n空格跳跃，Shift 冲刺，C 滑铲，Z 停下，Esc 暂停。\n可用能力随年龄变化。人生途中退出后，下次从幼年重新开始。\n所有数据只在本次运行中有效，退出后全部重置。", 220);
         AddVolume();
         Button("返回", ShowMenu);
     }
@@ -92,7 +94,6 @@ public class JourneyUI : MonoBehaviour
         if (profile.stage == LifeStage.OldAge)
             change = "\n\n脚步慢了，跳跃也变小了。这段路，允许你慢慢走。";
         Panel(profile.title, profile.introduction + change + "\n\n" + profile.Controls, 230);
-        Button("继续这一程", journey.BeginStage);
         Button("重新开始这一程", journey.RestartCurrentStage);
         Button("结束本次人生并返回", journey.ReturnToMenu);
     }
@@ -102,8 +103,12 @@ public class JourneyUI : MonoBehaviour
         countingDown = false;
         modal.gameObject.SetActive(false);
         ClearChildren(hud);
-        hud.gameObject.SetActive(true);
-        fearShade = FullRect("Mind atmosphere", hud).gameObject.AddComponent<Image>();
+        hudRoot.gameObject.SetActive(true);
+        if (fearShade == null)
+        {
+            fearShade = FullRect("Mind atmosphere", hudRoot).gameObject.AddComponent<Image>();
+            fearShade.transform.SetAsFirstSibling();
+        }
         fearShade.color = Color.clear;
         fearShade.raycastTarget = false;
         var top = Rect("Header", hud, new Vector2(0.5f, 1), new Vector2(0, -10), new Vector2(1240, 94));
@@ -141,7 +146,7 @@ public class JourneyUI : MonoBehaviour
         if (PlayerController.Instance != null ? PlayerController.Instance.CanSprint : journey.Profile.canSprint)
             AddHold(controls, "冲刺 · Shift", value => PlayerController.Instance?.SetTouchSprint(value));
         if (PlayerController.Instance != null ? PlayerController.Instance.CanSlide : journey.Profile.canSlide)
-            AddHold(controls, "俯身 · C", value => PlayerController.Instance?.SetTouchSlide(value));
+            AddHold(controls, "滑铲 · C", value => PlayerController.Instance?.SetTouchSlide(value));
         AddButton(controls, "换道 · Tab", () => PlayerController.Instance?.ToggleLane(), 50);
         controls.gameObject.SetActive(Application.isMobilePlatform || journey.Settings.showTouchControls);
         if (EventSystem.current != null)
@@ -250,7 +255,7 @@ public class JourneyUI : MonoBehaviour
     public void HideForEvent()
     {
         HideModal();
-        hud.gameObject.SetActive(false);
+        hudRoot.gameObject.SetActive(false);
     }
 
     public void Notify(string text, float seconds)
@@ -294,9 +299,9 @@ public class JourneyUI : MonoBehaviour
     void AdaptLayout()
     {
         if (canvas == null) return;
-        float width = Mathf.Max(320, canvas.rect.width - 32);
-        if (content != null) content.sizeDelta = new Vector2(Mathf.Min(820, width), Mathf.Min(650, canvas.rect.height - 24));
-        if (hud == null || !hud.gameObject.activeSelf) return;
+        float width = Mathf.Max(320, hud.rect.width - 32);
+        if (content != null) content.sizeDelta = new Vector2(Mathf.Min(820, dialogSafeArea.rect.width - 32), Mathf.Min(650, dialogSafeArea.rect.height - 24));
+        if (hud == null || !hudRoot.gameObject.activeSelf) return;
         foreach (RectTransform child in hud)
         {
             float desired = child.name == "Header" ? 1240 : child.name == "Touch controls" ? 1000 : child.name == "Demon" ? 850 : 1160;
@@ -314,7 +319,7 @@ public class JourneyUI : MonoBehaviour
         ClearHeldInput();
         EnsureEventSystem();
         AdaptLayout();
-        hud.gameObject.SetActive(false);
+        hudRoot.gameObject.SetActive(false);
         modal.gameObject.SetActive(true);
         ClearChildren(content);
         Label(content, title, 34, 56);

@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class CameraFollow : MonoBehaviour
@@ -10,20 +8,24 @@ public class CameraFollow : MonoBehaviour
     public Vector2 minPosition;
     bool hasCourseStart;
     float courseStartX;
-    void Start()
-    {
-    }
+    float previousHalfWidth = -1;
 
-    void FixedUpdate()
+    void LateUpdate()
     {
+        var camera = GetComponent<Camera>();
+        float halfWidth = camera != null && camera.orthographic ? camera.orthographicSize * camera.aspect : 0;
+        bool resized = !Mathf.Approximately(previousHalfWidth, halfWidth);
+        previousHalfWidth = halfWidth;
         if (target != null)
         {
             Vector3 targetPos = target.position + offset;
             targetPos.x = TargetX(target.position.x);
             targetPos.y = transform.position.y;
             targetPos.z = transform.position.z; // 保持相机 Z 轴不变
-            transform.position = Vector3.Lerp(transform.position, targetPos, smoothing * Time.deltaTime);
+            // A resized view must fit immediately, including while gameplay is paused.
+            transform.position = resized ? targetPos : Vector3.Lerp(transform.position, targetPos, smoothing * Time.deltaTime);
         }
+        ClampToCourseStart();
     }
 
     public void SetCamPosLimit(Vector2 minPos)
@@ -35,6 +37,17 @@ public class CameraFollow : MonoBehaviour
     {
         hasCourseStart = true;
         courseStartX = leftEdge;
+        ClampToCourseStart();
+    }
+
+    void ClampToCourseStart()
+    {
+        var camera = GetComponent<Camera>();
+        if (!hasCourseStart || camera == null || !camera.orthographic) return;
+        minPosition.x = courseStartX + camera.orthographicSize * camera.aspect;
+        var position = transform.position;
+        position.x = Mathf.Max(position.x, minPosition.x);
+        transform.position = position;
     }
 
     float TargetX(float playerX)

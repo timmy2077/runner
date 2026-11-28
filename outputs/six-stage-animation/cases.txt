@@ -1,0 +1,5 @@
+婴儿: PASS movement=18, lanes=24, jump=False, slide=False, layout/route isolation
+童年: PASS movement=9, lanes=24, jump=True, slide=True, layout/route isolation
+青年: PASS movement=13, lanes=24, jump=True, slide=True, layout/route isolation
+中年: PASS movement=15, lanes=24, jump=True, slide=False, layout/route isolation
+老年: PASS movement=11, lanes=24, jump=False, slide=False, layout/route isolation

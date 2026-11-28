@@ -1,0 +1,75 @@
+{
+  "folder": "C:\\Users\\chensiman\\Downloads\\runner-main\\runner-main\\Assets\\Sprite\\少年动画",
+  "moves": [
+    {
+      "from": "Assets\\Sprite\\少年跑步_横版",
+      "to": "Assets\\Sprite\\少年动画\\少年跑步_横版"
+    },
+    {
+      "from": "Assets\\Sprite\\BoyJump",
+      "to": "Assets\\Sprite\\少年动画\\BoyJump"
+    },
+    {
+      "from": "Assets\\Sprite\\BoyLaneNear",
+      "to": "Assets\\Sprite\\少年动画\\BoyLaneNear"
+    },
+    {
+      "from": "Assets\\Sprite\\BoyLaneFar",
+      "to": "Assets\\Sprite\\少年动画\\BoyLaneFar"
+    },
+    {
+      "from": "Assets\\Sprite\\BoySlide",
+      "to": "Assets\\Sprite\\少年动画\\BoySlide"
+    },
+    {
+      "from": "Assets\\Animation\\BoyIdle.anim",
+      "to": "Assets\\Sprite\\少年动画\\动画片段\\BoyIdle.anim"
+    },
+    {
+      "from": "Assets\\Animation\\BoyJumpApex.anim",
+      "to": "Assets\\Sprite\\少年动画\\动画片段\\BoyJumpApex.anim"
+    },
+    {
+      "from": "Assets\\Animation\\BoyJumpFall.anim",
+      "to": "Assets\\Sprite\\少年动画\\动画片段\\BoyJumpFall.anim"
+    },
+    {
+      "from": "Assets\\Animation\\BoyJumpLand.anim",
+      "to": "Assets\\Sprite\\少年动画\\动画片段\\BoyJumpLand.anim"
+    },
+    {
+      "from": "Assets\\Animation\\BoyJumpRise.anim",
+      "to": "Assets\\Sprite\\少年动画\\动画片段\\BoyJumpRise.anim"
+    },
+    {
+      "from": "Assets\\Animation\\BoyJumpStart.anim",
+      "to": "Assets\\Sprite\\少年动画\\动画片段\\BoyJumpStart.anim"
+    },
+    {
+      "from": "Assets\\Animation\\BoyLaneFar.anim",
+      "to": "Assets\\Sprite\\少年动画\\动画片段\\BoyLaneFar.anim"
+    },
+    {
+      "from": "Assets\\Animation\\BoyLaneNear.anim",
+      "to": "Assets\\Sprite\\少年动画\\动画片段\\BoyLaneNear.anim"
+    },
+    {
+      "from": "Assets\\Animation\\BoyRun.anim",
+      "to": "Assets\\Sprite\\少年动画\\动画片段\\BoyRun.anim"
+    },
+    {
+      "from": "Assets\\Animation\\BoySlide.anim",
+      "to": "Assets\\Sprite\\少年动画\\动画片段\\BoySlide.anim"
+    },
+    {
+      "from": "Assets\\Resources\\JourneyArt\\BoyLocomotion.controller",
+      "to": "Assets\\Sprite\\少年动画\\Resources\\JourneyArt\\BoyLocomotion.controller"
+    },
+    {
+      "from": "Assets\\Resources\\JourneyArt\\少年小尺寸.png",
+      "to": "Assets\\Sprite\\少年动画\\待机\\少年小尺寸.png"
+    }
+  ],
+  "preserved_files": 141,
+  "all_content_and_meta_hashes_unchanged": true
+}

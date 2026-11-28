@@ -8,11 +8,25 @@ public class JourneyChunkSpawnerEditor : Editor
     public override void OnInspectorGUI()
     {
         var source = (ChunkSpawner)target;
-        EditorGUILayout.HelpBox("本时期按 Difficulty Levels 全部分组走完一次。总距离由有效片段数、Appearance Count 和 Spawn Distance 决定；预加载和首尾保护段不计入距离。", MessageType.Info);
-        DrawDefaultInspector();
-        EditorGUILayout.HelpBox("根节点 ≠ 地形开头。玩家出生 X = Initial Spawn Position.x + Chunk Start Local X + Player Start Inset。现有资源为 0 - 9 + 1.5 = -7.5，这里才是 HUD 的 0 米。关卡开头前不再复制整块片段。", MessageType.Info);
-        EditorGUILayout.LabelField("地形开头 X", (source.initialSpawnPosition.x + source.chunkStartLocalX).ToString("0.###"));
-        EditorGUILayout.LabelField("玩家出生 X（0 米）", (source.initialSpawnPosition.x + source.chunkStartLocalX + source.playerStartInset).ToString("0.###"));
+        EditorGUILayout.HelpBox("本时期按目录走完一次。开启按边缘拼接后，上一块右边自动接下一块左边，宽度可以不同，总米数按实际拼接长度计算。", MessageType.Info);
+        serializedObject.Update();
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("connectByEdges"), new GUIContent("按边缘自动拼接"));
+        DrawPropertiesExcluding(serializedObject, "m_Script", "connectByEdges", "spawnDistance", "chunkStartLocalX");
+        using (new EditorGUI.DisabledScope(source.connectByEdges))
+        {
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("spawnDistance"), new GUIContent("固定 / 备用长度"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("chunkStartLocalX"), new GUIContent("固定 / 备用左端 X"));
+        }
+        serializedObject.ApplyModifiedProperties();
+        var course = source.GetComponent<LifeCourseGenerator>();
+        var journey = LifeJourneySession.Instance;
+        int seed = journey != null && journey.Run != null ? journey.Run.routeSeed : 0;
+        var layout = source.connectByEdges ? JourneyChunkLayout.Build(source, seed) : null;
+        float left = layout != null ? layout.edges[0] : source.initialSpawnPosition.x + source.chunkStartLocalX;
+        float start = layout != null ? layout.StartX : left + source.playerStartInset;
+        EditorGUILayout.HelpBox("出生点 = 第一块实际左边缘 + Player Start Inset，记作 HUD 的 0 米。Initial Spawn Position 仍控制第一块根位置；关卡开头前不复制片段。", MessageType.Info);
+        EditorGUILayout.LabelField("关卡左边缘 X", left.ToString("0.###"));
+        EditorGUILayout.LabelField("玩家出生 X（0 米）", start.ToString("0.###"));
         var sizes = new List<int>();
         var repeats = new List<int>();
         var groups = new List<List<GameObject>>();
@@ -42,21 +56,21 @@ public class JourneyChunkSpawnerEditor : Editor
         if (unique == 0 && source.usePrefabChunks) EditorGUILayout.HelpBox("没有有效预制体，运行时将临时使用程序地形。", MessageType.Error);
         if (catalogue.Count == 1) EditorGUILayout.HelpBox("目录只有一个不同的预制体。增加不同片段后才能获得地形变化。", MessageType.Warning);
         if (source.spawnDistance <= 0 || float.IsNaN(source.spawnDistance) || float.IsInfinity(source.spawnDistance))
-            EditorGUILayout.HelpBox("Spawn Distance 必须是正数，且与每个预制体的 X 轴起终点距离相同。", MessageType.Error);
-        var course = source.GetComponent<LifeCourseGenerator>();
-        var journey = LifeJourneySession.Instance;
-        int seed = journey != null && journey.Run != null ? journey.Run.routeSeed : 0;
+            EditorGUILayout.HelpBox("固定 / 备用长度必须是有效正数。自动拼接模式不要求它与预制体宽度相同。", MessageType.Error);
         int begin = Application.isPlaying && course != null ? Mathf.Max(0, course.CurrentSegmentIndex) : 0;
         int total = JourneyPrefabPlan.SegmentCount(sizes.ToArray(), repeats.ToArray());
         if (unique > 0)
         {
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("本时期配置", total + " 段 × " + source.spawnDistance + " = " + (total * source.spawnDistance) + " 米");
+            EditorGUILayout.LabelField("本时期配置", layout != null ? total + " 段 · 实际可跑 " + layout.TotalDistance.ToString("0.###") + " 米"
+                : total + " 段 × " + source.spawnDistance + " = " + (total * source.spawnDistance) + " 米");
             EditorGUILayout.LabelField("生成顺序预览（从 0 开始，最多 12 段）", EditorStyles.boldLabel);
             var lines = new List<string>();
             for (int i = begin; i < total && i - begin < 12; i++)
                 if (JourneyPrefabPlan.Resolve(i, sizes.ToArray(), repeats.ToArray(), source.shuffleWithinGroups, seed, out int group, out int item))
-                    lines.Add(i + " → 组 " + group + " · " + groups[group][item].name);
+                    lines.Add(i + " → 组 " + group + " · " + groups[group][item].name + (layout != null
+                        ? " · 宽 " + layout.spans[i].Width.ToString("0.###") + " · X " + layout.edges[i].ToString("0.###")
+                        + "～" + layout.edges[i + 1].ToString("0.###") + "（" + layout.spans[i].basis + "）" : ""));
             if ((long)begin + 12 >= total) lines.Add("→ 本时期终点");
             EditorGUILayout.HelpBox(string.Join("\n", lines), MessageType.None);
         }
@@ -70,14 +84,18 @@ public class JourneyChunkSpawnerEditor : Editor
             using (new EditorGUI.DisabledScope(journey == null || (journey.State != JourneyState.Playing && journey.State != JourneyState.Paused)))
             {
                 if (GUILayout.Button("测试：下一片段（先生成再传送）"))
-                    course.SeekProgress((course.CurrentSegmentIndex + 1.1f) / Mathf.Max(1, course.SegmentCount));
+                    course.SeekProgress(course.ProgressInSegment(course.CurrentSegmentIndex + 1));
                 if (GUILayout.Button("测试：回到本关起点")) course.SeekProgress(0);
             }
             Repaint();
         }
         EditorGUILayout.Space();
-        EditorGUILayout.HelpBox("拼接要求：根节点缩放为 1，所有片段用相同 X 轴长度，地面归 Ground 层。Obstacle 独立物件按跑道判定；地面和坑双道共用。预制体地形完整保留；抉择等待落地触发，Boss 区请自行布置可通行地形。Appearance Count 控制每个片段连续重复次数并计入总距离。编辑配置后重新进入播放生效。", MessageType.Info);
-        if (!source.convertObstaclesToLanes) EditorGUILayout.HelpBox("已关闭普通障碍按跑道转换；原预制体实体Obstacle会两道共用。开启后才能通过换道避开这些物件。", MessageType.Warning);
+        EditorGUILayout.HelpBox("边缘优先取可见的大背景图片，排除障碍和小装饰；没有背景时取 Ground 地面，再取普通图片，最后才用备用长度。自动只调整整块 X，不缩放图片、不改变 Y，也不填补预制体内部空隙或缺失地面。图片本身的透明留白需要裁掉。Appearance Count 和组内洗牌仍生效，改完重新进入播放。", MessageType.Info);
+        if (layout != null)
+            for (int i = 0; i < layout.Count; i++)
+                if (layout.spans[i].basis == "备用长度") { EditorGUILayout.HelpBox(layout.prefabs[i].name + " 没有可测量的边缘，正在使用备用长度。", MessageType.Warning); break; }
+        EditorGUILayout.HelpBox("单个障碍可添加“浮生六阶/障碍跑道”，在“所属跑道”选择近道、远道或两道。手动选择优先；Lane Assignment 只控制自动分配的物件。", MessageType.Info);
+        if (!source.convertObstaclesToLanes) EditorGUILayout.HelpBox("已关闭自动接入；未挂 JourneyLaneHazard 的实体 Obstacle 仍会两道共用，已手动挂好的障碍跑道组件继续生效。", MessageType.Warning);
         var settings = AssetDatabase.LoadAssetAtPath<LifeJourneySettings>("Assets/Resources/LifeJourneySettings.asset");
         if (settings == null) return;
         if (GUILayout.Button("阶段与能力配置")) Selection.activeObject = settings;
@@ -89,12 +107,14 @@ public class JourneyChunkSpawnerEditor : Editor
     {
         var source = (ChunkSpawner)target;
         if (!source.usePrefabChunks) return;
-        float left = source.initialSpawnPosition.x + source.chunkStartLocalX;
-        float spawn = left + source.playerStartInset;
+        var journey = LifeJourneySession.Instance;
+        var layout = source.connectByEdges ? JourneyChunkLayout.Build(source, journey != null && journey.Run != null ? journey.Run.routeSeed : 0) : null;
+        float left = layout != null ? layout.edges[0] : source.initialSpawnPosition.x + source.chunkStartLocalX;
+        float spawn = layout != null ? layout.StartX : left + source.playerStartInset;
         float y = source.initialSpawnPosition.y;
         Handles.color = Color.cyan;
         Handles.DrawLine(new Vector3(left, y - 6, 0), new Vector3(left, y + 6, 0));
-        Handles.Label(new Vector3(left, y + 6, 0), "第一块地形左端");
+        Handles.Label(new Vector3(left, y + 6, 0), "第一块实际左边缘");
         Handles.color = Color.green;
         Handles.DrawLine(new Vector3(spawn, y - 6, 0), new Vector3(spawn, y + 4, 0));
         Handles.Label(new Vector3(spawn, y + 4, 0), "玩家出生 · 0 米（Y 自动落地）");

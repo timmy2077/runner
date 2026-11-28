@@ -1,0 +1,62 @@
+[
+  {
+    "before": "BoyIdle.anim",
+    "after": "待机.anim",
+    "guid_preserved": true,
+    "only_clip_name_changed": true
+  },
+  {
+    "before": "BoyRun.anim",
+    "after": "跑步.anim",
+    "guid_preserved": true,
+    "only_clip_name_changed": true
+  },
+  {
+    "before": "BoyJumpStart.anim",
+    "after": "跳跃起跳.anim",
+    "guid_preserved": true,
+    "only_clip_name_changed": true
+  },
+  {
+    "before": "BoyJumpRise.anim",
+    "after": "跳跃上升.anim",
+    "guid_preserved": true,
+    "only_clip_name_changed": true
+  },
+  {
+    "before": "BoyJumpApex.anim",
+    "after": "跳跃最高点.anim",
+    "guid_preserved": true,
+    "only_clip_name_changed": true
+  },
+  {
+    "before": "BoyJumpFall.anim",
+    "after": "跳跃下落.anim",
+    "guid_preserved": true,
+    "only_clip_name_changed": true
+  },
+  {
+    "before": "BoyJumpLand.anim",
+    "after": "跳跃落地.anim",
+    "guid_preserved": true,
+    "only_clip_name_changed": true
+  },
+  {
+    "before": "BoyLaneNear.anim",
+    "after": "切近道.anim",
+    "guid_preserved": true,
+    "only_clip_name_changed": true
+  },
+  {
+    "before": "BoyLaneFar.anim",
+    "after": "切远道.anim",
+    "guid_preserved": true,
+    "only_clip_name_changed": true
+  },
+  {
+    "before": "BoySlide.anim",
+    "after": "滑铲.anim",
+    "guid_preserved": true,
+    "only_clip_name_changed": true
+  }
+]

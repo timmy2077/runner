@@ -10,6 +10,7 @@ public class JourneyProjectile : MonoBehaviour
     LifeJourneySession journey;
     BoxCollider2D hitbox;
     Rigidbody2D body;
+    Transform artwork;
     float speed, lifetime;
 
     public void Initialize(LifeJourneySession session, JourneyDemonAttack attack, Sprite sprite, int lane, float travelSpeed, float height)
@@ -26,7 +27,8 @@ public class JourneyProjectile : MonoBehaviour
         hitbox.size = new Vector2(0.9f, Mathf.Max(0.2f, height));
         var art = new GameObject("Water art");
         art.transform.SetParent(transform, false);
-        art.transform.localPosition = new Vector3(0, lane * (PlayerController.Instance != null ? PlayerController.Instance.LaneSpacing : 1.25f), 0);
+        artwork = art.transform;
+        RefreshLane();
         var visual = art.AddComponent<SpriteRenderer>();
         visual.sprite = sprite;
         visual.sortingLayerID = SortingLayer.NameToID("item");
@@ -34,6 +36,12 @@ public class JourneyProjectile : MonoBehaviour
         visual.color = Color.white;
         if (sprite != null)
             art.transform.localScale = new Vector3(1.25f / Mathf.Max(0.01f, sprite.bounds.size.x), Mathf.Max(0.55f, height) / Mathf.Max(0.01f, sprite.bounds.size.y), 1);
+    }
+    void LateUpdate() { RefreshLane(); }
+    void RefreshLane()
+    {
+        if (artwork != null)
+            artwork.localPosition = new Vector3(0, PlayerController.Instance != null ? PlayerController.Instance.GetLaneVisualOffset(LaneIndex) : LaneIndex * 1.25f, 0);
     }
     void FixedUpdate()
     {

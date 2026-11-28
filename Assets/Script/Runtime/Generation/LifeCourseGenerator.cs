@@ -4,28 +4,38 @@ using UnityEngine;
 public class LifeCourseGenerator : MonoBehaviour
 {
     public float GroundTop { get; private set; }
-    public float Progress => player == null ? 0 : Mathf.Clamp01((player.transform.position.x - origin) / (count * length));
+    public float Progress => player == null ? 0 : Mathf.Clamp01((player.transform.position.x - origin) / Mathf.Max(0.01f, TotalDistance));
     public int ActiveSegmentCount => segments.Count;
     public int SegmentCount => count;
     public float Length => length;
-    public float TotalDistance => count * length;
+    public float TotalDistance => edgeLayout != null ? edgeLayout.TotalDistance : count * length;
     public float TravelledDistance => player == null ? 0 : Mathf.Clamp(player.transform.position.x - origin, 0, TotalDistance);
-    public float FinishX => origin + count * length;
+    public float FinishX => origin + TotalDistance;
     public float StartX => origin;
-    public float ChunkBoundaryX => UsesPrefabChunks
+    public float ChunkBoundaryX => edgeLayout != null ? edgeLayout.edges[0] : UsesPrefabChunks
         ? prefabSource.initialSpawnPosition.x + prefabSource.chunkStartLocalX : origin;
 
-    public float XAtProgress(float progress) => origin + count * length * progress;
+    public float XAtProgress(float progress) => origin + TotalDistance * progress;
+    public float SegmentLeftX(int index) => edgeLayout != null ? edgeLayout.edges[Mathf.Clamp(index, 0, count)]
+        : ChunkBoundaryX + index * length;
+    public float ProgressInSegment(int index, float fraction = 0.1f)
+    {
+        index = Mathf.Clamp(index, 0, count - 1);
+        float left = SegmentLeftX(index);
+        float right = edgeLayout != null ? edgeLayout.edges[index + 1] : left + length;
+        return Mathf.Clamp01((Mathf.Lerp(left, right, fraction) - origin) / TotalDistance);
+    }
     public JourneyObstacleSpawner Obstacles { get; private set; }
     public bool UsesPrefabChunks => prefabSource != null;
     public int CurrentSegmentIndex => player == null || length <= 0 ? 0 : SegmentIndexAt(player.transform.position.x);
-    int SegmentIndexAt(float x) => Mathf.FloorToInt((x - ChunkBoundaryX) / length);
+    int SegmentIndexAt(float x) => edgeLayout != null ? edgeLayout.IndexAt(x) : Mathf.FloorToInt((x - ChunkBoundaryX) / length);
     public int LastSpawnedGroup { get; private set; } = -1;
     public string LastSpawnedPrefab { get; private set; } = "";
     public string CurrentPrefabName => PrefabNameAt(CurrentSegmentIndex);
     public string PrefabNameAt(int index)
     {
         if (!UsesPrefabChunks || index < 0 || index >= count) return "";
+        if (edgeLayout != null) return edgeLayout.prefabs[index].name;
         return JourneyPrefabPlan.Resolve(index, groupSizes, groupRepeats, prefabSource.shuffleWithinGroups,
             journey.Run.routeSeed, out int group, out int item) ? prefabGroups[group][item].name : "";
     }
@@ -49,6 +59,7 @@ public class LifeCourseGenerator : MonoBehaviour
     readonly Dictionary<GameObject, Stack<GameObject>> prefabPool = new Dictionary<GameObject, Stack<GameObject>>();
     readonly Dictionary<GameObject, GameObject> prefabOrigins = new Dictionary<GameObject, GameObject>();
     Transform prefabStorage;
+    JourneyChunkLayout edgeLayout;
     public void Initialize(ChunkSpawner source = null)
     {
         journey = LifeJourneySession.Instance;
@@ -70,7 +81,9 @@ public class LifeCourseGenerator : MonoBehaviour
         length = UsesPrefabChunks ? prefabSource.spawnDistance : JourneyRoutePlan.SegmentLength(profile);
         count = UsesPrefabChunks ? JourneyPrefabPlan.SegmentCount(groupSizes, groupRepeats)
             : JourneyRoutePlan.SegmentCount(profile, journey.DurationScale);
-        origin = UsesPrefabChunks
+        edgeLayout = UsesPrefabChunks && prefabSource.connectByEdges ? JourneyChunkLayout.Build(prefabSource, journey.Run.routeSeed) : null;
+        if (edgeLayout != null) length = edgeLayout.MaxWidth;
+        origin = edgeLayout != null ? edgeLayout.StartX : UsesPrefabChunks
             ? prefabSource.initialSpawnPosition.x + prefabSource.chunkStartLocalX + prefabSource.playerStartInset
             : player.transform.position.x;
         GroundTop = player.GetComponent<Collider2D>().bounds.min.y - 0.05f;
@@ -167,8 +180,10 @@ public class LifeCourseGenerator : MonoBehaviour
         float viewWidth = Camera.main != null ? Camera.main.orthographicSize * Camera.main.aspect : 12;
         float travelBuffer = Mathf.Max(profile.moveSpeed, profile.canSprint ? profile.sprintSpeed : profile.moveSpeed) * 2;
         float ahead = player.transform.position.x + (UsesPrefabChunks ? Mathf.Max(viewWidth + length + travelBuffer, prefabSource.spawnOffset) : viewWidth + length * 2);
-        if (UsesPrefabChunks) ahead = Mathf.Max(ahead, origin + Mathf.Clamp(prefabSource.initialChunkCount, 1, 12) * length);
-        while (nextIndex <= count && origin + nextIndex * length < ahead)
+        if (UsesPrefabChunks) ahead = Mathf.Max(ahead, edgeLayout != null
+            ? edgeLayout.edges[Mathf.Min(count + 1, Mathf.Clamp(prefabSource.initialChunkCount, 1, 12))]
+            : origin + Mathf.Clamp(prefabSource.initialChunkCount, 1, 12) * length);
+        while (nextIndex <= count && (edgeLayout != null ? edgeLayout.edges[nextIndex] : origin + nextIndex * length) < ahead)
         {
             if (!segments.ContainsKey(nextIndex)) Generate(nextIndex);
             nextIndex++;
@@ -268,7 +283,7 @@ public class LifeCourseGenerator : MonoBehaviour
         int group, item;
         if (!JourneyPrefabPlan.Resolve(Mathf.Clamp(index, 0, count - 1), groupSizes, groupRepeats,
             prefabSource.shuffleWithinGroups, journey.Run.routeSeed, out group, out item)) return;
-        var prefab = prefabGroups[group][item];
+        var prefab = edgeLayout != null ? edgeLayout.prefabs[index] : prefabGroups[group][item];
         LastSpawnedGroup = group;
         LastSpawnedPrefab = prefab.name;
         if (!prefabPool.TryGetValue(prefab, out var pool))
@@ -284,27 +299,29 @@ public class LifeCourseGenerator : MonoBehaviour
             JourneyLegacyIsolation.ApplyRoot(chunk);
             foreach (var hazard in chunk.GetComponentsInChildren<JourneyLaneHazard>(true)) hazard.Initialize();
             if (prefabSource.convertObstaclesToLanes) InstallLaneHazards(chunk);
-            AlignExistingBackgrounds(chunk);
             prefabOrigins.Add(chunk, prefab);
         }
         var root = new GameObject("Prefab segment " + index + " · " + prefab.name);
         root.transform.SetParent(transform, false);
         segments.Add(index, root);
         chunk.transform.SetParent(root.transform, false);
-        chunk.transform.position = new Vector3(prefabSource.initialSpawnPosition.x + index * length, prefabSource.initialSpawnPosition.y, prefab.transform.position.z);
+        chunk.transform.position = new Vector3(edgeLayout != null ? edgeLayout.roots[index] : prefabSource.initialSpawnPosition.x + index * length,
+            prefabSource.initialSpawnPosition.y, prefab.transform.position.z);
         // Keep authored terrain, gaps and art. Whole-chunk safety replacement used to
         // erase every short course and make three distinct prefabs look like one bridge.
         int hazardIndex = 0;
         foreach (var hazard in chunk.GetComponentsInChildren<JourneyLaneHazard>(true))
             hazard.Configure(JourneyLaneHazard.ResolveLane(prefabSource.laneAssignment, index, hazardIndex++, journey.Run.routeSeed), player.LaneSpacing, false);
         chunk.SetActive(true);
+        AlignExistingBackgrounds(chunk);
         foreach (var coin in chunk.GetComponentsInChildren<Coin>(true)) coin.gameObject.SetActive(true);
         Physics2D.SyncTransforms();
         // Memories remain part of the new journey, placed on actual authored ground.
         for (int slot = 0; slot < 3; slot++)
             if (index == Mathf.FloorToInt(count * (0.2f + slot * 0.3f)) && !journey.Run.HasMemory(journey.StageIndex, slot))
             {
-                float x = origin + index * length + length * 0.5f;
+                float x = edgeLayout != null ? (edgeLayout.edges[index] + edgeLayout.edges[index + 1]) * 0.5f
+                    : origin + index * length + length * 0.5f;
                 var hit = Physics2D.Raycast(new Vector2(x, GroundTop + 5), Vector2.down, 30, 1 << 9);
                 if (hit.collider != null)
                 {
@@ -327,7 +344,7 @@ public class LifeCourseGenerator : MonoBehaviour
     {
         foreach (var item in chunk.GetComponentsInChildren<Transform>(true))
         {
-            if (!item.CompareTag("Obstacle") || item.gameObject.layer == 9 || item.GetComponentInParent<JourneyLaneHazard>() != null) continue;
+            if (!item.CompareTag("Obstacle") || item.gameObject.layer == 9 || item.GetComponentInParent<JourneyLaneHazard>(true) != null) continue;
             bool hasHazard = false;
             foreach (var box in item.GetComponentsInChildren<Collider2D>(true))
                 if (box.gameObject.layer != 9 && !box.CompareTag("Hole")) { hasHazard = true; break; }
@@ -364,6 +381,7 @@ public class LifeCourseGenerator : MonoBehaviour
         // A restored authored chunk may use another age's landscape. Match the actual
         // existing art against all configured landscape roots, not just the stage override.
         var landscapeSprites = new HashSet<Sprite>();
+        var actualBackgrounds = new HashSet<SpriteRenderer>(JourneyChunkBounds.FindBackgrounds(chunk));
         foreach (var stage in journey.Settings.stages)
         {
             if (stage.backgroundPrefab == null) continue;
@@ -372,7 +390,8 @@ public class LifeCourseGenerator : MonoBehaviour
         }
         foreach (var renderer in chunk.GetComponentsInChildren<SpriteRenderer>(true))
         {
-            if (!landscapeSprites.Contains(renderer.sprite) || renderer.GetComponentInChildren<Collider2D>(true) != null) continue;
+            if ((!landscapeSprites.Contains(renderer.sprite) && !actualBackgrounds.Contains(renderer))
+                || renderer.GetComponentInChildren<Collider2D>(true) != null) continue;
             var alignment = renderer.GetComponent<JourneyBackgroundAlignment>();
             if (alignment == null) alignment = renderer.gameObject.AddComponent<JourneyBackgroundAlignment>();
             alignment.Initialize(renderer);

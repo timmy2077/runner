@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!74 &7400000
+AnimationClip:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 跑步
+  serializedVersion: 7
+  m_Legacy: 0
+  m_Compressed: 0
+  m_UseHighQualityCurve: 1
+  m_RotationCurves: []
+  m_CompressedRotationCurves: []
+  m_EulerCurves: []
+  m_PositionCurves: []
+  m_ScaleCurves: []
+  m_FloatCurves: []
+  m_PPtrCurves:
+  - serializedVersion: 2
+    curve:
+    - time: 0
+      value: {fileID: 21300000, guid: 6b192d43685f4faf9fc1e6f9010560ac, type: 3}
+    - time: 0.083333336
+      value: {fileID: 21300000, guid: 3753d4cc400746739f3c10c9ef7cdc9b, type: 3}
+    - time: 0.16666667
+      value: {fileID: 21300000, guid: 880acacd1af84bdd803b527ed88fa8fa, type: 3}
+    - time: 0.25
+      value: {fileID: 21300000, guid: e3537cd69a7b4ea3bde0b5100e9a99eb, type: 3}
+    - time: 0.33333334
+      value: {fileID: 21300000, guid: 5665f598f45446f487228da022b52591, type: 3}
+    - time: 0.41666666
+      value: {fileID: 21300000, guid: 9001922bd6d748cb99c8a8dc9a7c3edc, type: 3}
+    - time: 0.5
+      value: {fileID: 21300000, guid: 81f35fd1c0a0434c898fbd03494cc4b1, type: 3}
+    - time: 0.5833333
+      value: {fileID: 21300000, guid: ad7dbc210dd14323816b2699d1d699f3, type: 3}
+    - time: 0.6666667
+      value: {fileID: 21300000, guid: cf89c03cb22041b385d7ad9cb6723e84, type: 3}
+    - time: 0.75
+      value: {fileID: 21300000, guid: 6557d63e3bf54855a3cd0ed6f7188881, type: 3}
+    - time: 0.8333333
+      value: {fileID: 21300000, guid: 36641f4f08cb4cdd8f765ca5c9d98428, type: 3}
+    - time: 0.9166667
+      value: {fileID: 21300000, guid: c1b4cfeae0974151ba248c0017851efe, type: 3}
+    attribute: m_Sprite
+    path: 
+    classID: 212
+    script: {fileID: 0}
+    flags: 2
+  m_SampleRate: 12
+  m_WrapMode: 0
+  m_Bounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_ClipBindingConstant:
+    genericBindings: []
+    pptrCurveMapping: []
+  m_AnimationClipSettings:
+    serializedVersion: 2
+    m_AdditiveReferencePoseClip: {fileID: 0}
+    m_AdditiveReferencePoseTime: 0
+    m_StartTime: 0
+    m_StopTime: 1
+    m_OrientationOffsetY: 0
+    m_Level: 0
+    m_CycleOffset: 0
+    m_HasAdditiveReferencePose: 0
+    m_LoopTime: 1
+    m_LoopBlend: 0
+    m_LoopBlendOrientation: 0
+    m_LoopBlendPositionY: 0
+    m_LoopBlendPositionXZ: 0
+    m_KeepOriginalOrientation: 0
+    m_KeepOriginalPositionY: 1
+    m_KeepOriginalPositionXZ: 0
+    m_HeightFromFeet: 0
+    m_Mirror: 0
+  m_EditorCurves: []
+  m_EulerEditorCurves: []
+  m_HasGenericRootTransform: 0
+  m_HasMotionFloatCurves: 0
+  m_Events: []

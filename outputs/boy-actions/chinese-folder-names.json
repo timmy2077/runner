@@ -1,0 +1,30 @@
+{
+  "renamed_folders": [
+    {
+      "from": "Assets\\Sprite\\少年动画\\BoyJump",
+      "to": "Assets\\Sprite\\少年动画\\跳跃"
+    },
+    {
+      "from": "Assets\\Sprite\\少年动画\\BoyLaneNear",
+      "to": "Assets\\Sprite\\少年动画\\切近道"
+    },
+    {
+      "from": "Assets\\Sprite\\少年动画\\BoyLaneFar",
+      "to": "Assets\\Sprite\\少年动画\\切远道"
+    },
+    {
+      "from": "Assets\\Sprite\\少年动画\\BoySlide",
+      "to": "Assets\\Sprite\\少年动画\\滑铲"
+    },
+    {
+      "from": "Assets\\Sprite\\少年动画\\少年跑步_横版",
+      "to": "Assets\\Sprite\\少年动画\\跑步"
+    },
+    {
+      "from": "Assets\\Sprite\\少年动画\\Resources",
+      "to": "Assets\\Sprite\\少年动画\\动画控制器\\Resources"
+    }
+  ],
+  "preserved_files": 121,
+  "all_content_and_meta_hashes_unchanged": true
+}

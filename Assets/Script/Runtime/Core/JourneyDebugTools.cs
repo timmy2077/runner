@@ -31,7 +31,7 @@ public class JourneyDebugTools : MonoBehaviour
     }
 
     LifeJourneySession journey;
-    RectTransform canvas, panel, body, viewport;
+    RectTransform canvas, panel, body, viewport, entryRect;
     ScrollRect scroller;
     GridLayoutGroup stageGrid;
     Font font;
@@ -57,9 +57,10 @@ public class JourneyDebugTools : MonoBehaviour
         var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280, 720);
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.matchWidthOrHeight = 1;
         canvas.gameObject.AddComponent<GraphicRaycaster>();
-        var entryRect = Rect("测试 · F8", canvas);
+        canvas = JourneySafeArea.Create(canvas);
+        entryRect = Rect("测试 · F8", canvas);
         entryRect.anchorMin = entryRect.anchorMax = entryRect.pivot = Vector2.one;
         entryRect.anchoredPosition = new Vector2(-150, -24);
         entryRect.sizeDelta = new Vector2(130, 42);
@@ -89,6 +90,8 @@ public class JourneyDebugTools : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.F8)) Visible = !Visible;
         entry.interactable = journey.State != JourneyState.Loading;
+        float headerWidth = Mathf.Min(1240, canvas.rect.width - 32);
+        entryRect.anchoredPosition = new Vector2(-(canvas.rect.width - headerWidth) * 0.5f - 134, -22);
         var player = PlayerController.Instance;
         if (player != null && player != lastPlayer)
         {
@@ -129,7 +132,7 @@ public class JourneyDebugTools : MonoBehaviour
         layout.childForceExpandWidth = true;
         Label(body, "浮生六阶 · 阶段测试台", 28, 42);
         currentLabel = Label(body, "", 20, 30);
-        Label(body, "点时期从头重开该关；加载后点击“继续这一程”开始。", 18, 30);
+        Label(body, "点时期从头重开该关；加载后点击“重新开始这一程”开始。", 18, 30);
         var grid = Rect("六时期", body);
         grid.gameObject.AddComponent<LayoutElement>().preferredHeight = 104;
         var gridLayout = stageGrid = grid.gameObject.AddComponent<GridLayoutGroup>();
@@ -231,7 +234,7 @@ public class JourneyDebugTools : MonoBehaviour
         if (!Application.isEditor && !Debug.isDebugBuild) return;
         AllSkillsUnlocked = unlocked;
         PlayerController.Instance?.SetDebugAllSkills(unlocked);
-        status = unlocked ? "已解锁跳跃、二段跳、冲刺和俯身；切换时期继续生效。空格跳跃，Shift 冲刺。"
+        status = unlocked ? "已解锁跳跃、二段跳、冲刺和滑铲；切换时期继续生效。空格跳跃，Shift 冲刺。"
             : "已恢复各时期原有能力限制。";
     }
 

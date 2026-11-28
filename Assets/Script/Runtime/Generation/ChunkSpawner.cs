@@ -19,8 +19,10 @@ public class ChunkSpawner : MonoBehaviour
     public bool convertObstaclesToLanes = true;
     public JourneyLaneAssignment laneAssignment = JourneyLaneAssignment.Alternating;
     [Header("片段拼接与流式加载")]
+    [Tooltip("自动测量背景左右边缘，让上一块右边接下一块左边；不同宽度与根节点偏移均可。关闭才按 Spawn Distance 固定间距摆放。")]
+    public bool connectByEdges = true;
     [Min(1)]
-    [Tooltip("每段沿 X 轴的固定拼接长度。时期总距离 = 各组有效片段数 × Appearance Count 的总和 × 此长度。")]
+    [Tooltip("关闭按边缘拼接时的固定间距；开启时仅在没有可测量背景、地面或图片时作为备用长度。")]
     public float spawnDistance = 18;
     [Min(0)]
     [Tooltip("前方最少预加载距离；运行时还会按相机宽度和移动速度自动补足。")]
@@ -30,7 +32,7 @@ public class ChunkSpawner : MonoBehaviour
     [Tooltip("第一块 Chunk 根节点的世界坐标。根节点不一定在地形左端，不能直接作为角色出生点。")]
     public Vector2 initialSpawnPosition;
     [Header("实际关卡开头（相对 Chunk 根节点）")]
-    [Tooltip("地形左端相对 Chunk 根节点的 X 坐标。现有 36 米片段约从 -9 开始，而不是 0。")]
+    [Tooltip("关闭按边缘拼接时的左端；开启时仅用于无法测量边缘的备用配置。")]
     public float chunkStartLocalX = -9;
     [Min(0.5f)]
     [Tooltip("角色在第一块地形左端内侧的出生距离，默认 1.5 米。此出生位置记作 HUD 0 米；不从根节点或上次位置开始。")]
@@ -64,7 +66,8 @@ public class ChunkSpawner : MonoBehaviour
     {
         spawnDistance = Mathf.Max(1, spawnDistance);
         spawnOffset = Mathf.Max(0, spawnOffset);
-        playerStartInset = Mathf.Clamp(playerStartInset, 0.5f, Mathf.Max(0.5f, spawnDistance - 0.5f));
+        playerStartInset = connectByEdges ? Mathf.Max(0.5f, playerStartInset)
+            : Mathf.Clamp(playerStartInset, 0.5f, Mathf.Max(0.5f, spawnDistance - 0.5f));
         initialChunkCount = Mathf.Clamp(initialChunkCount, 1, 12);
         keepBehindChunks = Mathf.Clamp(keepBehindChunks, 1, 6);
         if (difficultyLevels != null)

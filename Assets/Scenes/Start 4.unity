@@ -130,63 +130,63 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 654524096558974775, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 654524096558974775, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: m_LocalPosition.x
       value: -7.27
       objectReference: {fileID: 0}
-    - target: {fileID: 654524096558974775, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 654524096558974775, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: m_LocalPosition.y
       value: -2.22
       objectReference: {fileID: 0}
-    - target: {fileID: 654524096558974775, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 654524096558974775, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 654524096558974775, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 654524096558974775, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 654524096558974775, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 654524096558974775, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 654524096558974775, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 654524096558974775, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 654524096558974775, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 654524096558974775, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 654524096558974775, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 654524096558974775, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 654524096558974775, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 654524096558974775, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 654524096558974775, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 654524096558974775, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1041613819313190155, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 1041613819313190155, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: prefabToSpawn
       value: 
       objectReference: {fileID: 2179537855901228172, guid: e62050d30451f774aa2fa8921d8d5a5c, type: 3}
-    - target: {fileID: 2805115814332403312, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 2805115814332403312, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: damageText
       value: 
       objectReference: {fileID: 1552458175}
-    - target: {fileID: 2805115814332403312, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 2805115814332403312, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: energyText
       value: 
       objectReference: {fileID: 1552458176}
-    - target: {fileID: 2805115814332403312, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 2805115814332403312, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: healthText
       value: 
       objectReference: {fileID: 1552458177}
-    - target: {fileID: 3815757791224095311, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+    - target: {fileID: 3815757791224095311, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
@@ -194,7 +194,7 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
 --- !u!1 &1150269763
 GameObject:
   m_ObjectHideFlags: 0
@@ -318,6 +318,7 @@ MonoBehaviour:
   - chunks:
     - {fileID: 7051629171251639821, guid: 04f81e9c57da11142859b6af1f9c56a6, type: 3}
     appearanceCount: 1
+  connectByEdges: 1
   spawnDistance: 36
   spawnOffset: 25
   initialChunkCount: 1
@@ -636,7 +637,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
 --- !u!4 &2032705853 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 654524096558974775, guid: 5664431ba432b664faf677b98fb29a26, type: 3}
+  m_CorrespondingSourceObject: {fileID: 654524096558974775, guid: 1e10ac5ca4ca4be485e5b767966ba4d3, type: 3}
   m_PrefabInstance: {fileID: 1037901527}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &2100795956
@@ -1112,6 +1113,118 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 3, y: 4}
   m_EdgeRadius: 0
+--- !u!1 &800000000000000101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 800000000000000102}
+  - component: {fileID: 800000000000000103}
+  m_Layer: 0
+  m_Name: 跑道射线
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &800000000000000102
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 800000000000000101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 800000000000000202}
+  - {fileID: 800000000000000302}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &800000000000000103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 800000000000000101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e778649ea4046b0ac2513f177c31a93, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  nearRay: {fileID: 800000000000000202}
+  farRay: {fileID: 800000000000000302}
+  rayLength: 36
+  showInGame: 1
+--- !u!1 &800000000000000201
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 800000000000000202}
+  m_Layer: 0
+  m_Name: 近道射线
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &800000000000000202
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 800000000000000201}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7.5, y: -3.46, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 800000000000000102}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &800000000000000301
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 800000000000000302}
+  m_Layer: 0
+  m_Name: 远道射线
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &800000000000000302
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 800000000000000301}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7.5, y: -2.21, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 800000000000000102}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1123,3 +1236,4 @@ SceneRoots:
   - {fileID: 1552458174}
   - {fileID: 1208559691}
   - {fileID: 472229252}
+  - {fileID: 800000000000000102}

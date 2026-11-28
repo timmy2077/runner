@@ -456,6 +456,9 @@ public class LifeJourneySession : MonoBehaviour
 
     void SuspendIfNeeded()
     {
+        // Inspector edits and switching editor panels must not open the pause dialog.
+        if (Application.isEditor)
+            return;
         if (IsPlaying)
             TogglePause();
         else if (State == JourneyState.Paused && resuming)

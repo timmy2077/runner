@@ -1,0 +1,1 @@
+BOY JUMP PLAYTEST PASSED: 8 rendered poses, physical ascent/apex/descent/landing, pause/resume, double jump, lane switch, interrupted landing, idle/run, route isolation and stage restart.

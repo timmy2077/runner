@@ -1,0 +1,1 @@
+STAGE ANIMATIONS VALIDATION PASSED: five dedicated scene-prefab rigs; 239 sprites/37 clips; all move and lane frames; crawling; 24 jump poses; 24 slide poses; fixed proportions and foot anchors; pause; unsupported states absent; route isolation and restart.

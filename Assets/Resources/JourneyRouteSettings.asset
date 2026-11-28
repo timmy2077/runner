@@ -20,7 +20,7 @@ MonoBehaviour:
     cardTitle: "小小探索家"
     cardQuote: "想把每一片叶子认清。"
     cardSprite: {fileID: 0}
-    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 1
@@ -32,7 +32,7 @@ MonoBehaviour:
     cardTitle: "画出想象"
     cardQuote: "把脑海里的世界画给你看。"
     cardSprite: {fileID: 0}
-    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 1
@@ -44,7 +44,7 @@ MonoBehaviour:
     cardTitle: "追风的孩子"
     cardQuote: "和朋友一起跑向风。"
     cardSprite: {fileID: 0}
-    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 1
@@ -56,7 +56,7 @@ MonoBehaviour:
     cardTitle: "少年小智"
     cardQuote: "这是一首简单的歌，没有什么独特，我得到了惩罚啊～"
     cardSprite: {fileID: 21300000, guid: 670a5a8d79c84d73aba0dee8e41958a0, type: 3}
-    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 0
@@ -68,7 +68,7 @@ MonoBehaviour:
     cardTitle: "未来的研究者"
     cardQuote: "先问为什么，再试一次。"
     cardSprite: {fileID: 0}
-    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 1
@@ -80,7 +80,7 @@ MonoBehaviour:
     cardTitle: "写下青春"
     cardQuote: "把不能说出口的心事写下来。"
     cardSprite: {fileID: 0}
-    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 1
@@ -92,7 +92,7 @@ MonoBehaviour:
     cardTitle: "白衣的日常"
     cardQuote: "今天，也想接住一个人的不安。"
     cardSprite: {fileID: 0}
-    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 1
@@ -104,7 +104,7 @@ MonoBehaviour:
     cardTitle: "课堂里的光"
     cardQuote: "让另一个人看见自己的可能。"
     cardSprite: {fileID: 0}
-    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 1
@@ -116,7 +116,7 @@ MonoBehaviour:
     cardTitle: "自己的节奏"
     cardQuote: "认真做着喜欢的事情。"
     cardSprite: {fileID: 0}
-    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 1
@@ -128,7 +128,7 @@ MonoBehaviour:
     cardTitle: "深耕这一程"
     cardQuote: "不再赶路，也在向前。"
     cardSprite: {fileID: 0}
-    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 1
@@ -140,7 +140,7 @@ MonoBehaviour:
     cardTitle: "回家的灯"
     cardQuote: "给重要的人留一盏灯。"
     cardSprite: {fileID: 0}
-    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 1
@@ -152,7 +152,7 @@ MonoBehaviour:
     cardTitle: "留白的日子"
     cardQuote: "让责任和自己都有位置。"
     cardSprite: {fileID: 0}
-    characterSprite: {fileID: 21300000, guid: 332daf6c02284bde8fec00d4944b4d07, type: 3}
+    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 1

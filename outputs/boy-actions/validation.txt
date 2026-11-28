@@ -1,0 +1,1 @@
+BOY ACTIONS VALIDATION PASSED: 36 rendered poses; timed lane anticipation/movement/recovery; midpoint platform filtering; pause/resume; queued reverse; tap/hold slide; fixed feet and half-height capsule; jump interruption; ceiling hold/recovery; capabilities; route isolation; restart.

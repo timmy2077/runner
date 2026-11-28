@@ -1,0 +1,2864 @@
+[
+  {
+    "role": "婴儿",
+    "stage": 0,
+    "scene": "Assets\\Scenes\\Start.unity",
+    "prefab": "Assets\\Sprite\\婴儿动画\\预制体\\婴儿角色.prefab",
+    "prefab_guid": "f846bcbff1c74fb488772ea76cd9c039",
+    "controller_guid": "a5c70f437f284700bb56412231f69249",
+    "idle_guid": "a623e339421e4a4382101aa4798ea358",
+    "height": 1.5,
+    "ppu": 150,
+    "reference_height": 2.64,
+    "canvas": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      32
+    ],
+    "move": "爬行",
+    "fps": 18,
+    "counts": {
+      "切近道": 12,
+      "切远道": 12,
+      "爬行": 18
+    },
+    "clips": {
+      "切近道": "6ee21ef8565b41f597137df8f21ff7d6",
+      "切远道": "7dedb9b2674f405ea6c302e012018eac",
+      "待机": "bf4c1cfc0c14421d8c086d4e5318e9da",
+      "移动": "94eb910e677345b1ba6394489e2f531f"
+    },
+    "frames": [
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切近道\\婴儿_切近道_01.png",
+        "guid": "50d4bb3f897f4fbab26583581184683f",
+        "alpha_bounds": [
+          96,
+          84,
+          417,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切近道\\婴儿_切近道_02.png",
+        "guid": "8a802970d1064beaac8e9d6cd4db1d9d",
+        "alpha_bounds": [
+          94,
+          85,
+          417,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切近道\\婴儿_切近道_03.png",
+        "guid": "c70e06cb64cb475f998fd467bf75ee17",
+        "alpha_bounds": [
+          91,
+          93,
+          421,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切近道\\婴儿_切近道_04.png",
+        "guid": "b00e337db9094e8197b28cee42e9aed7",
+        "alpha_bounds": [
+          78,
+          105,
+          434,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切近道\\婴儿_切近道_05.png",
+        "guid": "7e821ef449304e4692265a3ac9824f65",
+        "alpha_bounds": [
+          70,
+          103,
+          443,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切近道\\婴儿_切近道_06.png",
+        "guid": "77ebb04a3a3c4c70b0716344be33ba3d",
+        "alpha_bounds": [
+          74,
+          103,
+          439,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切近道\\婴儿_切近道_07.png",
+        "guid": "fe8d43cfd99743459b22f8d2af634da9",
+        "alpha_bounds": [
+          78,
+          108,
+          434,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切近道\\婴儿_切近道_08.png",
+        "guid": "2495cbe92d9b488eb98a740e172fe645",
+        "alpha_bounds": [
+          88,
+          98,
+          425,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切近道\\婴儿_切近道_09.png",
+        "guid": "9fdb0337c20c42cf911886eaeca75b0a",
+        "alpha_bounds": [
+          92,
+          98,
+          419,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切近道\\婴儿_切近道_10.png",
+        "guid": "057324822ce741f5b10633797f879cb7",
+        "alpha_bounds": [
+          89,
+          98,
+          423,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切近道\\婴儿_切近道_11.png",
+        "guid": "142385d889514f82905e15ba03b97cb5",
+        "alpha_bounds": [
+          92,
+          89,
+          421,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切近道\\婴儿_切近道_12.png",
+        "guid": "4f6680ca956f40ddaec23180ecf5d14b",
+        "alpha_bounds": [
+          96,
+          84,
+          417,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切远道\\婴儿_切远道_01.png",
+        "guid": "a02fc29e9f86412bbed3d1d71e6e9b9d",
+        "alpha_bounds": [
+          96,
+          84,
+          416,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切远道\\婴儿_切远道_02.png",
+        "guid": "209d87566a1f46dda03ed618f1aa9814",
+        "alpha_bounds": [
+          92,
+          85,
+          419,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切远道\\婴儿_切远道_03.png",
+        "guid": "c1b955b91d5547428cf687e5f359645f",
+        "alpha_bounds": [
+          86,
+          86,
+          427,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切远道\\婴儿_切远道_04.png",
+        "guid": "794f5481bb0241c99302d8ce4bc9f889",
+        "alpha_bounds": [
+          73,
+          93,
+          439,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切远道\\婴儿_切远道_05.png",
+        "guid": "b4b5aa2b28e84ea6828473377fbdfa3b",
+        "alpha_bounds": [
+          66,
+          95,
+          445,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切远道\\婴儿_切远道_06.png",
+        "guid": "2d47db7b773a4fdc9a7fe148287cb397",
+        "alpha_bounds": [
+          78,
+          97,
+          435,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切远道\\婴儿_切远道_07.png",
+        "guid": "c078ca757e59464e8f93d9de7e8c5667",
+        "alpha_bounds": [
+          76,
+          102,
+          437,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切远道\\婴儿_切远道_08.png",
+        "guid": "e4308c9797be4d00bdcaf18dfb33360e",
+        "alpha_bounds": [
+          75,
+          94,
+          437,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切远道\\婴儿_切远道_09.png",
+        "guid": "be6627367c8644bb8f4cdf1b604dea2c",
+        "alpha_bounds": [
+          84,
+          96,
+          429,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切远道\\婴儿_切远道_10.png",
+        "guid": "15e726156af64028a70727b5380e6806",
+        "alpha_bounds": [
+          94,
+          91,
+          418,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切远道\\婴儿_切远道_11.png",
+        "guid": "873a2dcf16304cd5992dc7cadb8697b1",
+        "alpha_bounds": [
+          94,
+          88,
+          417,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\切远道\\婴儿_切远道_12.png",
+        "guid": "95469172c3024bc0be81e62824194dee",
+        "alpha_bounds": [
+          96,
+          84,
+          416,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_01.png",
+        "guid": "939e0a7094014b948c8657b4c67387f0",
+        "alpha_bounds": [
+          76,
+          82,
+          436,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_004.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_02.png",
+        "guid": "fafaa946a1cb43cb889f36b0176af1c3",
+        "alpha_bounds": [
+          80,
+          80,
+          433,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_006.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_03.png",
+        "guid": "0275360efbd5439b97f118fa556d8e4c",
+        "alpha_bounds": [
+          84,
+          77,
+          428,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_008.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_04.png",
+        "guid": "38c22a0ccb2245969ddf4e25b916a328",
+        "alpha_bounds": [
+          81,
+          77,
+          431,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_009.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_05.png",
+        "guid": "4fb4d0d09d2941a8b56ff7a750ca3b4b",
+        "alpha_bounds": [
+          76,
+          77,
+          437,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_010.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_06.png",
+        "guid": "ba963ee950454c6a96a4d58aff77e985",
+        "alpha_bounds": [
+          68,
+          78,
+          443,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_011.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_07.png",
+        "guid": "be01eca4de9c4cf3aeb0f046bfb5f783",
+        "alpha_bounds": [
+          70,
+          82,
+          442,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_016.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_08.png",
+        "guid": "891740c69e2448d193435022c43c4b27",
+        "alpha_bounds": [
+          71,
+          83,
+          441,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_017.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_09.png",
+        "guid": "f13e445e2d514460819bc8a159084eb5",
+        "alpha_bounds": [
+          76,
+          86,
+          437,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_018.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_10.png",
+        "guid": "9dcb6a6505a641efaec20a55c2dfcc06",
+        "alpha_bounds": [
+          89,
+          89,
+          423,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_019.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_11.png",
+        "guid": "ef08a67a61ed4a27a5938567d4df1b09",
+        "alpha_bounds": [
+          88,
+          91,
+          423,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_023.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_12.png",
+        "guid": "4820d9ca16d447099dad2af4842b5fa9",
+        "alpha_bounds": [
+          88,
+          89,
+          423,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_026.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_13.png",
+        "guid": "dfdba20b47844221bf13761875b781cd",
+        "alpha_bounds": [
+          86,
+          86,
+          426,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_027.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_14.png",
+        "guid": "85d1096d8f534c5886f9a55d53d0db5c",
+        "alpha_bounds": [
+          84,
+          85,
+          428,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_030.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_15.png",
+        "guid": "db5b6ac260dd47f1a1e6d26ec9f18eb9",
+        "alpha_bounds": [
+          81,
+          85,
+          431,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_033.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_16.png",
+        "guid": "3c28d6b9c1be4a8e879ef75a2871e1f6",
+        "alpha_bounds": [
+          80,
+          86,
+          433,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_034.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_17.png",
+        "guid": "89f27266b8ae41c9bfd8c2fb0bd9f3b6",
+        "alpha_bounds": [
+          77,
+          90,
+          435,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_035.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\婴儿动画\\爬行\\婴儿_爬行_18.png",
+        "guid": "1ca773585d1f455c8ec0cec9bc99ce3f",
+        "alpha_bounds": [
+          76,
+          81,
+          435,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_037.png"
+      }
+    ],
+    "source_hashes": {
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\幼儿切近道.png": "33204ac50e933ec5bd44d43d0990cb57b49b8da2c31a626a5c41ecb57a0d2027",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\幼儿切远道.png": "0eb6b40eaf298bacaf4ff346e4cdff731e1664e789c6c86afd258ef41438c4b8",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_004.png": "8b4c43117697c15a70df21b9b72ececddd30cb543c759ac5bdf1674a1cae8330",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_006.png": "51038f01e64cb79408e22ae809dc05f04b24f93fd60d55a3ffb7bb8f015fb177",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_008.png": "3057053814e298b45f8c49188a9ac8b25b1cfe101f2102f41c2f67daca1ce4ee",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_009.png": "ee8d57763cfc03756a9c6dd864d59cb0a273c8af118a2f5001400d138b29c44e",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_010.png": "9208e65cd395864a758030203ebb03ad7e99935e78adf814f3f17c339035f1e3",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_011.png": "d66d17dcc76a486db4fa99e96637eba59b245a1270378c45ee5d2d7ebe8965ff",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_016.png": "130ed58d8f9c9ca35ac9b53179df950853b30f7c725f6283d530aefa1fee0ad5",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_017.png": "0fdba6fe5502b79ebe7ce12006ac4d9038dd5f71da79e4faf3c86a44f9447939",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_018.png": "635725f4685b99f670d249c1c797ae66b1c4386e1a36b4c1a38ffda6d14b6dc6",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_019.png": "0c0a1b0a451018ce5121578144020706d51a7f7c463b5fc3dd642dc3c3fb8993",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_023.png": "5beb5499068d9c1a76545dc2f133766478007365c759fd495df310b29d52d1f2",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_026.png": "c68c47736c00b3e31cb2f8c9cbbc66038930949f7879e1ffef6ae1916fe0fe01",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_027.png": "0175acafb6eaa3f51b124261b23f2a105ff0824f7d714b6cb96d502ba3ebd10d",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_030.png": "f5c0244156961ce4b43c79ababbcd30d2c50935debf0f5cdf79b6bf47bf0fce6",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_033.png": "8f838af335aaf282d6ae6cc0f11c3abc451733bd50e1b3135749576ea1e8c0a4",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_034.png": "c4b8c57d4bbd02081483ba76e6d15a348468a7b3791a3d191abb76895ebb532f",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_035.png": "833aa597fc5e98a555af8688a5bb1f5d2c5ecffb4eaf73456db675068607edfb",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\幼儿爬行\\幼儿爬行_037.png": "16bea953289d7c76fc201341bc95f81f7c9d7fd70dd561a73eb93f6141e9b4ea"
+    }
+  },
+  {
+    "role": "童年",
+    "stage": 1,
+    "scene": "Assets\\Scenes\\Start 2.unity",
+    "prefab": "Assets\\Sprite\\童年动画\\预制体\\童年角色.prefab",
+    "prefab_guid": "c022a37687bb408fbd85748c44e00cb6",
+    "controller_guid": "6e8306318ad7417a9d0484efdb7c8149",
+    "idle_guid": "636f1bd592aa4c50a7939aa2868a1350",
+    "height": 2.4,
+    "ppu": 150,
+    "reference_height": 2.64,
+    "canvas": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      32
+    ],
+    "move": "跑步",
+    "fps": 12,
+    "counts": {
+      "切近道": 12,
+      "切远道": 12,
+      "跑步": 9,
+      "跳跃": 8,
+      "滑铲": 12
+    },
+    "clips": {
+      "切近道": "9f589924f4774fbbb67d0a59ae704f2e",
+      "切远道": "d830201c88314d49baefb598950e88ae",
+      "待机": "3aef06ef1455474d9ea5a53d9fd2eaaa",
+      "移动": "96dab2797e9c45bebe5034527a0078c9",
+      "跳跃起跳": "94f58b09b0ba4253a262570672f0ceab",
+      "跳跃上升": "1bca596eb6cf4a79b13aef2e5f2a7688",
+      "跳跃最高点": "94754e632efc4dbc89180e6ccb00c9fa",
+      "跳跃下落": "5cad60e99a5341ea8013cb80266d7c72",
+      "跳跃落地": "c11356b36909472db4db1e5a404af844",
+      "滑铲": "47cdbee255864f46867aec3c62326b16"
+    },
+    "frames": [
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切近道\\童年_切近道_01.png",
+        "guid": "2c1a2376ff284eeba179f01bfab85335",
+        "alpha_bounds": [
+          146,
+          84,
+          367,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切近道\\童年_切近道_02.png",
+        "guid": "9aca7c625a2744e0871bb990f4cfe8cd",
+        "alpha_bounds": [
+          144,
+          87,
+          368,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切近道\\童年_切近道_03.png",
+        "guid": "c33058f3111c44afb7145dca8f11e7b0",
+        "alpha_bounds": [
+          140,
+          109,
+          371,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切近道\\童年_切近道_04.png",
+        "guid": "1082efce8711440bab3fc704111a8e84",
+        "alpha_bounds": [
+          112,
+          123,
+          399,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切近道\\童年_切近道_05.png",
+        "guid": "96231b8d6fe94d8790dc4023363d34d7",
+        "alpha_bounds": [
+          90,
+          130,
+          423,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切近道\\童年_切近道_06.png",
+        "guid": "507a3b584d6942439ca7d4dfc3682251",
+        "alpha_bounds": [
+          82,
+          150,
+          430,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切近道\\童年_切近道_07.png",
+        "guid": "bc90b6de7d75447db6423fcd5265dfe4",
+        "alpha_bounds": [
+          81,
+          147,
+          431,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切近道\\童年_切近道_08.png",
+        "guid": "30984c907dd741a38174c3c9c7959037",
+        "alpha_bounds": [
+          104,
+          143,
+          407,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切近道\\童年_切近道_09.png",
+        "guid": "a602368145a948f5b1f4e9cdda862d7c",
+        "alpha_bounds": [
+          128,
+          129,
+          383,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切近道\\童年_切近道_10.png",
+        "guid": "490554f4ac4945ccb228cb69d866c6b4",
+        "alpha_bounds": [
+          142,
+          117,
+          371,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切近道\\童年_切近道_11.png",
+        "guid": "171a27e8a1724b92a3be367269865309",
+        "alpha_bounds": [
+          144,
+          102,
+          368,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切近道\\童年_切近道_12.png",
+        "guid": "dae77bdddc68421cac5e053e8307fd50",
+        "alpha_bounds": [
+          146,
+          84,
+          367,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切远道\\童年_切远道_01.png",
+        "guid": "e89956de0c984b499707de7cfb63bcc1",
+        "alpha_bounds": [
+          137,
+          84,
+          375,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切远道\\童年_切远道_02.png",
+        "guid": "82f03ed5169e4649b873839175e0f133",
+        "alpha_bounds": [
+          137,
+          87,
+          375,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切远道\\童年_切远道_03.png",
+        "guid": "52e8060444c6498a86408fc52aab287e",
+        "alpha_bounds": [
+          134,
+          106,
+          377,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切远道\\童年_切远道_04.png",
+        "guid": "895aeca832a44f7fa8828eef08004dd0",
+        "alpha_bounds": [
+          114,
+          106,
+          399,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切远道\\童年_切远道_05.png",
+        "guid": "345cfd81d4874d06be2bdd8f5fd5384d",
+        "alpha_bounds": [
+          91,
+          115,
+          421,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切远道\\童年_切远道_06.png",
+        "guid": "cfcc74c72e3c4b15ab78ee27a102f1de",
+        "alpha_bounds": [
+          82,
+          123,
+          429,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切远道\\童年_切远道_07.png",
+        "guid": "baf67f6ae708480b9b764b3d07045179",
+        "alpha_bounds": [
+          80,
+          128,
+          431,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切远道\\童年_切远道_08.png",
+        "guid": "a17ba73d047944cb9d7c1583cd6b0c08",
+        "alpha_bounds": [
+          101,
+          127,
+          411,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切远道\\童年_切远道_09.png",
+        "guid": "7d990d3c16e0449b8f63396782ee93b2",
+        "alpha_bounds": [
+          132,
+          115,
+          381,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切远道\\童年_切远道_10.png",
+        "guid": "e4687cf930e249d986845f39e047d9cd",
+        "alpha_bounds": [
+          136,
+          103,
+          376,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切远道\\童年_切远道_11.png",
+        "guid": "3eed171e0bf9430dba74bab6b7f2f4f9",
+        "alpha_bounds": [
+          136,
+          87,
+          375,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\切远道\\童年_切远道_12.png",
+        "guid": "9d6308691f8144b4b8d9cff01ec18ac5",
+        "alpha_bounds": [
+          137,
+          84,
+          375,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跑步\\童年_跑步_01.png",
+        "guid": "2216275dca5b47e9a47faff1adb57c18",
+        "alpha_bounds": [
+          136,
+          79,
+          377,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_031.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跑步\\童年_跑步_02.png",
+        "guid": "6b5fe0118ef046ebb01a9d4a0703202b",
+        "alpha_bounds": [
+          136,
+          78,
+          376,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_032.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跑步\\童年_跑步_03.png",
+        "guid": "7df0dd30277b4ec0909bdea6f9b28632",
+        "alpha_bounds": [
+          138,
+          78,
+          375,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_033.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跑步\\童年_跑步_04.png",
+        "guid": "a3fca99890bf4bc5ab4e0776726ee6be",
+        "alpha_bounds": [
+          132,
+          84,
+          380,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_034.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跑步\\童年_跑步_05.png",
+        "guid": "0200d62dea6247009e87ba92fac5f4b0",
+        "alpha_bounds": [
+          136,
+          86,
+          377,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_038.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跑步\\童年_跑步_06.png",
+        "guid": "0ce614544c0c4c55a3c7ff69405b07b4",
+        "alpha_bounds": [
+          136,
+          87,
+          377,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_040.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跑步\\童年_跑步_07.png",
+        "guid": "4d985a1ace2f4e709032394440142de7",
+        "alpha_bounds": [
+          132,
+          85,
+          380,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_041.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跑步\\童年_跑步_08.png",
+        "guid": "26b6dfc587774d3fa29e5d57f0aea42a",
+        "alpha_bounds": [
+          130,
+          87,
+          383,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_042.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跑步\\童年_跑步_09.png",
+        "guid": "3c155f792374449889c79f98e8ce985e",
+        "alpha_bounds": [
+          133,
+          78,
+          379,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_046.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跳跃\\童年_跳跃_01.png",
+        "guid": "f4041c964cd54a8eb30c9b422a74dfa8",
+        "alpha_bounds": [
+          125,
+          136,
+          387,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\童年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跳跃\\童年_跳跃_02.png",
+        "guid": "476370d99fd74befb344676bd16a0166",
+        "alpha_bounds": [
+          133,
+          97,
+          379,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\童年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跳跃\\童年_跳跃_03.png",
+        "guid": "4db6d6d97fa449178f210175f975204b",
+        "alpha_bounds": [
+          133,
+          99,
+          379,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\童年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跳跃\\童年_跳跃_04.png",
+        "guid": "27bf60d8c4aa4bcd86959d980607bf93",
+        "alpha_bounds": [
+          133,
+          137,
+          379,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\童年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跳跃\\童年_跳跃_05.png",
+        "guid": "52bc9ad4e87b4237864142c8f0076100",
+        "alpha_bounds": [
+          131,
+          86,
+          381,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\童年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跳跃\\童年_跳跃_06.png",
+        "guid": "99c29f73c53e4c128f365789dbc9a46c",
+        "alpha_bounds": [
+          134,
+          96,
+          377,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\童年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跳跃\\童年_跳跃_07.png",
+        "guid": "30cd6d1ab6d940e0b8b76bcf8d5bfc3b",
+        "alpha_bounds": [
+          142,
+          117,
+          369,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\童年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\跳跃\\童年_跳跃_08.png",
+        "guid": "dc29944a31a44e2b89640b9de28810c6",
+        "alpha_bounds": [
+          142,
+          84,
+          370,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\童年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\滑铲\\童年_滑铲_01.png",
+        "guid": "eb744a0bffdd430ca2ff920835e0922c",
+        "alpha_bounds": [
+          142,
+          84,
+          371,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\滑铲\\童年_滑铲_02.png",
+        "guid": "f9514ab64902439fb7d55564cd1a08fd",
+        "alpha_bounds": [
+          141,
+          127,
+          371,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\滑铲\\童年_滑铲_03.png",
+        "guid": "a2a5b6cf4eb142ad9e4c6e398ed72455",
+        "alpha_bounds": [
+          140,
+          166,
+          371,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\滑铲\\童年_滑铲_04.png",
+        "guid": "8b8b98e239b04bd1bc34067119fc5771",
+        "alpha_bounds": [
+          104,
+          196,
+          408,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\滑铲\\童年_滑铲_05.png",
+        "guid": "f2e1a782c59f419e8f83e9ddbef6a077",
+        "alpha_bounds": [
+          88,
+          205,
+          424,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\滑铲\\童年_滑铲_06.png",
+        "guid": "40d2695a929140d592dc000f67ec9208",
+        "alpha_bounds": [
+          68,
+          232,
+          443,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\滑铲\\童年_滑铲_07.png",
+        "guid": "e1ca020dc21f4ceca4ef2f2b98716ed2",
+        "alpha_bounds": [
+          68,
+          235,
+          443,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\滑铲\\童年_滑铲_08.png",
+        "guid": "0e854565e87d4cf29fae40f86ffacbe1",
+        "alpha_bounds": [
+          84,
+          236,
+          429,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\滑铲\\童年_滑铲_09.png",
+        "guid": "f3a6fbfb17534afcbe1c38b03d52ed58",
+        "alpha_bounds": [
+          96,
+          211,
+          415,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\滑铲\\童年_滑铲_10.png",
+        "guid": "befabdcbb8f8459482a9bca324e38bd5",
+        "alpha_bounds": [
+          141,
+          174,
+          371,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\滑铲\\童年_滑铲_11.png",
+        "guid": "3e331fde7f2e45c99e6afe090dc20423",
+        "alpha_bounds": [
+          140,
+          128,
+          373,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\童年动画\\滑铲\\童年_滑铲_12.png",
+        "guid": "4a83455ffa6240368a00aefdceda6df3",
+        "alpha_bounds": [
+          142,
+          84,
+          371,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png"
+      }
+    ],
+    "source_hashes": {
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\小孩切近道.png": "2d430148939c4f242f0fd9d17b5466b8a54d7d4ddf04211ec60e2821c462bb78",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\小孩切远道.png": "f3d7291de72a089fe0972394e063ace6846be3a23f5b470e4b9aa5d3c2fc96e9",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_031.png": "dfc1361d9132626c523d98d9d88fcd2e60bee12eb5702d1e5c1975d28bd804ac",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_032.png": "d938d932b24f3310ce2bd19c12f982970b1779d49c0d6fd280a728cf82d7eb93",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_033.png": "056e8c46037440a6af8bd04295c370f5782d54feb593f27e43f933abd5fe6a03",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_034.png": "65959151d7411ed7cee51d50bf5d0be7aaf46ade0d2132d8f73fb20488b3d72d",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_038.png": "432648baab505ca41f37dd9b7118987ee90eed398085589a3aa1e838ad58f754",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_040.png": "4342fcd99b35e271e04bd40fef07deeb3b5ef5717a7b6b1b2373b03506caa400",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_041.png": "62a600a5722a96defb2afdb190f86deec0c2e24140cafdb662f3b370d6189d5e",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_042.png": "6616154c78722b5a26707d98328dfd77b99cf38e58222b16126a7e045f6b9dab",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\童年跑步\\小孩跑步_046.png": "9d65c2af4f1bdc661c69106319e3663c0437402cac69261dddc57c6c1478f365",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\童年_跳跃_4列2行_2048x1024.png": "1508eb768904f5df53b7b3c11684e84b689e9a9cdd6098d0273fd3ffffb86efe",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\童年滑铲.png": "cc2ffb9c4d9a736b744454c5756f31d1972c47ac6fee4f4431ddf3613df09f0c"
+    }
+  },
+  {
+    "role": "青年",
+    "stage": 3,
+    "scene": "Assets\\Scenes\\Start 4.unity",
+    "prefab": "Assets\\Sprite\\青年动画\\预制体\\青年角色.prefab",
+    "prefab_guid": "1e10ac5ca4ca4be485e5b767966ba4d3",
+    "controller_guid": "5f973cfcc5aa48a48e8515ee2520160f",
+    "idle_guid": "43b701b80efa4e339282f996b5e71142",
+    "height": 3.6,
+    "ppu": 150,
+    "reference_height": 2.64,
+    "canvas": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      32
+    ],
+    "move": "跑步",
+    "fps": 16,
+    "counts": {
+      "切近道": 12,
+      "切远道": 12,
+      "跑步": 13,
+      "跳跃": 8,
+      "滑铲": 12
+    },
+    "clips": {
+      "切近道": "ce3b45100c734e71a6d73b37b616068b",
+      "切远道": "e8dd983ca4094932beb4418e445c8e44",
+      "待机": "18c3f84cedd64130ab79832d3a74f2ad",
+      "移动": "d5a441dee91e4a868be8b43146a2ee71",
+      "跳跃起跳": "baa67ea5068b4c4b9d7c44cdf1919d58",
+      "跳跃上升": "f5caefe5e28b407d98bdc1a2defd5a00",
+      "跳跃最高点": "808029967bd74d70bd9aaefb29be9045",
+      "跳跃下落": "439a9331e36747249c247f649ce3ea1b",
+      "跳跃落地": "4c0eb17b012c4c9288f63f47280c2f20",
+      "滑铲": "4ee82b1d03f947148fc31fdeaf2131c2"
+    },
+    "frames": [
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切近道\\青年_切近道_01.png",
+        "guid": "c10be259993b4641b62044f62d60e2f5",
+        "alpha_bounds": [
+          156,
+          84,
+          357,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切近道\\青年_切近道_02.png",
+        "guid": "22f3a816d28d4a31b19233a6b69a21ac",
+        "alpha_bounds": [
+          145,
+          90,
+          367,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切近道\\青年_切近道_03.png",
+        "guid": "47e867ce06ab400a8cfbe5e6fa670589",
+        "alpha_bounds": [
+          144,
+          108,
+          369,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切近道\\青年_切近道_04.png",
+        "guid": "0212cbc11fe541e2a1bdc5319d7e65d1",
+        "alpha_bounds": [
+          114,
+          127,
+          397,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切近道\\青年_切近道_05.png",
+        "guid": "2d156542bd12451382399313b9ef2002",
+        "alpha_bounds": [
+          90,
+          140,
+          421,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切近道\\青年_切近道_06.png",
+        "guid": "a5683af6c5e9415c8f23587fe7811da3",
+        "alpha_bounds": [
+          75,
+          150,
+          437,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切近道\\青年_切近道_07.png",
+        "guid": "d758dd58ca034f068830cde72009c75f",
+        "alpha_bounds": [
+          82,
+          155,
+          429,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切近道\\青年_切近道_08.png",
+        "guid": "e54381e587be456ca728fd8a5bf14f82",
+        "alpha_bounds": [
+          108,
+          143,
+          403,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切近道\\青年_切近道_09.png",
+        "guid": "05bb6824e2cd498aa9bd6245780e8ca8",
+        "alpha_bounds": [
+          126,
+          125,
+          386,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切近道\\青年_切近道_10.png",
+        "guid": "728a7d09c5f741d4b598fe3ea511a1ff",
+        "alpha_bounds": [
+          143,
+          106,
+          369,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切近道\\青年_切近道_11.png",
+        "guid": "95733812957747eab1aad1bddedc1477",
+        "alpha_bounds": [
+          156,
+          94,
+          356,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切近道\\青年_切近道_12.png",
+        "guid": "f7b83fe84a10402faf83f0dd67a50ee1",
+        "alpha_bounds": [
+          156,
+          84,
+          357,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切远道\\青年_切远道_01.png",
+        "guid": "4bfac27c65544d368d1ff5128a88d2ae",
+        "alpha_bounds": [
+          160,
+          84,
+          351,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切远道\\青年_切远道_02.png",
+        "guid": "fafed25bc2c04abab2a5a4e54ed52a56",
+        "alpha_bounds": [
+          150,
+          84,
+          363,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切远道\\青年_切远道_03.png",
+        "guid": "52438766e6024e3c906c1c607b48831e",
+        "alpha_bounds": [
+          137,
+          105,
+          375,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切远道\\青年_切远道_04.png",
+        "guid": "ad346b474e80404fb9637ddfd4304618",
+        "alpha_bounds": [
+          118,
+          103,
+          395,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切远道\\青年_切远道_05.png",
+        "guid": "008415c31d284383909388f417bd6f63",
+        "alpha_bounds": [
+          96,
+          129,
+          415,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切远道\\青年_切远道_06.png",
+        "guid": "600c4fc3fa9947889b6efba96eabba94",
+        "alpha_bounds": [
+          80,
+          134,
+          431,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切远道\\青年_切远道_07.png",
+        "guid": "d4c53b6139864d5dbd68d0b4f30f2347",
+        "alpha_bounds": [
+          77,
+          134,
+          435,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切远道\\青年_切远道_08.png",
+        "guid": "8a0f159a5f4849d08768536551700397",
+        "alpha_bounds": [
+          96,
+          136,
+          417,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切远道\\青年_切远道_09.png",
+        "guid": "b24a29e6cc0e467da84e5f73371cd2e4",
+        "alpha_bounds": [
+          126,
+          110,
+          386,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切远道\\青年_切远道_10.png",
+        "guid": "71c7355b68964e0284d79c728440ec50",
+        "alpha_bounds": [
+          138,
+          91,
+          373,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切远道\\青年_切远道_11.png",
+        "guid": "0a760bf44f5b43c382dee9e45a82fcd6",
+        "alpha_bounds": [
+          148,
+          88,
+          364,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\切远道\\青年_切远道_12.png",
+        "guid": "bff17a04363447ce9145177397a0c65c",
+        "alpha_bounds": [
+          160,
+          84,
+          351,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_01.png",
+        "guid": "164ce69d17aa407bb0eb9c80ccc9b56c",
+        "alpha_bounds": [
+          147,
+          85,
+          365,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_02.png",
+        "guid": "166d8ef4111040659ce8cbd05235668a",
+        "alpha_bounds": [
+          138,
+          84,
+          375,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0025.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_03.png",
+        "guid": "ff15ff65032b459e8ac21c3037d51811",
+        "alpha_bounds": [
+          128,
+          84,
+          383,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0026.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_04.png",
+        "guid": "e27d3d9eb7e04b11a7fd7cbc669de7af",
+        "alpha_bounds": [
+          124,
+          88,
+          387,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0027.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_05.png",
+        "guid": "50c3d13da6794725817f9fb88d55ef06",
+        "alpha_bounds": [
+          131,
+          80,
+          381,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0030.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_06.png",
+        "guid": "a06c2fa817694ac88560e90279a3843e",
+        "alpha_bounds": [
+          144,
+          83,
+          367,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0031.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_07.png",
+        "guid": "e4024c7298c442dfbf749448a9206841",
+        "alpha_bounds": [
+          158,
+          83,
+          355,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0032.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_08.png",
+        "guid": "6d2221c0498d4be294ee08a058d72ad8",
+        "alpha_bounds": [
+          158,
+          81,
+          353,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0033.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_09.png",
+        "guid": "a18d51b344344b478ff9ed4583ca6bde",
+        "alpha_bounds": [
+          144,
+          80,
+          369,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0034.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_10.png",
+        "guid": "c65e01218026435ca86e159c953b34d6",
+        "alpha_bounds": [
+          124,
+          94,
+          387,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0035.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_11.png",
+        "guid": "015df16d955b42128ba065a74aad4292",
+        "alpha_bounds": [
+          132,
+          84,
+          380,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0038.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_12.png",
+        "guid": "2fcc1aa206934d1391e4fc0fa8bb20cf",
+        "alpha_bounds": [
+          150,
+          89,
+          363,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0039.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跑步\\青年_跑步_13.png",
+        "guid": "f513828e99924951a53d2503fa9e8016",
+        "alpha_bounds": [
+          158,
+          87,
+          354,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0040.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跳跃\\青年_跳跃_01.png",
+        "guid": "c266f7774a934c2c98c94081d11d3a55",
+        "alpha_bounds": [
+          120,
+          152,
+          393,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\青年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跳跃\\青年_跳跃_02.png",
+        "guid": "d457a41f542d4bc3a82d5d9b507569fd",
+        "alpha_bounds": [
+          130,
+          99,
+          381,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\青年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跳跃\\青年_跳跃_03.png",
+        "guid": "6d3144cfacc7457397ff5e98bf9d9a03",
+        "alpha_bounds": [
+          146,
+          107,
+          367,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\青年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跳跃\\青年_跳跃_04.png",
+        "guid": "cc200a406aa047c683f4e7c9d8981824",
+        "alpha_bounds": [
+          146,
+          146,
+          367,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\青年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跳跃\\青年_跳跃_05.png",
+        "guid": "b5faf71270af49ee9ac094a8ba2e5fee",
+        "alpha_bounds": [
+          128,
+          102,
+          384,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\青年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跳跃\\青年_跳跃_06.png",
+        "guid": "9b9523357f2546ba85b81999307b31aa",
+        "alpha_bounds": [
+          143,
+          109,
+          369,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\青年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跳跃\\青年_跳跃_07.png",
+        "guid": "894f15351ccc4cc1b18a7a1403601d53",
+        "alpha_bounds": [
+          142,
+          136,
+          369,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\青年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\跳跃\\青年_跳跃_08.png",
+        "guid": "2018f43dc8fd4335ba2db22e957598e6",
+        "alpha_bounds": [
+          155,
+          84,
+          357,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\青年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\滑铲\\青年_滑铲_01.png",
+        "guid": "b4bce06413ab4556afb662d9c1803612",
+        "alpha_bounds": [
+          156,
+          84,
+          356,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\滑铲\\青年_滑铲_02.png",
+        "guid": "b94b5baf232543f59886c9511916b035",
+        "alpha_bounds": [
+          156,
+          117,
+          355,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\滑铲\\青年_滑铲_03.png",
+        "guid": "3f252ac2caec4fdc8209427663d0673e",
+        "alpha_bounds": [
+          150,
+          159,
+          362,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\滑铲\\青年_滑铲_04.png",
+        "guid": "79064e6286334e1f910ca508b3bd6198",
+        "alpha_bounds": [
+          88,
+          206,
+          423,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\滑铲\\青年_滑铲_05.png",
+        "guid": "6c663cf77ad14cbeafe6b23a5b626065",
+        "alpha_bounds": [
+          80,
+          219,
+          431,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\滑铲\\青年_滑铲_06.png",
+        "guid": "58ec2eff128b4ad8a4ecb8fd8364d8a3",
+        "alpha_bounds": [
+          68,
+          255,
+          444,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\滑铲\\青年_滑铲_07.png",
+        "guid": "72d9279ff0354a789b1fd87e7481bab4",
+        "alpha_bounds": [
+          68,
+          255,
+          444,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\滑铲\\青年_滑铲_08.png",
+        "guid": "65840552a4814077a3864cdc96236ab3",
+        "alpha_bounds": [
+          76,
+          243,
+          435,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\滑铲\\青年_滑铲_09.png",
+        "guid": "cf204f87d49a4b20a77e3f10d718b050",
+        "alpha_bounds": [
+          110,
+          219,
+          403,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\滑铲\\青年_滑铲_10.png",
+        "guid": "693e043f448f41729b7b5938e91bbcc7",
+        "alpha_bounds": [
+          152,
+          172,
+          360,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\滑铲\\青年_滑铲_11.png",
+        "guid": "fca2855653434c37b7fbc9e31b32e79a",
+        "alpha_bounds": [
+          156,
+          116,
+          355,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\青年动画\\滑铲\\青年_滑铲_12.png",
+        "guid": "fb80887a41354ceb9f75c617bbb06053",
+        "alpha_bounds": [
+          156,
+          84,
+          356,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png"
+      }
+    ],
+    "source_hashes": {
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\青年切近道.png": "9e3de0d30fe0715bebb6cd22c51fae855cd0e1377a413f9a7eb84ace5050736d",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\青年切远道.png": "ac67126c230fe7549425d60e1c7de35e99c5daed8addb38789f5bd01bd7878f0",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0024.png": "10f7522aa8358c9c8bbbce29c2acef4fd7de61740fb0919649e010081b93933e",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0025.png": "984271457f169ffde1fbfb1723a526283815d8cd83eaddf2525793f633fe6278",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0026.png": "deeca3f0a4276a061c35b3102a2b7c8ac1cf555ec32a9228bc78119b5dad4af9",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0027.png": "bed0dd4d182ba340e559e28d8efd980dd02ec820a55f2e0a623e59c06144585e",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0030.png": "00c401933867ef6155b3fdd9ebc56aa9f9e426336ba0348518a94fe0d3481137",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0031.png": "83d99266a43937935823000ee46bc7056759318c8c11b27ec7a5cc8c0a442da0",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0032.png": "0d559136b2f7265f0b4e3df199d6ce7c5a159a5de7bbbbe0306c5f9de7957678",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0033.png": "8b56111eee02e4fe1d211b9b647cb3f3ec458b2f9d5d87cfe8fe7ada07e8ec7c",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0034.png": "558e666654eba197550ff37b714806d535897587c2f71da78fd25d6efb3d1cd8",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0035.png": "6f4a8baa0370600e5dc2202aa513a24af4561699c8726c96670b17b836eea254",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0038.png": "9a0bd63dfadf067b1a87f5523456b64ebde6ab18ae6b06beaa17c44bd9afff86",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0039.png": "7254bbfb5fc85c8065584764ea790741ccbb284c0ccbe652287ec7f09ac81dd3",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\青年跑步\\frame_0040.png": "a3aa0fb706c0f4a157ad1ddccb2232bd6d7618de330d7872a35c54b0b6ec5251",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\青年_跳跃_4列2行_2048x1024.png": "85ecc61e60980a53b8044ba8894f5da1522e4d0a28c9cca8f2bda32ac74f9730",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\滑铲\\青年滑铲.png": "a4846cc164b815dd93b4d5e37ea5ac5720e91c80cb616e70129267a4f30ee357"
+    }
+  },
+  {
+    "role": "中年",
+    "stage": 4,
+    "scene": "Assets\\Scenes\\Start 5.unity",
+    "prefab": "Assets\\Sprite\\中年动画\\预制体\\中年角色.prefab",
+    "prefab_guid": "650857a988a34833959d1dc0270c4fbd",
+    "controller_guid": "ef5a76f5f29f4c88a4196296480e6973",
+    "idle_guid": "d107496e9675486092d9d3c25d2fed66",
+    "height": 3.53,
+    "ppu": 150,
+    "reference_height": 2.64,
+    "canvas": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      32
+    ],
+    "move": "跑步",
+    "fps": 12,
+    "counts": {
+      "切近道": 12,
+      "切远道": 12,
+      "跑步": 15,
+      "跳跃": 8
+    },
+    "clips": {
+      "切近道": "f659be1244c24d19a04e5df76a2f6f85",
+      "切远道": "1ac4472d3e8c47d88524e106a1393c89",
+      "待机": "7a98320684e2415eab9c9565389c21d1",
+      "移动": "222de72743f74d8995c70d4aba577097",
+      "跳跃起跳": "add73da011514e508da5871edd1678a7",
+      "跳跃上升": "12647ba5e2914b48b52f4cfaea69e008",
+      "跳跃最高点": "a43d89d7d5ba48b4877acd60f0af464b",
+      "跳跃下落": "89dbb25b253e41b08decba8fbddcb688",
+      "跳跃落地": "dc58019dced44104a371e3d72b37d679"
+    },
+    "frames": [
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切近道\\中年_切近道_01.png",
+        "guid": "a6308fee0d4d437b8733e568787eab48",
+        "alpha_bounds": [
+          164,
+          84,
+          347,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切近道\\中年_切近道_02.png",
+        "guid": "5bed0e0880ba42abb86e950757b56faf",
+        "alpha_bounds": [
+          153,
+          95,
+          359,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切近道\\中年_切近道_03.png",
+        "guid": "28582c69a5d947a4a5ce3b826a6e440e",
+        "alpha_bounds": [
+          144,
+          108,
+          369,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切近道\\中年_切近道_04.png",
+        "guid": "2864af50a57d494aaf958b4c9ea089fb",
+        "alpha_bounds": [
+          116,
+          117,
+          396,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切近道\\中年_切近道_05.png",
+        "guid": "5f24539edf7144119c5c25597cdac8e9",
+        "alpha_bounds": [
+          100,
+          132,
+          412,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切近道\\中年_切近道_06.png",
+        "guid": "9fd79abf82b445df9db2152bd939ba5f",
+        "alpha_bounds": [
+          90,
+          143,
+          423,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切近道\\中年_切近道_07.png",
+        "guid": "c5c79cdf334241f09c7e26a3f20415da",
+        "alpha_bounds": [
+          92,
+          155,
+          419,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切近道\\中年_切近道_08.png",
+        "guid": "37aa70a23cea44a7bd791737f276156a",
+        "alpha_bounds": [
+          110,
+          151,
+          401,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切近道\\中年_切近道_09.png",
+        "guid": "229af7712f2343cfb995366c505a19b7",
+        "alpha_bounds": [
+          126,
+          142,
+          387,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切近道\\中年_切近道_10.png",
+        "guid": "98110f80c76f4983ba86eaefff2d3632",
+        "alpha_bounds": [
+          147,
+          114,
+          365,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切近道\\中年_切近道_11.png",
+        "guid": "7e4c7b8ba3a247b5a8bdbba1e4e2f43c",
+        "alpha_bounds": [
+          154,
+          100,
+          359,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切近道\\中年_切近道_12.png",
+        "guid": "5754cffba9f8478b86284b6846e358dc",
+        "alpha_bounds": [
+          164,
+          84,
+          347,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切远道\\中年_切远道_01.png",
+        "guid": "8d283d93b23a453d8ac70430e7f45036",
+        "alpha_bounds": [
+          158,
+          84,
+          355,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切远道\\中年_切远道_02.png",
+        "guid": "eb63827cbc644252add9cfc06ff0fe67",
+        "alpha_bounds": [
+          133,
+          88,
+          379,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切远道\\中年_切远道_03.png",
+        "guid": "a00c9b0a62e7434fa3d31996732e3c41",
+        "alpha_bounds": [
+          126,
+          101,
+          385,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切远道\\中年_切远道_04.png",
+        "guid": "f26ff3723a7a463b9b8813d52b5ab482",
+        "alpha_bounds": [
+          107,
+          108,
+          405,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切远道\\中年_切远道_05.png",
+        "guid": "870b8c3418f347c0ad38ab49fc539e4c",
+        "alpha_bounds": [
+          94,
+          120,
+          419,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切远道\\中年_切远道_06.png",
+        "guid": "db96b46b0c1b4c1e966bd0e40f817798",
+        "alpha_bounds": [
+          86,
+          129,
+          426,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切远道\\中年_切远道_07.png",
+        "guid": "9e1f3a26780f46159df2808b1a7c0cff",
+        "alpha_bounds": [
+          78,
+          132,
+          435,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切远道\\中年_切远道_08.png",
+        "guid": "789792bffe1b4cb79ce949d86513e8d6",
+        "alpha_bounds": [
+          92,
+          138,
+          419,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切远道\\中年_切远道_09.png",
+        "guid": "764c26ae01034d4084f093eaef01b948",
+        "alpha_bounds": [
+          124,
+          116,
+          388,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切远道\\中年_切远道_10.png",
+        "guid": "75fe2ac6e5fc479bba214ca05aa6ff9a",
+        "alpha_bounds": [
+          130,
+          90,
+          383,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切远道\\中年_切远道_11.png",
+        "guid": "0e8fa7bda88249529954cbaaa62a0615",
+        "alpha_bounds": [
+          140,
+          77,
+          372,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\切远道\\中年_切远道_12.png",
+        "guid": "d2183c7a89a6463f84ddad653b901e15",
+        "alpha_bounds": [
+          158,
+          84,
+          355,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_01.png",
+        "guid": "6b6c9f8503654cd6ac549124c00d5065",
+        "alpha_bounds": [
+          166,
+          83,
+          346,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_006.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_02.png",
+        "guid": "762285392959483dbd06262d3784a9fb",
+        "alpha_bounds": [
+          160,
+          80,
+          351,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_007.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_03.png",
+        "guid": "ca7e66c66470410e9465b40f42a26472",
+        "alpha_bounds": [
+          144,
+          80,
+          367,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_008.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_04.png",
+        "guid": "d6a51b2e928e4ee58629010e8678ac0b",
+        "alpha_bounds": [
+          132,
+          94,
+          379,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_009.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_05.png",
+        "guid": "291004f3aeb640898dff826a2d2cb512",
+        "alpha_bounds": [
+          135,
+          84,
+          377,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_010.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_06.png",
+        "guid": "3de47ba13187479e959cc992bb6bfb4a",
+        "alpha_bounds": [
+          149,
+          83,
+          363,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_011.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_07.png",
+        "guid": "3aa9a98d35c84c3bab4b00af3880e600",
+        "alpha_bounds": [
+          164,
+          86,
+          349,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_012.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_08.png",
+        "guid": "99ffa148b57d431fb2a35c430ef06a1e",
+        "alpha_bounds": [
+          159,
+          88,
+          353,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_013.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_09.png",
+        "guid": "597829ae611b446d97fd64d6babfcea5",
+        "alpha_bounds": [
+          146,
+          85,
+          367,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_014.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_10.png",
+        "guid": "54e22e536a9c4142a8e401194f4a66cb",
+        "alpha_bounds": [
+          130,
+          84,
+          382,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_015.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_11.png",
+        "guid": "39f12c67fe3f4df4bf040f2528a5d6d2",
+        "alpha_bounds": [
+          124,
+          94,
+          389,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_016.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_12.png",
+        "guid": "cab8220c59fd4cf3b2cfd38898116e89",
+        "alpha_bounds": [
+          122,
+          87,
+          391,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_017.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_13.png",
+        "guid": "ab0206842f704fae8c91fcd9c8303780",
+        "alpha_bounds": [
+          125,
+          80,
+          387,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_018.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_14.png",
+        "guid": "3ce50689d37e43f39d6493554ea577d0",
+        "alpha_bounds": [
+          137,
+          81,
+          375,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_019.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跑步\\中年_跑步_15.png",
+        "guid": "50e0b19b92434de38acee1a09e751143",
+        "alpha_bounds": [
+          155,
+          85,
+          357,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_020.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跳跃\\中年_跳跃_01.png",
+        "guid": "6d928c2f776e456b98ae8013f76866eb",
+        "alpha_bounds": [
+          124,
+          151,
+          387,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\中年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跳跃\\中年_跳跃_02.png",
+        "guid": "c90c57f71b6b4871906c7989bceb6941",
+        "alpha_bounds": [
+          128,
+          96,
+          383,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\中年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跳跃\\中年_跳跃_03.png",
+        "guid": "a0cd24aec4154c6b98f3eda13b44b757",
+        "alpha_bounds": [
+          130,
+          85,
+          383,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\中年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跳跃\\中年_跳跃_04.png",
+        "guid": "a3143cae4829442c9195bbabd9d0bc2c",
+        "alpha_bounds": [
+          140,
+          125,
+          373,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\中年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跳跃\\中年_跳跃_05.png",
+        "guid": "3a83df5f5c4645be8317d309afececb8",
+        "alpha_bounds": [
+          121,
+          92,
+          391,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\中年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跳跃\\中年_跳跃_06.png",
+        "guid": "a205a9ecb1904786a4e927fa64fecd34",
+        "alpha_bounds": [
+          138,
+          98,
+          375,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\中年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跳跃\\中年_跳跃_07.png",
+        "guid": "67822aab5fc0481da108302872b19aaf",
+        "alpha_bounds": [
+          132,
+          128,
+          380,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\中年_跳跃_4列2行_2048x1024.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\中年动画\\跳跃\\中年_跳跃_08.png",
+        "guid": "cb77b03538e047c78a13382dd4bff171",
+        "alpha_bounds": [
+          152,
+          84,
+          359,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\中年_跳跃_4列2行_2048x1024.png"
+      }
+    ],
+    "source_hashes": {
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\中年切近道.png": "1e0830ab5d065116509d021c9ec261c149d6d50e61dc6072917ad5a91fda435e",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\中年切远道.png": "3d27ac05fd77590868a4395d2c3b2afed3a62c1b2d41e2f0bf0fa20d1b90de8e",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_006.png": "054bb142e897e79c1b5e4a1e1d7038f927429ece3ae90bf2ba172dec218fee11",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_007.png": "93d2a3be9760557a7c1b4c7fc65d2de83a9ab70808b0d0820f081f9f44caf3c4",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_008.png": "153bc471dd891c34dda14897c44f06a490d84627ba9040640484fdd4eceba534",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_009.png": "e032130cfb1d2474ce88ee547d28eba8cd73c64bae2219998b3d7cc2e58050ee",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_010.png": "51ef6dd216480fda8255b51dc7ecf7165d873442c795dde554424a42335507b0",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_011.png": "2911e603dd5836b9dc72a194c012e8c81d73c3dc359ceb753df49517674c36d4",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_012.png": "318071747e891cdfa44148b620cb8465e439efa1ac85671680a0626009f5c3b4",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_013.png": "265b1d7b8cd67cda51f34d17c0e725675f17865fcb135bbc818f517ae93b73a6",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_014.png": "9fa9da79af9180404402ce31f3f87042b4d3716b88253adb6d62d7ac40e54b11",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_015.png": "16390aed9c4d1086cbaf4ecff5932b317a1cb88a2c37b2189ac5618fc83a3d46",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_016.png": "aa1c18176bccef060aa06671b4d8d22c5bb23c99945b9c8e4df592e7235696e3",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_017.png": "1ddc5c6023684759ac00ef0f0977ea8194a8e861e729a9382d8d5e67f0327ffb",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_018.png": "74af13c05b3529d413a91ddfe5eeced9d5ffe30f90dfd83aa58a7ec58cb5129d",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_019.png": "452a43774bd1ad05a5e14fea77ba531c3680212ea192c1074c34080ef55773a2",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\中年跑步\\中年跑步_020.png": "8172277a0b2bcdc3c590472eee31706d1db70c92723b91d0a33c358c92dfc4dd",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\跳跃\\中年_跳跃_4列2行_2048x1024.png": "fbd1b454e2201b6520b6448688f0d5d17586c3be56a7464e96afa80db37baeae"
+    }
+  },
+  {
+    "role": "老年",
+    "stage": 5,
+    "scene": "Assets\\Scenes\\Start 6.unity",
+    "prefab": "Assets\\Sprite\\老年动画\\预制体\\老年角色.prefab",
+    "prefab_guid": "078d89aff6574ace91bf1cf932207087",
+    "controller_guid": "e2d6cfb02fd34a6da051e2221562baae",
+    "idle_guid": "a0b26646f35548169e2f92df5604efb7",
+    "height": 3.15,
+    "ppu": 150,
+    "reference_height": 2.64,
+    "canvas": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      32
+    ],
+    "move": "行走",
+    "fps": 10,
+    "counts": {
+      "切近道": 12,
+      "切远道": 12,
+      "行走": 11
+    },
+    "clips": {
+      "切近道": "62c831494f414410b09f0233e270cd2d",
+      "切远道": "d5d637904a564b0d81185beb8d49e7fd",
+      "待机": "7140fdfdd4f845309a8369e701461add",
+      "移动": "b09366a905cf4cc584595742f2cb557f"
+    },
+    "frames": [
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切近道\\老年_切近道_01.png",
+        "guid": "5dca81aab8dd4d6ba517c0c2094252d9",
+        "alpha_bounds": [
+          154,
+          84,
+          359,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切近道\\老年_切近道_02.png",
+        "guid": "2dce22dc695f46ae8d9fa7f1615c5983",
+        "alpha_bounds": [
+          148,
+          93,
+          363,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切近道\\老年_切近道_03.png",
+        "guid": "59f1fbf09148428a94e19bb2f8795e40",
+        "alpha_bounds": [
+          136,
+          100,
+          375,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切近道\\老年_切近道_04.png",
+        "guid": "4937352f2be34282b4d04e9f55767c64",
+        "alpha_bounds": [
+          131,
+          107,
+          381,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切近道\\老年_切近道_05.png",
+        "guid": "2c54a3b7585b4e719f9fcc4aeeb29521",
+        "alpha_bounds": [
+          130,
+          108,
+          382,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切近道\\老年_切近道_06.png",
+        "guid": "76bc39cbe1194dbe9552bf25af034f54",
+        "alpha_bounds": [
+          136,
+          107,
+          375,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切近道\\老年_切近道_07.png",
+        "guid": "e4fd0dcf1e284070ae2ae7ac5b8c4f06",
+        "alpha_bounds": [
+          135,
+          107,
+          377,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切近道\\老年_切近道_08.png",
+        "guid": "ebfe7f12dfde42d6851b55ba43bdd60d",
+        "alpha_bounds": [
+          144,
+          100,
+          369,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切近道\\老年_切近道_09.png",
+        "guid": "1308b4cd30b9455ea61ab8401e81cd55",
+        "alpha_bounds": [
+          146,
+          94,
+          367,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切近道\\老年_切近道_10.png",
+        "guid": "3138dc9feb0047a482b235f661f945c1",
+        "alpha_bounds": [
+          149,
+          86,
+          363,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切近道\\老年_切近道_11.png",
+        "guid": "bc7a7dd722db45f7b90ca8c61766dfaa",
+        "alpha_bounds": [
+          152,
+          84,
+          359,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切近道\\老年_切近道_12.png",
+        "guid": "1eeb7bcd7031496bac54bf41f0506a7f",
+        "alpha_bounds": [
+          154,
+          84,
+          359,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切远道\\老年_切远道_01.png",
+        "guid": "da057e60b2624454b144b0adf50b7035",
+        "alpha_bounds": [
+          146,
+          84,
+          366,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切远道\\老年_切远道_02.png",
+        "guid": "bfbbe9ca85b14f2bb1c7b544f7313687",
+        "alpha_bounds": [
+          144,
+          83,
+          368,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切远道\\老年_切远道_03.png",
+        "guid": "22dace53ead84d4da5c6b9b5b3959d40",
+        "alpha_bounds": [
+          142,
+          85,
+          369,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切远道\\老年_切远道_04.png",
+        "guid": "8ec383c96aca4cef86f3cbb23f71c0b1",
+        "alpha_bounds": [
+          146,
+          91,
+          367,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切远道\\老年_切远道_05.png",
+        "guid": "f1879c9bdb0a4c15a93ea8bee27cff2e",
+        "alpha_bounds": [
+          140,
+          91,
+          372,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切远道\\老年_切远道_06.png",
+        "guid": "76445020ae0949028c9a9803f713ab8a",
+        "alpha_bounds": [
+          140,
+          92,
+          373,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切远道\\老年_切远道_07.png",
+        "guid": "1a9178a4efc1494290c2c3cab95a5658",
+        "alpha_bounds": [
+          138,
+          92,
+          373,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切远道\\老年_切远道_08.png",
+        "guid": "601f9799419d4e1a9edcc9469e279361",
+        "alpha_bounds": [
+          144,
+          92,
+          368,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切远道\\老年_切远道_09.png",
+        "guid": "b8b0ee7b434445c0bc600014e89b83b0",
+        "alpha_bounds": [
+          144,
+          94,
+          367,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切远道\\老年_切远道_10.png",
+        "guid": "27efd624f68a4709a9bc6d0c0b288937",
+        "alpha_bounds": [
+          146,
+          90,
+          366,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切远道\\老年_切远道_11.png",
+        "guid": "ce211296d89f46608657939592a330d9",
+        "alpha_bounds": [
+          146,
+          85,
+          367,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\切远道\\老年_切远道_12.png",
+        "guid": "ab3dac0fd75c43a2976f949f9ec7ced0",
+        "alpha_bounds": [
+          146,
+          84,
+          366,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\行走\\老年_行走_01.png",
+        "guid": "df205548a7334790b96f22bf0062b228",
+        "alpha_bounds": [
+          142,
+          79,
+          371,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_001.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\行走\\老年_行走_02.png",
+        "guid": "ebdcaea294024c4ab1504e731108e839",
+        "alpha_bounds": [
+          134,
+          81,
+          378,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_006.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\行走\\老年_行走_03.png",
+        "guid": "85c1f88292a04bba93dffcb4196a5702",
+        "alpha_bounds": [
+          131,
+          85,
+          381,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_011.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\行走\\老年_行走_04.png",
+        "guid": "c1ecd2eaf86547dd8432ab5b77fc38ad",
+        "alpha_bounds": [
+          130,
+          85,
+          382,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_016.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\行走\\老年_行走_05.png",
+        "guid": "c65f95c361e541e7a8e748d181fffd1a",
+        "alpha_bounds": [
+          133,
+          85,
+          379,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_021.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\行走\\老年_行走_06.png",
+        "guid": "b1a57bfaa07b4349b404d180b2516e79",
+        "alpha_bounds": [
+          142,
+          83,
+          370,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_026.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\行走\\老年_行走_07.png",
+        "guid": "cd0b8f4f1ee149d4b63661c331b35641",
+        "alpha_bounds": [
+          140,
+          84,
+          371,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_031.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\行走\\老年_行走_08.png",
+        "guid": "a8205ea4021e4991888d15e7113f571e",
+        "alpha_bounds": [
+          139,
+          87,
+          373,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_036.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\行走\\老年_行走_09.png",
+        "guid": "b946a53d961548e2b931163cd768f358",
+        "alpha_bounds": [
+          140,
+          86,
+          372,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_041.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\行走\\老年_行走_10.png",
+        "guid": "ad6b17d1c1534d3a9bf960e10330930b",
+        "alpha_bounds": [
+          142,
+          82,
+          370,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_046.png"
+      },
+      {
+        "asset": "Assets\\Sprite\\老年动画\\行走\\老年_行走_11.png",
+        "guid": "8485af42252e4a44b8c16f40714201ed",
+        "alpha_bounds": [
+          142,
+          79,
+          369,
+          480
+        ],
+        "source": "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_051.png"
+      }
+    ],
+    "source_hashes": {
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\切近道\\老人切近道.png": "28345470691fe1b06b523125d616812f1e9c7a82fef660f28c8858912882071a",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\切远道\\老人切远道.png": "835b5c9d67d325d0e94a22c331ddddbca0191ba711f2c51a14bccaf11699c495",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_001.png": "a39b5ee7d85a6367ac940379bbc2d5b3992301a1e962d049d03ed46ccca7eaeb",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_006.png": "1f31c8a2a668bb3d0bf99f6a13ead9308f0d0da8df099390b1f8f22ff99ad494",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_011.png": "a797d6852293e8325bc1e3d6e0fe6cb0bb966e7d24afde1a1a5e75357f768371",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_016.png": "34149f808808175b21cfeb3e94fc11658f68dfd0555cf158a15e1211df35be27",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_021.png": "4f545e513975784270ba0dc3f295ca50db72dbb86e0c8ce8775a787d8958a772",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_026.png": "4384e18534650ff920e9d8314d7358eab7e5979da7b2ce6a71741a14a9e9ac5b",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_031.png": "e786a0fefd4c48d92184f6556ec2be8d631c850d299d4e16f3826a4bb126c212",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_036.png": "b7776ed5e38cdabb7e7f1293933e1f5e2233b506b876071c281a99f3cae6757c",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_041.png": "8a6c907bf799cfe4edd3875a0136fb334dcf0d2d57ec296b28518202396d7ad6",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_046.png": "407a2b7452a6e55bc63105d56c0437651250c0f495c3285838ba5d142846ff12",
+      "C:\\Users\\chensiman\\Downloads\\六阶动画\\老人拄杖走路\\老人拄杖_051.png": "a940c5e12f41b2488ac9b5eecb1173380debf1ee38af20a311dc36c366e9784d"
+    }
+  }
+]

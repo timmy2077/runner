@@ -31,10 +31,11 @@ public class JourneyEventPanel : MonoBehaviour
         var scaler = root.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280, 720);
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.matchWidthOrHeight = 1;
         var shade = root.AddComponent<Image>();
         shade.color = new Color(0.035f, 0.04f, 0.05f, director.Settings != null ? director.Settings.backdropOpacity : 0.94f);
         page = Stretch("Event page", canvas, 24);
+        page.gameObject.AddComponent<JourneySafeArea>();
         var layout = page.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.spacing = 12;
         layout.childControlWidth = layout.childControlHeight = true;

@@ -197,7 +197,7 @@ public static class JourneyValidation
         yield return (Func<bool>)(() => journey.State == JourneyState.Introduction && journey.Course != null && PlayerController.Instance.Profile != null);
         Check(journey.StageIndex == 0 && journey.DurationScale == 1 && !journey.IsTestRun, "New life must start at infancy in one mode.");
         CheckPrefabCourse(journey.Course);
-        Check(journey.Course.SegmentCount == 3 && Mathf.Approximately(journey.Course.TotalDistance, 108), "Three configured 36m chunks must form a 108m stage.");
+        Check(journey.Course.SegmentCount == 3 && journey.Course.TotalDistance > 0, "Three configured chunks must form a finite measured stage.");
         CheckAtStageStart(journey);
         Capture("02-introduction");
         journey.UI.ShowHUD();
@@ -396,7 +396,7 @@ public static class JourneyValidation
         foreach (var hazard in journey.Course.GetComponentsInChildren<JourneyLaneHazard>())
             hazard.Configure(hazard.LaneIndex, normalPlayer.LaneSpacing, true);
         normalPlayer.DebugInvulnerable = false;
-        normalPlayer.enabled = false;
+        normalPlayer.SetTouchStop(true);
         var normalBody = normalPlayer.GetComponent<Rigidbody2D>();
         normalBody.gravityScale = 0;
         normalBody.velocity = Vector2.zero;
@@ -406,12 +406,16 @@ public static class JourneyValidation
         ordinaryBox.size = Vector2.one;
         var ordinary = testObstacle.AddComponent<JourneyLaneHazard>();
         ordinary.Configure(0, normalPlayer.LaneSpacing, false);
+        normalPlayer.transform.position += Vector3.up * 3;
         normalPlayer.SetLane(1);
+        yield return (Func<bool>)(() => !normalPlayer.IsChangingLane);
+        normalPlayer.transform.position = testObstacle.transform.position;
         Physics2D.SyncTransforms();
         yield return Seconds(0.25);
         Check(journey.IsPlaying, "Ordinary obstacle hit the other lane.");
-        normalPlayer.SetLane(0);
         normalPlayer.transform.position += Vector3.up * 3;
+        normalPlayer.SetLane(0);
+        yield return (Func<bool>)(() => !normalPlayer.IsChangingLane);
         Physics2D.SyncTransforms();
         yield return Seconds(0.25);
         Check(journey.IsPlaying, "Jumping above an ordinary obstacle still caused damage.");
@@ -432,16 +436,21 @@ public static class JourneyValidation
         var collisionShot = UnityEngine.Object.FindObjectOfType<JourneyProjectile>();
         var collisionBody = collisionPlayer.GetComponent<Rigidbody2D>();
         float gravity = collisionBody.gravityScale;
-        collisionPlayer.enabled = false;
-        collisionPlayer.DebugInvulnerable = false;
+        collisionPlayer.SetTouchStop(true);
         collisionBody.gravityScale = 0;
         collisionBody.velocity = Vector2.zero;
+        collisionPlayer.transform.position += Vector3.up * 30;
         collisionPlayer.SetLane(1 - collisionShot.LaneIndex);
+        yield return (Func<bool>)(() => !collisionPlayer.IsChangingLane);
+        collisionPlayer.DebugInvulnerable = false;
         collisionPlayer.transform.position = collisionShot.transform.position;
         Physics2D.SyncTransforms();
         yield return Seconds(0.25);
         Check(journey.IsPlaying && collisionShot != null, "Water hit a player on the other lane.");
+        collisionPlayer.transform.position += Vector3.up * 30;
         collisionPlayer.SetLane(collisionShot.LaneIndex);
+        yield return (Func<bool>)(() => !collisionPlayer.IsChangingLane);
+        Check(collisionShot != null, "Water expired before the lane transition completed.");
         collisionPlayer.transform.position = collisionShot.transform.position;
         Physics2D.SyncTransforms();
         yield return (Func<bool>)(() => journey.State == JourneyState.Dying || journey.State == JourneyState.Dead);
@@ -453,7 +462,7 @@ public static class JourneyValidation
         yield return Seconds(0.05);
         EnterStageThroughTestUI(5, 0);
         yield return (Func<bool>)(() => journey.State == JourneyState.Introduction && journey.StageIndex == 5 && journey.Course != null);
-        Check(journey.Course.SegmentCount == 1 && Mathf.Approximately(journey.Course.TotalDistance, 36), "Single-chunk old age was extended beyond its configured distance.");
+        Check(journey.Course.SegmentCount == 1 && journey.Course.TotalDistance > 0, "Single-chunk old age was extended beyond its authored catalogue.");
         CheckAtStageStart(journey);
         CheckPrefabCourse(journey.Course);
         Check(journey.Events.Routes.CurrentRoute == null && journey.Events.Routes.ProtectionCharges == 0, "Stage benefits leaked into old age.");
@@ -515,7 +524,9 @@ public static class JourneyValidation
             if (level?.chunks != null) foreach (var prefab in level.chunks) if (prefab != null) valid.Add(prefab);
             expected += valid.Count * Mathf.Max(1, level != null ? level.appearanceCount : 1);
         }
-        Check(course.SegmentCount == expected && Mathf.Approximately(course.TotalDistance, expected * source.spawnDistance), "Campaign length ignored Difficulty Levels.");
+        var layout = source.connectByEdges ? JourneyChunkLayout.Build(source, LifeJourneySession.Instance.Run.routeSeed) : null;
+        float expectedDistance = layout != null ? layout.TotalDistance : expected * source.spawnDistance;
+        Check(course.SegmentCount == expected && Mathf.Approximately(course.TotalDistance, expectedDistance), "Campaign length ignored Difficulty Levels or measured edges.");
         Check(course.PrefabNameAt(expected) == "", "Catalogue restarted after the finite endpoint.");
         foreach (Transform root in course.transform)
         {

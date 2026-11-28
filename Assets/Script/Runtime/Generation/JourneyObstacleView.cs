@@ -44,7 +44,7 @@ public class JourneyObstacleView : MonoBehaviour
         if (gate != null)
         {
             gate.laneIndex = seed & 1;
-            art.localPosition = new Vector3(0, gate.laneIndex == 0 || PlayerController.Instance == null ? 0 : PlayerController.Instance.LaneSpacing, 0);
+            art.localPosition = new Vector3(0, PlayerController.Instance != null ? PlayerController.Instance.GetLaneVisualOffset(gate.laneIndex) : gate.laneIndex * 1.25f, 0);
             gate.Initialize(JourneyObstacle.Gate, ground, seed, true);
         }
         else art.localPosition = Vector3.zero;
@@ -52,5 +52,11 @@ public class JourneyObstacleView : MonoBehaviour
             laneHazard.Configure(seed & 1, PlayerController.Instance != null ? PlayerController.Instance.LaneSpacing : 1.25f, false);
         IsRented = true;
         gameObject.SetActive(true);
+    }
+
+    void LateUpdate()
+    {
+        if (gate != null && art != null && PlayerController.Instance != null)
+            art.localPosition = new Vector3(0, PlayerController.Instance.GetLaneVisualOffset(gate.laneIndex), 0);
     }
 }

@@ -13,6 +13,7 @@ public class JourneyDemonAttack : MonoBehaviour
     BoxCollider2D hitbox;
     SpriteRenderer visual, marker;
     Transform body;
+    Transform markerRoot, sign;
     JourneyProjectile projectile;
     float elapsed, ground, warningSeconds, activeSeconds;
     bool fired;
@@ -28,18 +29,18 @@ public class JourneyDemonAttack : MonoBehaviour
         ground = session.Course.GroundTop;
         transform.position = new Vector3(plan.x, ground, 0);
         float laneY = LaneY;
-        var markerRoot = new GameObject("Warning footprint - lane " + plan.lane);
-        markerRoot.transform.SetParent(transform, false);
-        markerRoot.transform.localPosition = new Vector3(0, laneY + 0.08f, 0);
-        marker = markerRoot.AddComponent<SpriteRenderer>();
+        markerRoot = new GameObject("Warning footprint - lane " + plan.lane).transform;
+        markerRoot.SetParent(transform, false);
+        markerRoot.localPosition = new Vector3(0, laneY + 0.08f, 0);
+        marker = markerRoot.gameObject.AddComponent<SpriteRenderer>();
         marker.sprite = WarningSprite();
         marker.sortingLayerID = SortingLayer.NameToID("item");
         marker.sortingOrder = 14;
         Size(markerRoot.transform, marker.sprite, new Vector2(Mathf.Max(1.4f, plan.width + 0.6f), 0.16f));
-        var sign = new GameObject("Warning exclamation");
-        sign.transform.SetParent(transform, false);
-        sign.transform.localPosition = new Vector3(0, laneY + 0.28f, 0);
-        var label = sign.AddComponent<TextMesh>();
+        sign = new GameObject("Warning exclamation").transform;
+        sign.SetParent(transform, false);
+        sign.localPosition = new Vector3(0, laneY + 0.28f, 0);
+        var label = sign.gameObject.AddComponent<TextMesh>();
         label.text = "!";
         label.anchor = TextAnchor.LowerCenter;
         label.fontSize = 40;
@@ -69,7 +70,14 @@ public class JourneyDemonAttack : MonoBehaviour
         Apply();
     }
 
-    float LaneY => strike.lane * (PlayerController.Instance != null ? PlayerController.Instance.LaneSpacing : 1.25f);
+    float LaneY => PlayerController.Instance != null ? PlayerController.Instance.GetLaneVisualOffset(strike.lane) : strike.lane * 1.25f;
+
+    void LateUpdate()
+    {
+        if (markerRoot != null) markerRoot.localPosition = new Vector3(0, LaneY + 0.08f, 0);
+        if (sign != null) sign.localPosition = new Vector3(0, LaneY + 0.28f, 0);
+        if (visual != null) visual.transform.localPosition = new Vector3(0, LaneY, 0);
+    }
 
     void Update()
     {
