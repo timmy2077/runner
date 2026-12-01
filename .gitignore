@@ -107,3 +107,13 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Local authoring previews, QA artifacts and temporary processing dependencies.
+# Existing tracked helper scripts under outputs remain versioned.
+/outputs/
+/docx_qa/
+/video_qa/
+/video_deps/
+/image_tool_local/
+__pycache__/
+*.pyc

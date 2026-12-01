@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 839a1b8309be4ab5958f28ed67aed347, type: 3}
+  m_Name: JourneyUIPrefabs
+  m_EditorClassIdentifier: 
+  screens:
+  - {fileID: 6338711160002531595, guid: c12367dda3ee8e74a91b75a36c354aea, type: 3}
+  - {fileID: 1318572703714696275, guid: 601b0f30b4f6ea54cb2339a66d313b65, type: 3}
+  - {fileID: 7677327649283614674, guid: 42f5a849e95f9054989622733a148a67, type: 3}
+  - {fileID: 5083155078170224170, guid: a531216918ba47f43813689cc1f532c7, type: 3}
+  - {fileID: 1418965205566391828, guid: 184ce3db9e37b8f4cb8f78e186223223, type: 3}
+  - {fileID: 5913794051132134747, guid: 11f0e7213bf70684bad916d43738e589, type: 3}
+  - {fileID: 960283668041044739, guid: eb44fe6e7fe679b49aadbe49dbdf3ed8, type: 3}
+  - {fileID: 978321830245266353, guid: 52ac9c80c9ed93f4cbf4ff58bdb79e4b, type: 3}
+  - {fileID: 2249132213897622985, guid: b1294b7c7921ab84db6ca70a5a2dc793, type: 3}
+  - {fileID: 559152410750995745, guid: abf16b97271504e48b2ae13444fbfe58, type: 3}
+  - {fileID: 3463090079503398244, guid: 2774d0d3e7468614db8d1b430a0dd624, type: 3}
+  - {fileID: 898068053273559612, guid: 01a14c1455869624e85329d43fb68962, type: 3}
+  - {fileID: 2760586545126369276, guid: 4fa472130037dc141a9a902cdd3291c7, type: 3}
+  - {fileID: 2739244401775737143, guid: 4fa472130037dc141a9a902cdd3291c7, type: 3}
+  flashcardItem: {fileID: 4011130952398401337, guid: 4d2bd4a9c81790b4dbe9206ff0062c1b, type: 3}

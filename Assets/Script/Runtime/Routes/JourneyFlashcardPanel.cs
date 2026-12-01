@@ -1,170 +1,264 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Reuses the authored book, with a legacy list-prefab fallback.
 public class JourneyFlashcardPanel : MonoBehaviour
 {
+    public JourneyFlashcardView View { get; private set; }
     JourneyRouteRuntime routes;
-    RectTransform canvas, page, list, detail;
-    Font font;
+    JourneyFlashcardItemView itemPrefab;
+    readonly List<JourneyFlashcardItemView> items = new List<JourneyFlashcardItemView>();
+    readonly List<JourneyRouteDefinition> entries = new List<JourneyRouteDefinition>();
     Action onClose;
     JourneyRouteDefinition selected;
-    bool portrait;
-    readonly Color paper = new Color(0.96f, 0.94f, 0.88f);
-    readonly Color ink = new Color(0.19f, 0.15f, 0.12f);
+    int bookTab, bookPage;
+    readonly Dictionary<JourneyCollectionBookView.Slot, BookEntry> bookEntries = new Dictionary<JourneyCollectionBookView.Slot, BookEntry>();
+
+    sealed class BookEntry
+    {
+        public string title, description, hint, quote;
+        public LifeStage stage;
+        public Sprite portrait;
+        public Color tint = Color.white;
+        public bool unlocked;
+    }
 
     public void Initialize(JourneyRouteRuntime owner)
     {
         routes = owner;
-        font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "Noto Sans CJK SC", "Arial" }, 24);
-        var root = new GameObject("Flashcard Collection", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        root.transform.SetParent(transform, false);
-        canvas = root.GetComponent<RectTransform>();
-        root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-        root.GetComponent<Canvas>().sortingOrder = 2200;
-        var scale = root.GetComponent<CanvasScaler>();
-        scale.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scale.referenceResolution = new Vector2(1280, 720);
-        scale.matchWidthOrHeight = 1;
-        root.AddComponent<Image>().color = paper;
+        var assets = JourneyUIPrefabs.Load();
+        var prefab = assets != null ? assets.Find(JourneyScreenId.FlashcardCollection) : null;
+        if (prefab == null)
+            throw new InvalidOperationException("Configure FlashcardCollection in JourneyUIPrefabs.asset.");
+        var screen = Instantiate(prefab, transform, false);
+        screen.name = prefab.name;
+        View = screen.GetComponent<JourneyFlashcardView>();
+        if (View == null) throw new InvalidOperationException("The collection prefab requires JourneyFlashcardView.");
+        itemPrefab = assets.flashcardItem;
+        screen.Find(JourneyUIAction.Back).button.onClick.AddListener(Close);
+        if (View.book != null)
+        {
+            var book = View.book;
+            // An authored book can be previewed while its card pages are being edited.
+            // Keep the opening and close button usable without recreating missing pages.
+            if (!book.HasBindings)
+            {
+                Debug.LogWarning("图鉴卡页绑定尚未完成；保留当前布局，可播放开书并关闭界面。", book);
+                Hide();
+                return;
+            }
+            book.characterTab.onClick.AddListener(() => SelectBookTab(0));
+            book.bossTab.onClick.AddListener(() => SelectBookTab(1));
+            book.previous.onClick.AddListener(() => TurnBookPage(-1));
+            book.next.onClick.AddListener(() => TurnBookPage(1));
+            book.detailBack.onClick.AddListener(ShowBookIndex);
+            foreach (var group in book.groups)
+                foreach (var slot in group.slots)
+                {
+                    var captured = slot;
+                    slot.button.onClick.AddListener(() => ShowBookDetail(captured));
+                }
+        }
+        else if (itemPrefab == null) throw new InvalidOperationException("The legacy collection requires FlashcardListItem.");
         Hide();
     }
 
     public void Show(Action close)
     {
         onClose = close;
-        canvas.gameObject.SetActive(true);
-        portrait = Screen.height > Screen.width;
-        foreach (Transform child in canvas) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
-        page = Rect("Collection page", canvas, 26);
-        page.gameObject.AddComponent<JourneySafeArea>();
-        var column = page.gameObject.AddComponent<VerticalLayoutGroup>();
-        column.spacing = 12;
-        column.childControlWidth = column.childControlHeight = true;
-        column.childForceExpandHeight = false;
-        Label(page, "闪卡图鉴  ·  留下这一生的选择", 30, 44);
+        View.gameObject.SetActive(true);
+        if (UnityEngine.EventSystems.EventSystem.current != null)
+            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+        if (View.book != null)
+        {
+            if (!View.book.HasBindings) return;
+            PopulateBook();
+            SelectBookTab(0);
+            return;
+        }
+        entries.Clear();
+        foreach (var route in routes.Settings != null && routes.Settings.routes != null ? routes.Settings.routes : new JourneyRouteDefinition[0])
+            if (route != null) entries.Add(route);
         int count = 0;
-        foreach (var item in routes.Settings != null ? routes.Settings.routes : new JourneyRouteDefinition[0])
-            if (item != null && JourneyFlashcardCollection.Data.Contains(item.routeId)) count++;
-        Label(page, "已收集 " + count + " / " + (routes.Settings != null ? routes.Settings.routes.Length : 0) + "  ·  童年、少年、青年、中年的第二次抉择获得", 18, 30);
-        var body = new GameObject("Collection and card", typeof(RectTransform), typeof(LayoutElement)).GetComponent<RectTransform>();
-        body.SetParent(page, false);
-        body.GetComponent<LayoutElement>().flexibleHeight = 1;
-        HorizontalOrVerticalLayoutGroup row = portrait
-            ? (HorizontalOrVerticalLayoutGroup)body.gameObject.AddComponent<VerticalLayoutGroup>()
-            : body.gameObject.AddComponent<HorizontalLayoutGroup>();
-        row.spacing = 20;
-        row.childControlWidth = row.childControlHeight = true;
-        row.childForceExpandWidth = true;
-        row.childForceExpandHeight = true;
-        BuildList(body);
-        detail = new GameObject("Card detail", typeof(RectTransform), typeof(LayoutElement)).GetComponent<RectTransform>();
-        detail.SetParent(body, false);
-        detail.GetComponent<LayoutElement>().flexibleWidth = 1.2f;
-        detail.gameObject.AddComponent<Image>().color = new Color(1, 0.98f, 0.93f);
-        MakeButton(page, "返回", () => { Hide(); onClose?.Invoke(); }, 46);
-        if (selected == null && routes.Settings != null && routes.Settings.routes.Length > 0) selected = routes.Settings.routes[0];
+        for (int i = 0; i < entries.Count; i++)
+        {
+            if (i >= items.Count)
+            {
+                var item = Instantiate(itemPrefab, View.list, false);
+                item.name = "FlashcardItem" + (i + 1).ToString("00");
+                int index = i;
+                item.button.onClick.AddListener(() => ShowDetail(entries[index]));
+                items.Add(item);
+            }
+            bool unlocked = JourneyFlashcardCollection.Data.Contains(entries[i].routeId);
+            if (unlocked) count++;
+            items[i].gameObject.SetActive(true);
+            items[i].caption.text = unlocked ? StageTitle(entries[i].stage) + "  ·  " + entries[i].cardTitle : StageTitle(entries[i].stage) + "  ·  尚未遇见";
+            items[i].lockedBadge.SetActive(!unlocked);
+        }
+        for (int i = entries.Count; i < items.Count; i++) items[i].gameObject.SetActive(false);
+        View.collectionCount.text = "已收集 " + count + " / " + entries.Count + "  ·  童年、少年、青年、中年的第二次抉择获得";
+        if (selected == null || !entries.Contains(selected)) selected = entries.Count > 0 ? entries[0] : null;
         ShowDetail(selected);
     }
 
-    void BuildList(Transform parent)
+    void ShowDetail(JourneyRouteDefinition route)
     {
-        var root = new GameObject("Flashcard list", typeof(RectTransform), typeof(ScrollRect), typeof(LayoutElement));
-        root.transform.SetParent(parent, false);
-        var size = root.GetComponent<LayoutElement>();
-        // Share available width so the detail card remains readable on 4:3 tablets too.
-        size.preferredWidth = 0;
-        size.flexibleWidth = 1;
-        if (portrait) size.preferredHeight = 220;
-        var viewport = Rect("Viewport", root.transform, 0);
-        viewport.gameObject.AddComponent<Image>().color = new Color(0.90f, 0.88f, 0.82f);
-        viewport.gameObject.AddComponent<RectMask2D>();
-        list = new GameObject("Cards", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
-        list.SetParent(viewport, false);
-        list.anchorMin = new Vector2(0, 1); list.anchorMax = Vector2.one; list.pivot = new Vector2(0.5f, 1);
-        list.sizeDelta = Vector2.zero;
-        var layout = list.GetComponent<VerticalLayoutGroup>();
-        layout.spacing = 8;
-        layout.padding = new RectOffset(10, 10, 10, 10);
-        layout.childControlWidth = layout.childControlHeight = true;
-        layout.childForceExpandHeight = false;
-        list.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        var scroll = root.GetComponent<ScrollRect>();
-        scroll.viewport = viewport; scroll.content = list; scroll.horizontal = false;
-        scroll.movementType = ScrollRect.MovementType.Clamped;
-        foreach (var item in routes.Settings != null ? routes.Settings.routes : new JourneyRouteDefinition[0])
-        {
-            if (item == null) continue;
-            var entry = item;
-            bool unlocked = JourneyFlashcardCollection.Data.Contains(item.routeId);
-            var button = MakeButton(list, unlocked ? StageTitle(item.stage) + "  ·  " + item.cardTitle : StageTitle(item.stage) + "  ·  尚未遇见", () => ShowDetail(entry), 62);
-            button.GetComponent<Image>().color = unlocked ? Color.Lerp(paper, item.accent, 0.24f) : new Color(0.84f, 0.83f, 0.79f);
-        }
-    }
-
-    void ShowDetail(JourneyRouteDefinition item)
-    {
-        selected = item;
-        foreach (Transform child in detail) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
-        var inside = Rect("Inside", detail, 16);
-        var layout = inside.gameObject.AddComponent<VerticalLayoutGroup>();
-        layout.spacing = 8; layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandHeight = false;
-        if (item == null) { Label(inside, "还没有卡片", 28, 44); return; }
-        bool unlocked = JourneyFlashcardCollection.Data.Contains(item.routeId);
-        Label(inside, unlocked ? item.cardTitle : "尚未遇见的自己", 26, 40);
-        var art = new GameObject("Card art", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-        art.transform.SetParent(inside, false);
-        art.GetComponent<LayoutElement>().flexibleHeight = 1;
-        art.GetComponent<LayoutElement>().minHeight = 120;
-        var image = art.GetComponent<Image>();
-        image.sprite = !unlocked && routes.Settings != null && routes.Settings.lockedSilhouette != null ? routes.Settings.lockedSilhouette
-            : unlocked && item.cardSprite != null ? item.cardSprite : item.characterSprite;
-        image.preserveAspect = true;
-        image.color = unlocked ? Color.white : new Color(0.4f, 0.42f, 0.43f, 0.6f);
-        image.raycastTarget = false;
-        Label(inside, unlocked ? item.description + "\n" + item.cardQuote : "在这一时期的第二次抉择中，遇见另一种可能。", 20, 74);
+        selected = route;
+        for (int i = 0; i < entries.Count; i++) items[i].selectedMark.SetActive(entries[i] == selected);
+        View.detailContent.SetActive(route != null);
+        View.emptyState.SetActive(route == null);
+        if (route == null) return;
+        bool unlocked = JourneyFlashcardCollection.Data.Contains(route.routeId);
+        View.detailTitle.text = unlocked ? route.cardTitle : "尚未遇见的自己";
+        Sprite art = route.cardSprite != null ? route.cardSprite : route.characterSprite;
+        View.artwork.sprite = art;
+        View.lockedArtwork.sprite = routes.Settings != null && routes.Settings.lockedSilhouette != null ? routes.Settings.lockedSilhouette : art;
+        View.artwork.gameObject.SetActive(unlocked && View.artwork.sprite != null);
+        View.lockedArtwork.gameObject.SetActive(!unlocked && View.lockedArtwork.sprite != null);
+        View.description.text = unlocked ? route.description + "\n" + route.cardQuote : "在这一时期的第二次抉择中，遇见另一种可能。";
+        View.descriptionScroll.StopMovement();
+        View.descriptionScroll.verticalNormalizedPosition = 1;
     }
 
     void Update()
     {
-        if (canvas == null || !canvas.gameObject.activeSelf) return;
-        if (portrait != (Screen.height > Screen.width)) Show(onClose);
-        if (Input.GetKeyDown(KeyCode.Escape)) { Hide(); onClose?.Invoke(); }
+        if (View == null || !View.gameObject.activeSelf) return;
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (View.book != null && View.book.HasBindings && View.book.detail.activeSelf) ShowBookIndex();
+            else Close();
+        }
+        if (View.book != null && View.book.HasBindings && !View.book.detail.activeSelf
+            && (View.book.opening == null || View.book.opening.IsOpen))
+        {
+            if (Input.GetKeyDown(KeyCode.LeftArrow)) TurnBookPage(-1);
+            if (Input.GetKeyDown(KeyCode.RightArrow)) TurnBookPage(1);
+        }
     }
 
-    public void Hide() { if (canvas != null) canvas.gameObject.SetActive(false); }
+    void PopulateBook()
+    {
+        bookEntries.Clear();
+        var campaign = LifeJourneySession.Instance.Settings;
+        foreach (var group in View.book.groups)
+        {
+            var data = new List<BookEntry>();
+            if (group.boss)
+            {
+                var profile = campaign.stages[(int)group.stage];
+                var demon = campaign.demonSettings != null ? campaign.demonSettings.Find(profile.demon) : null;
+                if (demon != null)
+                    data.Add(new BookEntry { title = demon.title, stage = group.stage, portrait = demon.sprite,
+                        description = demon.introduction + "\n\n" + demon.resolution, quote = demon.resolution, tint = demon.tint,
+                        hint = "走过" + BookStageTitle(group.stage) + "的 Boss 挑战后，收录这段相遇。",
+                        unlocked = JourneyFlashcardCollection.Data.Contains("boss_" + (int)group.stage) });
+            }
+            else
+            {
+                foreach (var baseCard in View.book.baseCards ?? new JourneyCollectionBookView.BaseCard[0])
+                    if (baseCard != null && baseCard.stage == group.stage)
+                        data.Add(new BookEntry { title = baseCard.title, stage = group.stage, portrait = baseCard.portrait,
+                            description = baseCard.description, quote = baseCard.description, hint = "走进" + BookStageTitle(group.stage) + "，收录这一时期的自己。",
+                            unlocked = JourneyFlashcardCollection.Data.Contains("stage_" + (int)group.stage) });
+                foreach (var route in routes.Settings.routes ?? new JourneyRouteDefinition[0])
+                    if (route != null && route.stage == group.stage)
+                        data.Add(new BookEntry { title = route.cardTitle, stage = route.stage, portrait = route.characterSprite,
+                            description = route.description + "\n\n" + route.cardQuote, quote = route.cardQuote,
+                            hint = "在" + BookStageTitle(group.stage) + "第二次抉择中选择“" + route.title + "”后收录。",
+                            unlocked = JourneyFlashcardCollection.Data.Contains(route.routeId) });
+            }
+            for (int i = 0; i < group.slots.Length; i++)
+            {
+                var slot = group.slots[i];
+                slot.button.gameObject.SetActive(i < data.Count);
+                if (i >= data.Count) continue;
+                var entry = data[i]; bookEntries.Add(slot, entry);
+                slot.card.gameObject.SetActive(entry.unlocked);
+                slot.locked.SetActive(!entry.unlocked);
+                slot.lockedCaption.text = "尚未收录";
+                SetBookCard(slot.card, entry);
+            }
+            if (data.Count > group.slots.Length)
+                Debug.LogWarning("书本图鉴卡位不足，请在 CollectionBook.prefab 中增加 " + group.stage + " 的 Slots。", View);
+        }
+    }
+
+    void SelectBookTab(int tab)
+    {
+        bookTab = tab; bookPage = 0; ShowBookIndex();
+    }
+
+    void TurnBookPage(int direction)
+    {
+        var spreads = bookTab == 0 ? View.book.characterSpreads : View.book.bossSpreads;
+        bookPage = Mathf.Clamp(bookPage + direction, 0, spreads.Length - 1);
+        ShowBookIndex();
+    }
+
+    void ShowBookIndex()
+    {
+        var book = View.book;
+        book.detail.SetActive(false); book.navigation.SetActive(true);
+        book.characterTabSelected.SetActive(bookTab == 0); book.bossTabSelected.SetActive(bookTab == 1);
+        for (int i = 0; i < book.characterSpreads.Length; i++) book.characterSpreads[i].SetActive(bookTab == 0 && i == bookPage);
+        for (int i = 0; i < book.bossSpreads.Length; i++) book.bossSpreads[i].SetActive(bookTab == 1 && i == bookPage);
+        int pageCount = bookTab == 0 ? book.characterSpreads.Length : book.bossSpreads.Length;
+        book.pageNumber.text = (bookPage + 1) + " / " + pageCount;
+        book.previous.interactable = bookPage > 0; book.next.interactable = bookPage < pageCount - 1;
+        int total = 0, count = 0;
+        foreach (var group in book.groups)
+            if (group.boss == (bookTab == 1))
+                foreach (var slot in group.slots)
+                    if (bookEntries.TryGetValue(slot, out var entry)) { total++; if (entry.unlocked) count++; }
+        book.collectionCount.text = (bookTab == 0 ? "人物图鉴" : "Boss 图鉴") + "   已收录 " + count + " / " + total;
+    }
+
+    void ShowBookDetail(JourneyCollectionBookView.Slot slot)
+    {
+        if (!bookEntries.TryGetValue(slot, out var entry)) return;
+        var book = View.book;
+        foreach (var spread in book.characterSpreads) spread.SetActive(false);
+        foreach (var spread in book.bossSpreads) spread.SetActive(false);
+        book.navigation.SetActive(false); book.detail.SetActive(true);
+        book.detailCard.gameObject.SetActive(entry.unlocked); book.detailLocked.SetActive(!entry.unlocked);
+        SetBookCard(book.detailCard, entry);
+        book.detailTitle.text = entry.unlocked ? entry.title : "尚未收录的" + (bookTab == 0 ? "人物" : "Boss");
+        book.detailDescription.text = BookStageTitle(entry.stage) + "\n\n" + (entry.unlocked ? entry.description : entry.hint);
+        book.detailScroll.StopMovement(); book.detailScroll.verticalNormalizedPosition = 1;
+    }
+
+    static void SetBookCard(JourneyCollectionCardView view, BookEntry entry)
+    {
+        view.cardTitle.text = entry.title;
+        view.stage.text = BookStageTitle(entry.stage);
+        view.portrait.sprite = entry.portrait; view.portrait.color = entry.tint;
+        view.portrait.gameObject.SetActive(entry.portrait != null);
+        // The full text remains in the scrollable detail; the card carries a short excerpt.
+        string quote = entry.quote ?? "";
+        view.quote.text = quote.Length > 18 ? quote.Substring(0,18) + "…" : quote;
+    }
+
+    public static string BookStageTitle(LifeStage stage)
+    {
+        if (stage == LifeStage.Infancy) return "婴儿期";
+        if (stage == LifeStage.OldAge) return "老年期";
+        return StageTitle(stage) + "期";
+    }
+
+    void Close() { Hide(); onClose?.Invoke(); }
+    public void Hide() { if (View != null) View.gameObject.SetActive(false); }
     public static string StageTitle(LifeStage stage)
     {
-        switch (stage) { case LifeStage.Childhood: return "童年"; case LifeStage.Adolescence: return "少年"; case LifeStage.YoungAdult: return "青年"; case LifeStage.MiddleAge: return "中年"; default: return "人生"; }
-    }
-
-    Button MakeButton(Transform parent, string caption, Action action, float height)
-    {
-        var root = new GameObject("Card button", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
-        root.transform.SetParent(parent, false);
-        root.GetComponent<LayoutElement>().preferredHeight = height;
-        root.GetComponent<Image>().color = new Color(0.86f, 0.88f, 0.84f);
-        var button = root.GetComponent<Button>(); button.navigation = new Navigation { mode = Navigation.Mode.None };
-        button.onClick.AddListener(() => action());
-        var text = Rect("Caption", root.transform, 8).gameObject.AddComponent<Text>();
-        SetText(text, caption, 20);
-        return button;
-    }
-    Text Label(Transform parent, string caption, int size, float height)
-    {
-        var root = new GameObject("Label", typeof(RectTransform), typeof(Text), typeof(LayoutElement));
-        root.transform.SetParent(parent, false); root.GetComponent<LayoutElement>().preferredHeight = height;
-        var text = root.GetComponent<Text>(); SetText(text, caption, size); return text;
-    }
-    void SetText(Text text, string caption, int size)
-    {
-        text.font = font; text.text = caption; text.fontSize = size; text.color = ink;
-        text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false; text.supportRichText = false;
-    }
-    static RectTransform Rect(string name, Transform parent, float margin)
-    {
-        var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); rect.SetParent(parent, false);
-        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.one * margin; rect.offsetMax = Vector2.one * -margin; return rect;
+        switch (stage)
+        {
+            case LifeStage.Childhood: return "童年";
+            case LifeStage.Adolescence: return "少年";
+            case LifeStage.YoungAdult: return "青年";
+            case LifeStage.MiddleAge: return "中年";
+            default: return "人生";
+        }
     }
 }

@@ -58,15 +58,19 @@ public class LifeEventSettings : ScriptableObject
     public LifeEventDefinition[] events = new LifeEventDefinition[0];
     [Tooltip("自动在各时期15%、35%、58%的安全路段触发；关闭后使用场景中的事件触发器。")]
     public bool scheduleByProgress = true;
+    [Header("UI 预制体（双击资源可编辑界面）")]
+    public JourneyEventPanelView panelPrefab;
     [Header("界面与调试参数")]
     [Range(0, 5), Tooltip("确认后继续前行时的恢复倒计时。")]
     public int resumeCountdownSeconds = 3;
     public bool keyboardShortcuts = true;
     [Tooltip("只控制日志，不改变触发规则。")]
     public bool verboseLogging;
+    [Tooltip("仅在 UI 预制体启用 Use Settings Appearance 时应用；默认直接编辑预制体的 Text。")]
     [Range(18, 34)] public int cardFontSize = 24;
-    [Range(0, 1)] public float backdropOpacity = 0.94f;
-    [Tooltip("空则使用现有界面的系统中文字体。")]
+    [Tooltip("仅在 UI 预制体启用 Use Settings Appearance 时应用；默认直接编辑根节点 Image 的透明度。")]
+    [Range(0, 1)] public float backdropOpacity = 0.86f;
+    [Tooltip("仅在 UI 预制体启用 Use Settings Appearance 时应用；留空保留预制体字体。")]
     public Font fontOverride;
 
     public static LifeEventSettings Load() => Resources.Load<LifeEventSettings>("LifeEventSettings");

@@ -1,0 +1,69 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using Text = TMPro.TextMeshProUGUI;
+
+// All positions, artwork and type styling are serialized in CollectionBook.prefab.
+[DisallowMultipleComponent]
+public sealed class JourneyCollectionBookView : MonoBehaviour
+{
+    [Serializable]
+    public sealed class Slot
+    {
+        public Button button;
+        public JourneyCollectionCardView card;
+        public GameObject locked;
+        public Text lockedCaption;
+    }
+
+    [Serializable]
+    public sealed class Group
+    {
+        public LifeStage stage;
+        public bool boss;
+        public Slot[] slots;
+    }
+
+    [Serializable]
+    public sealed class BaseCard
+    {
+        public LifeStage stage;
+        public string title;
+        [TextArea] public string description;
+        public Sprite portrait;
+    }
+
+    public JourneyScreenView screen;
+    public JourneyBookOpening opening;
+    public Button characterTab;
+    public Button bossTab;
+    public GameObject characterTabSelected;
+    public GameObject bossTabSelected;
+    public GameObject[] characterSpreads;
+    public GameObject[] bossSpreads;
+    public Group[] groups;
+    public BaseCard[] baseCards;
+    public Button previous;
+    public Button next;
+    public Text pageNumber;
+    public Text collectionCount;
+    public GameObject navigation;
+    public GameObject detail;
+    public Button detailBack;
+    public JourneyCollectionCardView detailCard;
+    public GameObject detailLocked;
+    public Text detailTitle;
+    public Text detailDescription;
+    public ScrollRect detailScroll;
+
+    public bool HasBindings => screen != null && characterTab != null && bossTab != null
+        && characterTabSelected != null && bossTabSelected != null
+        && characterSpreads != null && characterSpreads.Length > 0
+        && bossSpreads != null && bossSpreads.Length > 0 && groups != null
+        && Array.TrueForAll(groups, g => g != null && g.slots != null && Array.TrueForAll(g.slots,
+            s => s != null && s.button != null && s.card != null && s.locked != null && s.lockedCaption != null))
+        && previous != null && next != null && pageNumber != null && collectionCount != null
+        && navigation != null && detail != null && detailBack != null && detailCard != null
+        && detailLocked != null && detailTitle != null && detailDescription != null && detailScroll != null;
+}

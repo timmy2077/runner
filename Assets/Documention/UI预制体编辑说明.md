@@ -1,0 +1,152 @@
+﻿# UI 预制体编辑说明
+
+## 统一视觉约定
+
+后续新增或修改的 UI 统一使用纯色哑光风格。标题条、按钮及其他控件不使用光泽、渐变高光、反光或高光带；允许保留清晰描边和纯色内沿。该规则同步保存在项目根目录 AGENTS.md。
+
+## 打开和修改
+
+在 Project 展开 `Assets/Prefabs/UI`，双击需要修改的预制体进入 Prefab Mode。也可使用 Unity 菜单“浮生六阶 → UI → 打开界面预制体文件夹”。以下 13 个界面已接入游戏，无需再手动拖进场景。
+
+| 界面 | 可直接编辑的预制体 |
+| --- | --- |
+| 主菜单 | `MainMenu.prefab` |
+| 游戏设置 | `SettingsPanel.prefab`，按设置参考图制作的奶油金色面板 |
+| 时期开场 | `StageIntroduction.prefab` |
+| 游戏内 HUD、手机按钮和提示 | `GameHUD.prefab` |
+| 暂停 | `PausePanel.prefab` |
+| 继续倒计时 | `ResumeCountdown.prefab` |
+| 死亡 | `DeathPanel.prefab` |
+| 时期过渡 | `StageTransition.prefab` |
+| 通关结局 | `EndingPanel.prefab` |
+| 回忆查看 | `MemoryPanel.prefab` |
+| 人生抉择记录 | `ChoiceHistoryPanel.prefab` |
+| 加载提示 | `LoadingPanel.prefab` |
+| 闪卡图鉴 | `CollectionBook.prefab`，人物／Boss 双页签书本；原 `FlashcardCollection.prefab` 保留 |
+| 书本中的人物与 Boss 卡片 | `CollectionFlashcard.prefab`，预先摆放并绑定；旧列表项 `FlashcardListItem.prefab` 保留兼容 |
+
+所有新资源和节点使用英文，游戏文字和本说明使用中文。F8 测试台按用户要求保留原实现。三选一 `EventChoicePanel.prefab` 保留用户此前的修改，未重新生成；该界面既有的缺失引用见《横屏三选一卡片界面说明》，不属于本次 13 个界面的验证通过范围。
+
+## 常改的位置
+
+### 主菜单
+
+`MainMenu.prefab / SafeArea / MainMenuArtwork` 是当前实际主菜单，设计区域 1280 × 720。左上 `TitleImage` 使用独立的“浮生六阶”透明 PNG，采用参考图 1 的棕色手写笔画与白色外描边；标题由用户选定的 `gpt-image-2.5-sunburst` 生成，再去除杂点并整理为哑光纯色。若修改字形，替换 Image 的 Sprite 即可，显示标题不使用运行时 Text 重绘。原标题、正文与滚动框保留在停用的 `LegacyControls` 内，序列化引用继续有效。
+
+右上 `HangingMenu` 下为四组纸签：`NewGameButtonGroup`、`ContinueGameButtonGroup`、`FlashcardCollectionButtonGroup`、`ExitGameButtonGroup`。各组的 `Cord` 是独立绳子图片，Button 的 Image 是不规则纸张图片，`Caption` 是可直接修改的中文竖排 TextMeshProUGUI，换行分开每个字。字体使用由项目现有乐米小奶泡体制作的 `MainMenuHandwritingSDF.asset`，90 点采样、9 像素 padding、1024 × 1024 动态 SDF 字库；四张纸签默认字号 42、普通字重、TMP Line Spacing 为 -15，不叠加模拟粗体；行距补偿原字体较大的字体行高，保持四行文字完整显示。六个人物下方的 `StageLabel` 同样使用 SDF，默认字号 28。修改文字时编辑可见的 TMP 组件；停用的 `CaptionBinding` 是原 Text 引用，仅用于兼容现有动作绑定，不负责显示。各组最底层的 `PaperBacking` 是参考图向右下延伸的衬边，使用独立的纯色暖赭金 `#B9854B` Sprite，默认相对纸张向右 7、向下 8 个设计单位。修改其 RectTransform 即可调整延伸宽度，Image 可替换图片或调色；它不接收射线，不影响按钮点击。纸张、衬边、绳子、文字、位置及尺寸可分别修改，不在打开菜单时重建。
+
+新游戏仍从幼年开始，闪卡图鉴打开现有书本图鉴，退出游戏沿用 Application.Quit。当前项目规则仍为不存档、不续玩；“继续游戏”按蓝图保留显示，Button 的 Interactable 为关闭，不绑定读取存档或新造进度，不应仅开启交互就视为已有续玩功能。
+
+`Stage01`～`Stage06` 各自包含 `Character` 与 `StageLabel`，从左到右为幼年、童年、少年、青年、中年、老年。人物是从现有六阶段待机图片裁去透明边距后保存的独立 Sprite，未替换游戏角色本体。默认共用脚底基线，并保留幼年爬行和各时期的身高差。可直接在各自 RectTransform 调整人物尺寸、排列或更换 Image。
+
+左侧 `UtilityButtons` 下的 `SettingsButton`、`SoundButton`、`AboutButton` 仅显示齿轮、喇叭、人像图标。设置进入现有设置页；声音切换静音并恢复上一次非零总音量，同时切换喇叭图片；关于打开本预制体内的 `AboutPanel`。弹窗中的 `Paper / Title` 和 `Description` 文案可直接修改，`CloseAboutButton` 关闭弹窗。无需修改代码添加团队介绍。图标的空 AccessibleLabel 仅为现有 Action Binding 提供兼容引用，不显示文字。
+
+主菜单根节点 JourneyScreenView 的 `Sound Icon`、`Sound On Sprite`、`Sound Off Sprite`、`About Panel` 保存动态绑定，代码仅改图标显示状态、音量与弹窗可见性。新增 Action 枚举追加在原值末尾，不改变其他预制体既有动作序号。重复进入菜单时关闭关于弹窗，保留用户编辑的视觉样式。
+
+主菜单 CanvasScaler 使用标准 Expand 模式，参考尺寸 1408 × 800，给 1280 × 720 的设计区域留出边距，配合原有 SafeArea 组件适配横屏比例。背景是纯色奶油底与两块纯色地面曲线；Ground 独立挂在 Canvas 根节点，使用底部全宽锚点铺满不同横屏比例，AboutPanel 也使用根节点全屏锚点。全部独立图片位于 `Assets/Resources/JourneyUI/MainMenuReference`；标题、纸签与图标不使用渐变光泽。
+
+`Tools/Build-MainMenuArt.py` 只创建缺失的纸签、图标、地面及人物裁切，不覆盖已有图片；`Tools/Build-MainMenuReferenceUI.ps1` 在隔离工程调用配套 C# 工具，明确修改现有主菜单并输出截图，存在 `MainMenuArtwork` 时不重建。`-UpgradeMenuText` 仅显式升级已有普通 Caption / StageLabel 为 TMP，已升级的节点不会重做；不会在运行时或打开菜单时修改字号和布局。检查期间源预制体发生变化则停止安装，防止覆盖后续手工修改。原版备份、694 × 432 小尺寸、四种 720 高横屏渲染、关于弹窗预览与交互验证报告位于 `outputs/main-menu`。
+
+普通弹窗结构为 `SafeArea / Content`。标题在 `Title / Text`，正文在 `BodyScroll / Viewport / TextContent`，按钮按操作命名，例如 `StartJourneyButton / Caption`、`BackButton / Caption`。修改 Text 的字体、字号、颜色，Image 的图片和底色，RectTransform 的位置和尺寸即可。
+
+标题和部分按钮默认开启 Text 的 Best Fit，避免长文字挤出边界；如果需要固定字号，关闭对应 Text 的 Best Fit 后填写 Font Size，或直接调整 Min Size / Max Size。
+
+`Content` 的 Layout Element 控制普通界面的宽高上限，默认 820 × 650；其 Vertical Layout Group 控制内边距、间距和排列。按钮自身 Layout Element 的 Preferred Height 控制高度，正文 ScrollRect 分配剩余空间，长文在框内滚动。父节点使用 Layout Group 时，优先在父布局或子项 Layout Element 修改尺寸；如要完全自由摆放，可停用对应布局组件后调整 RectTransform。
+
+`GameHUD` 内的 `SafeArea / Header` 是时期、进度和暂停区域；底部 `TouchControls` 下有 Stop、Jump、Sprint、Slide、SwitchLane 按钮。各时期根据能力显示相应按钮。停下、冲刺和滑铲使用 JourneyHoldButton，按下、抬起、移出和关闭界面均会正确释放输入。`NotificationArea / HazardArea / DemonArea` 分别用于回忆提示、危险提示和心魔状态。`FearShade` 是全屏气氛遮罩，色彩和透明度由 Image 编辑，游戏仅切换显示状态。
+
+暂停界面 `PausePanel.prefab` 已按六点蓝图调整为与设置页一致的奶油色底板、暖赭金标题及按钮。可见内容为 `SafeArea / PauseArtwork`，设计尺寸 820 × 484；`TitleBackground / Title` 为“暂停”，`PauseBadge` 为双竖线暂停徽章。`StageTimeline` 内 `Stage01`～`Stage06` 是六个独立时期节点，各自包含 `Football`（用户提供的足球透明图片）与 `StageLabel`（幼年、童年、少年、青年、中年、老年）。`TrackOutline`、`TrackHighlight` 为独立连接线，可直接修改位置、颜色和宽度。足球与标签当前用于静态展示，不提供时期跳转或进度高亮。
+
+下方 `ExitButton / Caption` 为“退出”，绑定现有 `ReturnToMenu`（结束当前旅程并返回主菜单）；`ResumeButton / Caption` 为“继续”，绑定现有 `Resume`（按原流程进入恢复倒计时）。主目录引用与 PausePanel 原 GUID 保持不变。原正文、回忆/记录按钮和音量控件保存在停用的 `LegacyControls` 中，正文、滚动框及音量的序列化引用继续保留，避免已有运行代码空引用；可见界面只保留蓝图要求的两个按钮。布局全部保存在预制体，无新增运行时布局脚本。
+
+足球 Sprite 位于 `Assets/Resources/JourneyUI/PauseReference/StageFootball.png`，保留提供图片的黑白球面与透明背景；底板和徽章复用 `SettingsReference` 图片。标题条使用独立的 `PauseReference/MatteTitle.png`，退出与继续按钮使用独立的 `PauseReference/MatteButton.png`，填充均为纯色暖赭金 `#B9854B`，无渐变光泽，保留棕色描边与浅色内沿，可在两个按钮的 Image 上替换。`Tools/Prepare-PauseFootball.py` 只做裁边和缩放，已有输出时停止；`Tools/Build-PauseReferenceUI.ps1` 在隔离 Unity 副本执行一次明确的预制体修改并生成四种横屏渲染，已有 `PauseArtwork` 时不重建，不会在 Unity 导入或打开界面时自动运行。源 PausePanel 在检查期间发生编辑时停止安装。验证结果及改版前备份位于 `outputs/pause-ui`。
+
+当前图鉴为 `CollectionBook` 的 `SafeArea / BookContent`，侧边两个页签切换人物和 Boss。人物分为 CharactersSpread01 与 CharactersSpread02；Boss 位于 BossSpread01；CardDetail 为详情。卡面修改 `CollectionFlashcard.prefab`，卡位位置和灰色加号修改书本中的 CardSlot。详细步骤见 [书本图鉴预制体说明](书本图鉴预制体说明.md)。旧 `FlashcardCollection` 的列表与详情布局保留兼容，只有重新绑定旧入口时才会使用。
+
+设置界面现为参考图样式：`SettingsPanel / SafeArea / SettingsArtwork`，加入音乐、音效滑块后设计尺寸为 504 × 684。PanelBackground 为奶油色底板，TitleBackground 为“游戏设置”标题，GearBadge 为左上齿轮圆标，CloseButton 为右上红叉；LanguageSelector 是中文选中、English 未选中的双段条。ContactButton、ManualButton、ClearSaveButton、ManualSaveButton、ExitGameButton 各自包含独立 Caption 和 Icon；VersionLabel 显示 `Version No.1.0`。截图中的代码编辑器背景不属于游戏面板，游戏保留深色遮罩。
+
+语言条下方新增 MusicVolumeRow（音乐）与 EffectsVolumeRow（音效）。每行包含 Label 和标准 UI Slider，Slider 内 Track、FillArea/Fill、HandleArea/Handle 分层可编辑；采用同款棕色描边、暖赭金填充和奶油色圆形滑块。两条默认均为 0.8，范围 0～1，可拖动预览；本次仅补充预制 UI，不接实际音频、存档或数值文本回调。它们不占用 JourneyScreenView.volume，旧会话总音量绑定保持原样。
+
+设置页主色为用户指定的暖赭金 `#B9854B`，应用于标题条、语言选中项、菜单按钮与音量填充；搭配浅奶油底色、深棕文字/描边、浅米色未选中区域。`Build-SettingsReferenceArt.py` 的 PRIMARY 定义主色，渐变高光使用相近浅色。`Build-SettingsReferenceUI.ps1 -ApplyOchreTheme` 只在显式执行时同步可见文字的深棕配色。
+
+另提供参考图样式的旗形退出/返回按钮 `SettingsReference/ExitBackButton.png`，512 × 400 透明 PNG，主色 `#B9854B`，向左的奶油色描边箭头。背景与箭头另存为同尺寸 `ExitFlagBackground.png`、`ExitBackArrow.png`，可叠放编辑。由 `Tools/Build-OchreExitButton.py` 绘制，仅交付独立图片，不替换设置面板的现有关闭或退出按钮，也不绑定功能。
+
+旗形按钮已按反馈去除左上及右下的两块多余杂色；箭头使用连续的内外填充轮廓，修复左侧尖角缺口。合图、背景层和箭头层同步更新，保留透明背景与暖赭金主色。
+
+本次只制作设置页预制 UI。语言切换、联系我们、游戏手册、清空存档、手动存档、退出游戏均未新增回调或业务功能；右上角关闭继续使用现有 Back 返回。存档字样只是参考图文案，游戏现有无存档规则保持不变。原操作说明与音量控件保留在停用的 LegacyControls 内，序列化引用仍保留，防止视觉改版影响其他界面的音量逻辑；暂停界面的旧音量滑块随本次蓝图改版保存在停用的 LegacyControls 内，不再显示。
+
+设置美术位于 `Assets/Resources/JourneyUI/SettingsReference`，底板、标题条、黄色/橙色按钮、语言底条和所有小图标分别为透明 Sprite。布局通过 RectTransform 编辑，文案通过 TextMeshPro - Text (UI) 编辑，背景通过 Image 编辑。整个面板不使用打开时重建布局的代码。`Tools/Build-SettingsReferenceArt.py` 负责离线绘制简单图形，`--only-audio` 只输出 AudioTrack、AudioFill、AudioHandle，不覆盖其他美术；`Tools/Build-SettingsReferenceUI.ps1` 在隔离 QA 工程中执行 `Tools/Build-SettingsReferenceUI.cs`，只在缺少 SettingsArtwork 时应用一次；显式使用 `-AddAudioSliders` 可补齐本次两条滑块与配套间距，已有任一音频行时不重建。Unity 导入不会自动运行工具。旧版首次备份和 1280/960/1600 渲染截图在 `outputs/settings-ui`。
+
+## 死亡界面（2026-12-01）
+
+`DeathPanel.prefab / SafeArea / DeathArtwork` 按暂停参考图迭代，保留奶油色面板、暖赭金纯色哑光标题条和按钮。设计区域为 820 × 484；没有足球、连接线或时期进度条。`TitleBackground / Title` 默认“此生落幕”，`EndBadge / Symbol` 默认“终”，都可以直接编辑。
+
+中间 `StageLabel` 显示当前时期，`DeathMessageScroll / Viewport / DeathMessage` 显示当前时期的死亡台词。台词来自 `Assets/Resources/LifeJourneySettings.asset` 的 `Stages → 对应时期 → Death Text`，不再追加统一的“人生不能倒带”段落。预制体文字仅用于编辑预览；字号、字体、颜色、位置和滚动区域大小都通过 Inspector 修改，打开界面时不会覆盖。
+
+| 时期 | 当前死亡台词 |
+| --- | --- |
+| 幼年 | 世界太危险，你没能保护好自己。 |
+| 童年 | 你被害怕困住了。 |
+| 少年 | 压力太重，你走不下去了。 |
+| 青年 | 生活太快，你没跟上。 |
+| 中年 | 你太累了，撑不住了。 |
+| 老年 | 这一生，走到这里了。 |
+
+下方 `ExitButton / Caption` 显示“退出”，绑定 `ReturnToMenu`，结束当前旅程并返回主菜单；`RebirthButton / Caption` 显示“重生”，绑定 `StartJourney`，从幼年开始全新人生，不续接死亡位置。根节点 `JourneyScreenView` 的 Body、Body Scroll、Stage、Actions 关联可见控件。原 DeathPanel 的 GUID 和资源目录绑定保留；暂停预制体不受影响。
+
+`Tools/Build-DeathReferenceUI.ps1` 与配套 C# 是明确执行的离线改版工具，在隔离工程内制作缺失的 `DeathArtwork`，已有时保留；不会随 Unity 导入、打开界面或 Play 自动重建。源预制体在检查期间被修改时停止安装。备份、六时期预览、四种横屏宽度渲染及实际死亡→退出、老年死亡→重生回幼年的流程验证报告输出至 `outputs/death-ui`。
+
+## 关卡加载界面（2026-12-01）
+
+实际接入的资产为 `Assets/Prefabs/UI/LoadingPanel.prefab`，通过原有 `JourneyUIPrefabs.asset` 自动加载。新人生、时期场景加载和返回主菜单共用此界面。布局参考提供的横版 Loading 图，中央地球采用足球参考图的粗黑轮廓和白色外沿，海洋为蓝色 `#4A95C9`，陆地为绿色 `#76A963`；背景为纯色暖金黄 `#D4B536`，无渐变或反光。参考图底部的小锅徽章、四角星、菱形格纹、Loading... 文字和底部进度条分层保留。
+
+| 节点 | 可编辑内容 |
+| --- | --- |
+| 根节点 Image | 全屏背景色 `#D4B536` |
+| `BackgroundPattern` | 全屏平铺的低透明度菱形纹样，不缩进安全区 |
+| `SafeArea / LoadingArtwork / Earth` | 蓝色海洋、绿色陆地的地球 Sprite、位置及尺寸 |
+| `CharacterArc` | 幼年、童年、少年、青年、中年、老年六个独立 Image，围绕地球上方排列 |
+| `PotBadge` | 参考图下方小锅徽章 |
+| `Sparkles / Sparkle01`～`Sparkle05` | 独立白色四角星 |
+| `LoadingLabel` | 标准 TMP 文字 `Loading...`，使用现有手写 SDF 字库 |
+| `ProgressBar / Track`、`Fill` | 进度条底轨和暖赭金填充；Fill 使用标准 Image → Filled → Horizontal |
+
+六张剪影直接取自已有主菜单人物的透明轮廓，内部统一为暖赭金 `#B9854B`，不保留五官或服装色块。可在各自 RectTransform 调整大小、位置、旋转角度，也可分别替换 Sprite。图片位于 `Assets/Resources/JourneyUI/LoadingReference`。当前地球为静态图。
+
+CanvasScaler 使用 1280 × 720 参考尺寸和 Expand 模式，内容通过 JourneySafeArea 避开刘海及手势区，背景铺满屏幕。原版说明保存在停用的 `LegacyControls` 中，兼容引用保留。可见 `LoadingLabel` 绑定根 View 的 Title，进度填充绑定 Progress Fill；运行时不创建视觉节点，也不覆盖字体、颜色、位置和图片。
+
+`JourneyUI.ShowLoading` 打开预制体并清零进度；`SetLoadingProgress` 只更新填充量。`LifeJourneySession.LoadScene` 使用真实 `AsyncOperation.progress / 0.9` 更新进度；资源就绪时显示 100%，保留一帧后激活目标场景。没有假进度或额外固定等待时间，加载很快时显示时间也会较短。完成后沿用原流程进入时期开场或主菜单。
+
+`Tools/Build-LoadingArt.py` 首次创建缺失的图片和元数据，已有文件时跳过。`Tools/Build-LoadingReferenceUI.ps1` 与配套 C# 仅在明确执行时于隔离工程制作缺失的 LoadingArtwork，已存在则不重建；安装前检查源预制体哈希并保留原 GUID。备份、四种横屏安全区渲染，以及实际新人生／切换时期／返回菜单加载验证报告在 `outputs/loading-ui`。
+
+## 代码会更新什么
+
+代码只填写时期介绍、当前时期、进度、距离、回忆数、危险状态、倒计时、死亡原因、过渡及结局、回忆与抉择记录、闪卡数量与详情等动态数据；会根据能力、分页和锁定状态开关相应控件。普通按钮标题、菜单说明、字体、字号、颜色、位置、间距、图片底色由预制体保存，重新打开界面不会恢复代码默认布局。
+
+动态文案的实际内容应修改 `LifeJourneySettings.asset`、`LifeEventSettings.asset` 或 `JourneyRouteSettings.asset`；预制体中的动态文字是编辑预览样例。用户可以自由修改节点名称，控制器通过序列化引用绑定，不依赖层级名称查找。
+
+删除、复制或替换已绑定的控件后，在根节点 `JourneyScreenView` 或图鉴的 View 组件补回引用。按钮的 Action Binding 决定点击执行什么操作，通常不需要再填写 Button 的 On Click，游戏只绑定一次。HUD 的按住按钮还需要保留对应 Hold 引用。
+
+## 资源绑定和首次创建工具
+
+`Assets/Resources/JourneyUIPrefabs.asset` 保存 13 个界面和列表项的引用。可以在 Inspector 更换某个界面的预制体，不需要修改运行时代码。普通界面由 JourneyUI 初始化一次并重复使用；图鉴页面同样复用，只按数据数量补充列表项。
+
+`JourneyUIPrefabBuilder` 只在显式调用“创建缺失的界面预制体”时创建缺失文件，不自动运行，不重建或覆盖已有预制体，也不会覆盖已有目录绑定。不要为了调整样式删除资产重新生成，直接编辑预制体即可。
+
+Canvas 参考分辨率为 1280 × 720，按高度缩放；`SafeArea` 避开刘海和手势区，保留用户设置的内边距。相机、Canvas 根和全屏背景不缩进安全区。当前游戏为横屏，UI 使用锚点与标准布局组件响应不同横屏比例。
+
+## 验证
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Tools/Validate-Journey.ps1
+powershell -ExecutionPolicy Bypass -File Tools/Audit-ProjectScripts.ps1
+powershell -ExecutionPolicy Bypass -File outputs/character-clarity/run-qa.ps1 -UIScreens -QaDirectory UIPrefabsQA
+```
+
+专项检查在隔离工程中验证：13 个实际预制体、英文节点、中文字体、引用保存与重载、改名与样式修改保留、重复打开不重新生成、主菜单至关卡的实际按钮流程、音量同步、六期回忆翻页、空与非空抉择记录、结局返回、按住按钮释放、图鉴锁定及解锁和列表复用、三秒恢复倒计时。
+
+同时渲染 13 个界面 × 4 种尺寸（1280、1600、1760、960，均为 720 高），共 52 组，包含左右刘海与底部安全区、按钮边界、长文滚动及滑块尺寸检查。报告和 PNG 截图在 `outputs/ui-prefabs`。用户修改的三选一引用缺失单独记录，不会被本检查自动修复或覆盖。模拟屏幕检查不代替手机真机检查。
+
+## 全项目 SDF 字体与蓝天白云背景
+
+126 个旧文字组件已原位升级，View 绑定同步使用 TextMeshProUGUI。主菜单 SkyMeadowBackground 为独立全屏 Image；文案和背景仍通过 Inspector 编辑。字库、轮廓材质、验证结果和现有未完成绑定说明见 [全项目字体清晰度与主菜单背景](全项目字体清晰度与主菜单背景.md)。

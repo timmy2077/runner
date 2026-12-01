@@ -119,6 +119,7 @@ public class LifeJourneySession : MonoBehaviour
                 routeSeed = NewRouteSeed()
             };
         }
+        JourneyFlashcardCollection.Unlock("stage_" + StageIndex);
         SetState(JourneyState.Introduction);
         presentation = Camera.main != null ? Camera.main.gameObject.AddComponent<JourneyPresentation>() : null;
         var encounterRoot = new GameObject("Journey Encounters");
@@ -377,6 +378,7 @@ public class LifeJourneySession : MonoBehaviour
         if (!IsPlaying || EncounterResolved || Encounter == null || !Encounter.IsResolved)
             return;
         Run.demonMask |= 1 << StageIndex;
+        JourneyFlashcardCollection.Unlock("boss_" + StageIndex);
         UI.Notify(text, 5);
     }
 
@@ -436,6 +438,16 @@ public class LifeJourneySession : MonoBehaviour
         }
 
         loading = SceneManager.LoadSceneAsync(scene);
+        loading.allowSceneActivation = false;
+        while (loading.progress < 0.9f)
+        {
+            UI.SetLoadingProgress(loading.progress / 0.9f);
+            yield return null;
+        }
+        UI.SetLoadingProgress(1);
+        // Render the completed bar before activating the destination scene.
+        yield return null;
+        loading.allowSceneActivation = true;
         while (!loading.isDone)
             yield return null;
         loading = null;

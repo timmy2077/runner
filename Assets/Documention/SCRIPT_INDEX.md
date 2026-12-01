@@ -1,10 +1,38 @@
-# 浮生六阶脚本功能与配置索引
+﻿# 浮生六阶脚本功能与配置索引
+
+## 字体清晰度
+
+| 脚本或工具 | 作用与使用限制 |
+| --- | --- |
+| [JourneyUIFont.cs](../Script/Runtime/UI/JourneyUIFont.cs) | 为首次创建、开发测试面板和显式事件 Font 覆盖解析 SDF 字库，普通界面打开时不修改已编辑的字体与布局。共用资源位于 Resources/JourneyUI/Fonts。 |
+| [Build-UIFontAssets.cs](../../Tools/Build-UIFontAssets.cs) / [Prepare-FontClarityQA.ps1](../../Tools/Prepare-FontClarityQA.ps1) | 显式隔离准备动态 SDF 字库与预填充字符，不自动覆盖已有字库或预制体。 |
+| [Upgrade-ProjectFonts.py](../../Tools/Upgrade-ProjectFonts.py) | 一次性将隔离副本中的旧 UI Text 原位转换为标准 TMP，保留组件 ID、布局和数据字段名，并更新自有 View、控制器、首次创建器和验证器 API。 |
+| [Validate-FontClarity.cs](../../Tools/Validate-FontClarity.cs) / [Install-FontClarity.py](../../Tools/Install-FontClarity.py) | 隔离验证 SDF、动态文案、小窗口渲染与实际主流程；安装前核对源文件哈希并备份，保护期间的新编辑。 |
+
+## UI 图片处理工具
+
+| 工具 | 作用与使用限制 |
+| --- | --- |
+| [Build-MenuWhiteOutline.py](../../Tools/Build-MenuWhiteOutline.py) / [Build-MenuWhiteOutline.cs](../../Tools/Build-MenuWhiteOutline.cs) | 从现有图标底板与纸签/暖赭金衬边的 alpha 轮廓派生纯白外沿 Sprite，并在隔离 Unity 工程为三个图标和四张纸签增加独立 WhiteOutline Image；不改原图、文字、位置和按钮绑定，已有外沿节点不重复创建。显式离线执行，输出 outputs/menu-white-outline。 |
+| [Build-LoadingArt.py](../../Tools/Build-LoadingArt.py) | 首次创建蓝绿配色粗描边地球、菱形纹样、小锅徽章、四角星、进度条和六张暖赭金 #B9854B 角色剪影；复用已有角色透明轮廓，已有图片及元数据不覆盖；显式 --rebuild-earth 仅重绘地球并保留元数据。 |
+| [Build-LoadingReferenceUI.ps1](../../Tools/Build-LoadingReferenceUI.ps1) / [Build-LoadingReferenceUI.cs](../../Tools/Build-LoadingReferenceUI.cs) | 隔离制作和验证实际 LoadingPanel：暖金黄背景、地球及六阶段剪影、Loading 文字和真实进度条。已有 LoadingArtwork 不重建，保留 GUID；验证四种横屏安全区，以及新人生、时期和主菜单异步加载。输出 outputs/loading-ui。 |
+| [Build-DeathReferenceUI.ps1](../../Tools/Build-DeathReferenceUI.ps1) / [Build-DeathReferenceUI.cs](../../Tools/Build-DeathReferenceUI.cs) | 在隔离 Unity 工程明确迭代 DeathPanel 为奶油底、暖赭金哑光样式；中间显示当前时期和 Death Text，两个按钮为退出／重生。已有 DeathArtwork 不重建；保留原 GUID。检查六时期文案、四种横屏安全区、死亡返回菜单与老年死亡重生回幼年的实际流程，输出 outputs/death-ui。 |
+| [Build-MainMenuArt.py](../../Tools/Build-MainMenuArt.py) | 首次创建主菜单的哑光纸签、暖赭金 #B9854B 右下衬边、绳子、图标、地面与原有六阶段人物裁切，已有图片时跳过；标题另由用户选定模型生成并整理为独立透明 PNG。 |
+| [Build-MainMenuReferenceUI.ps1](../../Tools/Build-MainMenuReferenceUI.ps1) / [Build-MainMenuReferenceUI.cs](../../Tools/Build-MainMenuReferenceUI.cs) | 在隔离 Unity 副本明确制作 MainMenu，已有 MainMenuArtwork 不重建；-UpgradeMenuText 显式调整标准 TMP Caption / StageLabel，现有动作直接引用可见 Caption，旧布局仍保留。首次创建独立 SDF 字库，已有字库不覆盖；验证十个 TMP 标签不裁切、694 × 432 与四种横屏安全区及实际游戏按钮流程，输出 outputs/main-menu。 |
+| [Build-OchreExitButton.py](../../Tools/Build-OchreExitButton.py) | 按参考图绘制暖赭金 #B9854B 旗形退出/返回按钮，输出 512 × 400 透明合图与独立底旗、左箭头 Sprite；只新增图片，不替换预制体或绑定功能。 |
+| [Build-StageCardFrames.py](../../Tools/Build-StageCardFrames.py) | 生成幼儿粉、童年黄、少年蓝、青年绿、中年棕、老年灰六张哑光卡框，保存独立 Sprite 元数据、九宫格预览、配色表与 ZIP；只新增 StageFrames 图片，不修改默认卡框或界面绑定。 |
+| [Prepare-CardFrameSticker.py](../../Tools/Prepare-CardFrameSticker.py) | 整理生成的贴纸风格卡框：清理边缘、匹配少年马甲蓝色、统一卡面米色，输出原尺寸 PNG 和九宫格预览；保留现有 Sprite 元数据。源图默认 outputs/card-frame-sticker/CardFrame.generated.png。 |
+| [Build-EventChoiceArt.py](../../Tools/Build-EventChoiceArt.py) | 从旧参考图拆分三选一 UI 美术；默认保留现有 CardFrame，只有显式添加 --rebuild-card-frame 才覆盖新卡框为旧版提取结果。 |
+| [Build-SettingsReferenceArt.py](../../Tools/Build-SettingsReferenceArt.py) | 按设置参考图绘制独立底板、标题、按钮、语言切换条、音量轨道与滑块和图标；PRIMARY 为暖赭金 #B9854B；--only-audio 仅输出音频滑块美术，不含业务功能。 |
+| [Build-SettingsReferenceUI.ps1](../../Tools/Build-SettingsReferenceUI.ps1) / [Build-SettingsReferenceUI.cs](../../Tools/Build-SettingsReferenceUI.cs) | 离线设置页视觉制作与多比例渲染，C# 仅临时放入隔离 QA 工程编译，游戏 Assets 内不新增脚本；保留预制体 GUID、原关闭返回、隐藏旧控件，不为展示按钮接业务回调。已有 SettingsArtwork 不重建；显式 -AddAudioSliders 补充缺失的音乐/音效 Slider，不接音频业务，已有音频行不重建。 |
 
 本索引解释所有现存自有 Unity 脚本的职责、挂载与配置入口。日常联调先读 [配置与测试手册](配置与测试手册.md)，再用 Unity 菜单“浮生六阶/配置与测试台”修改资源并进入指定时期。
 
 正式人生不存档、不续玩、不分标准/短篇；死亡或重生从幼年开始。所有存档读写均已移除，闪卡和音量只在本次应用会话有效，重启或停止 Play 清空。Health、Combat 等兼容类不表示正式玩法启用攻击。
 
 ## 入口与资源关系
+
+主菜单新增绑定：`JourneyScreenView` 保存喇叭 Image、开/关声音 Sprite 和 AboutPanel；`JourneyUI` 处理 About / CloseAbout / ToggleSound 动作，恢复此前非零音量，并在进入菜单时同步图标与关闭介绍弹窗。运行代码不设置标题文字、字体、图片配色或布局。继续游戏在当前无存档规则下保持禁用。
 
 | 需要修改 | 入口 |
 | --- | --- |
@@ -40,10 +68,17 @@
 
 | 脚本 | 具体作用 | 挂载与配置 |
 | --- | --- | --- |
-| [JourneyEventPanel.cs](../Script/Runtime/UI/JourneyEventPanel.cs) | 三选一抉择与结果面板；展示走向角色闪卡、选中状态、确认与继续；支持键鼠/触控。 | LifeEventDirector 自动添加；字体、字号、背景透明度和键盘快捷键由 LifeEventSettings.asset 配置。预览不提交。 |
-| [JourneyHoldButton.cs](../Script/Runtime/UI/JourneyHoldButton.cs) | 将触摸/鼠标按下、抬起、移出按钮转为持续按住状态；关闭对象时清理按住输入。 | 运行时UI按钮自动添加，onHeld 由 JourneyUI 绑定；无需在Inspector另挂回调。 |
+| [JourneyEventPanel.cs](../Script/Runtime/UI/JourneyEventPanel.cs) | 加载三选一 UI 预制体，填充事件数据、走向配图和数字颜色，绑定选卡、确认、结果、返回及快捷键。 | LifeEventDirector 自动添加；LifeEventSettings.panelPrefab 绑定 Assets/Prefabs/UI/EventChoicePanel.prefab。布局和样式直接改预制体，不运行时重建或重排。预览不提交；见横屏三选一卡片界面说明.md。 |
+| [JourneyEventPanelView.cs](../Script/Runtime/UI/JourneyEventPanelView.cs) | 保存三选一和结果页的序列化控件引用；允许节点改名和直接调整标准 UI 组件。 | 挂在三选一界面预制体根节点；默认使用预制体的字体、颜色、字号和暗幕。Number Color 控制效果数字；Use Route Artwork 控制走向配图；Use Settings Appearance 仅在主动开启时应用全局字体 / 字号 / 暗幕设置。 |
+| [JourneyHoldButton.cs](../Script/Runtime/UI/JourneyHoldButton.cs) | 将触摸/鼠标按下、抬起、移出按钮转为持续按住状态；关闭对象时清理按住输入。 | 挂在 GameHUD 预制体的 Stop / Sprint / Slide 按钮，onHeld 由 JourneyUI 绑定；无需在 Inspector 另挂回调。F8 沿用原实现。 |
 | [JourneySafeArea.cs](../Script/Runtime/UI/JourneySafeArea.cs) | 读取屏幕安全区，刷新 UI 内容锚点并保留内边距，避开刘海/挖孔/手势区；支持左右横屏切换。 | HUD、对话内容、抉择页、图鉴页和测试台自动接入；Create 创建安全区内容容器，也可挂在 Canvas 下的拉伸内容 RectTransform；不要挂在相机、Canvas 根或全屏底色上，也不要重复嵌套。见横屏手机适配说明。 |
-| [JourneyUI.cs](../Script/Runtime/UI/JourneyUI.cs) | 生成主菜单、HUD、能力提示、暂停、倒计时、死亡、过渡、结局、设置与收藏入口。 | 由会话自动添加；中文字体运行时选择；时期介绍界面统一提供“重新开始这一程”，点击后从当前时期起点直接开始。主菜单只有开始人生与收藏等入口，无标准/短篇选择或继续人生；参数与文案主要来自阶段配置。 |
+| [JourneyUI.cs](../Script/Runtime/UI/JourneyUI.cs) | 加载并复用 12 个独立界面预制体，绑定菜单、HUD、暂停、倒计时、死亡、过渡、结局、设置、回忆与抉择记录等数据和操作。 | 会话自动添加，从 Resources/JourneyUIPrefabs.asset 读取绑定；布局、字体、间距、颜色和固定按钮文案直接修改 Assets/Prefabs/UI 的英文预制体。运行时不创建视觉节点、不重排布局；时期和记录等动态文案仍由数据填写；死亡页只显示当期 deathText 与时期名，不追加统一结束语，退出返回主菜单，重生从幼年开始。 |
+| [JourneyScreenView.cs](../Script/Runtime/UI/JourneyScreenView.cs) | 声明界面类型、操作类型及 Canvas、文本、按钮、音量、HUD 等序列化控件引用。 | 挂在 13 个新增界面根节点，Action Binding 将按钮与游戏操作关联；节点可改名，替换控件后重新绑定。 |
+| [JourneyUIPrefabs.cs](../Script/Runtime/UI/JourneyUIPrefabs.cs) | 保存 13 个界面和闪卡列表项的资源目录。 | Assets/Resources/JourneyUIPrefabs.asset；换界面时替换对应引用，无需改运行时代码。 |
+| [JourneyFlashcardView.cs](../Script/Runtime/UI/JourneyFlashcardView.cs) | 图鉴视图入口，支持新书本绑定并保留旧列表详情字段。 | CollectionBook.prefab 根节点的 book 关联 JourneyCollectionBookView；旧 FlashcardCollection.prefab 继续使用原字段。 |
+| [JourneyCollectionBookView.cs](../Script/Runtime/UI/JourneyCollectionBookView.cs) | 保存双页签、书页、六时期与 Boss 卡位、基础卡、大卡详情和翻页引用。 | 挂在 CollectionBook.prefab 根节点；位置和样式直接编辑预制体，Groups/Slots 和 Spreads 对应预先摆放的节点。 |
+| [JourneyCollectionCardView.cs](../Script/Runtime/UI/JourneyCollectionCardView.cs) | 卡面分层绑定角色图、卡名、时期和引语。 | 挂在 CollectionFlashcard.prefab 根节点；书本卡位与大卡详情使用同一嵌套预制体。 |
+| [JourneyFlashcardItemView.cs](../Script/Runtime/UI/JourneyFlashcardItemView.cs) | 保存闪卡列表项的按钮、标题、未解锁提示和选中标记。 | 挂在 FlashcardListItem.prefab 根节点；图鉴按走向数量实例化并复用，反复打开不会重复创建。 |
 
 ### 人生抉择
 
@@ -59,7 +94,7 @@
 | 脚本 | 具体作用 | 挂载与配置 |
 | --- | --- | --- |
 | [JourneyFlashcardCollection.cs](../Script/Runtime/Routes/JourneyFlashcardCollection.cs) | 本次应用会话内记录走向闪卡 ID，去重；正式、测试、烟测分别用内存集合。 | 静态工具无需挂载。Clear 清当前集合，ResetSession 清所有集合；每次启动/进入 Play 自动清空，不使用 PlayerPrefs 或文件。 |
-| [JourneyFlashcardPanel.cs](../Script/Runtime/Routes/JourneyFlashcardPanel.cs) | 生成闪卡图鉴：按时期展示已解锁卡面与说明；未解锁显示统一占位轮廓，支持滚动查看。 | JourneyRouteRuntime 自动添加，卡片内容由 JourneyRouteSettings 读取；主菜单与结局入口调用 ShowCollection。增加走向条目即可扩充图鉴。 |
+| [JourneyFlashcardPanel.cs](../Script/Runtime/Routes/JourneyFlashcardPanel.cs) | 绑定双页签书本、翻页、锁定收录条件、大卡详情、人物与 Boss 数量；兼容旧列表视图。 | JourneyRouteRuntime 自动添加；资源由 JourneyUIPrefabs 绑定，人物来自 JourneyRouteSettings，Boss 来自 JourneyDemonSettings；进入时期和完成 Boss 的收录键与走向闪卡共用会话内存集合。仅更新数据和可见性，不创建或重排书本节点。 |
 | [JourneyRouteRuntime.cs](../Script/Runtime/Routes/JourneyRouteRuntime.cs) | 应用第二抉择角色替换与卡片解锁；管理本阶段保护次数、预警加时、恢复保护；阶段切换重置临时增益。 | 会话自动添加。CurrentRoute 只在当前阶段有效；ProtectionCharges、WarningBonusSeconds、RecoveryGraceSeconds 为运行状态，配置值来源于事件选项。增益不会恢复年龄已失去的动作。 |
 | [JourneyRouteSettings.cs](../Script/Runtime/Routes/JourneyRouteSettings.cs) | 定义走向ID、适用时期、标题描述、闪卡图片、角色图片/动画/纯视觉预制体与主题色，并校验重复ID。 | Assets/Resources/JourneyRouteSettings.asset；routeId 与第二抉择 option.routeId 一致。cardSprite 是整张卡面；characterSprite 是透明角色；样例复用时usesPreviewArt为true，正式替换后关闭；lockedSilhouette配置统一未解锁轮廓；characterVisualPrefab 只能有视觉，不能含刚体、碰撞器或玩家脚本。 |
 
@@ -180,7 +215,12 @@ Transform 方向微移使用方法见 [Transform微移工具使用指引](Transf
 | [BatchTextureSetting.cs](../Editor/BatchTextureSetting.cs) | 批量设置选中贴图的Mipmap和压缩导入参数并重新导入。 | 菜单 工具/批量贴图参数设置；先选贴图，再选Mipmap/压缩。2D UI图通常关闭Mipmap；该工具不切换Sprite模式。 |
 | [JourneyChunkSpawnerEditor.cs](../Editor/JourneyChunkSpawnerEditor.cs) | ChunkSpawner专用Inspector：自动拼接开关、实际边缘/宽度/测量依据、目录检查、12段顺序预览、实时组与池统计、下一段/起点测试。 | 选中场景ChunkSpawner自动显示；自动模式禁用固定长度与固定左端编辑；播放中先完成抉择再跳段。参数保存应在非播放模式完成。 |
 | [JourneyChunkEdgesValidation.cs](../Editor/JourneyChunkEdgesValidation.cs) | 自动拼接专项检查，覆盖六时期实际边缘、变宽片段、镜像、偏移根节点、隐藏/障碍排除、重复/洗牌、前后传送、对象池、出生与终点，并保存接缝对比图。 | 执行outputs/character-clarity/run-qa.ps1 -ChunkEdges，在独立Unity副本运行；输出outputs/chunk-edges，成功标记CHUNK EDGES VALIDATION PASSED；不挂载。 |
-| [JourneyMobileLayoutValidation.cs](../Editor/JourneyMobileLayoutValidation.cs) | 手机适配专项检查：六时期多比例相机、暂停时左边界、固定垂直视野、模拟左右刘海/手势区与 UI 内容布局；输出渲染图。 | 执行outputs/character-clarity/run-qa.ps1 -MobileLayout，在隔离Unity副本运行；输出outputs/mobile-layout，成功标记MOBILE LAYOUT VALIDATION PASSED；模拟安全区不代替真机验证，不挂载。 |
+| [JourneyMobileLayoutValidation.cs](../Editor/JourneyMobileLayoutValidation.cs) | 手机适配检查；同文件 JourneyEventCardValidation 验证三选一预制体保存重载、用户布局样式保留、触控、确认、长文滚动、预览隔离并输出渲染图。 | 执行outputs/character-clarity/run-qa.ps1 -MobileLayout 或 -EventCards；隔离Unity副本运行，分别输出outputs/mobile-layout、outputs/event-choice-ui；模拟安全区不代替真机验证，不挂载。 |
+| [JourneyEventPanelPrefabBuilder.cs](../Editor/JourneyEventPanelPrefabBuilder.cs) | 三选一 UI 预制体的首次创建与打开入口，建立英文节点、中文字体和序列化绑定。 | 菜单“浮生六阶/UI/打开三选一界面预制体”，打开 Assets/Prefabs/UI/EventChoicePanel.prefab。资源存在时只打开，不重新生成；已修改的预制体不会被工具覆盖。BuildBatch 用于隔离副本首次制作。 |
+| [JourneyUIPrefabBuilder.cs](../Editor/JourneyUIPrefabBuilder.cs) | 首次创建缺失的 13 个界面、闪卡列表项和资源目录，使用英文节点与项目中文字体。 | 菜单“浮生六阶/UI/打开界面预制体文件夹”和“创建缺失的界面预制体”；已有资源不覆盖，不自动执行。BuildBatch 只用于隔离工程首次制作。 |
+| [JourneyUIPrefabValidation.cs](../Editor/JourneyUIPrefabValidation.cs) | 检查预制体保存重载、改名后绑定、样式保留、游戏按钮流程、音量、翻页、按住释放、图鉴复用与 52 组横屏安全区渲染。 | 执行 outputs/character-clarity/run-qa.ps1 -UIScreens -QaDirectory UIPrefabsQA，输出 outputs/ui-prefabs；仅在隔离副本运行。用户修改的三选一缺失引用作为既有问题记录，不计入这 13 个界面的通过范围。 |
+| [JourneyCollectionBookBuilder.cs](../Editor/JourneyCollectionBookBuilder.cs) | 首次创建书本与分层卡面预制体，配置图像导入，显式接入图鉴目录；已有预制体不覆盖。 | 菜单“浮生六阶/UI/创建并接入书本图鉴”；命令行由 Tools/Build-CollectionBook.ps1 在隔离副本执行。翻页使用正方形弯箭头，左右镜像；配套 ClosedBook 图片一并作为 Sprite 导入。 |
+| [JourneyCollectionBookValidation.cs](../Editor/JourneyCollectionBookValidation.cs) | 检查书本绑定、生成工具保留已有资源、入口返回、页签与指针点击、翻页、解锁和多尺寸渲染。 | Tools/Build-CollectionBook.ps1；输出 outputs/collection-book；包含进入时期与走过 Boss 的实际收录验证。 |
 | [JourneyCharacterClarityValidation.cs](../Editor/JourneyCharacterClarityValidation.cs) | 角色图片清晰度专项检查，比较大图与小图的导入、显示高度、脚底位置、换道及渲染结果。 | outputs/character-clarity/run-qa.ps1，或加-Compact验证256像素版；在隔离Unity副本运行，结果保存于outputs/character-clarity；不挂载。 |
 | [JourneyLaneRailsValidation.cs](../Editor/JourneyLaneRailsValidation.cs) | 验证射线独立改变角色、Boss攻击与水弹的高度；普通障碍保持原位，同时保持物理落脚与碰撞配置。 | outputs/character-clarity/run-qa.ps1 -LaneRays；报告及截图在outputs/lane-rays，使用隔离Unity副本；不挂载。 |
 | [JourneyPrefabValidation.cs](../Editor/JourneyPrefabValidation.cs) | 原预制体烟测名称的兼容入口，现在转发统一新人生烟测。 | 不挂载；旧 -executeMethod JourneyPrefabValidation.RunSmoke 调用仍有效，推荐使用统一Run-JourneySmoke脚本。 |
@@ -192,13 +232,34 @@ Transform 方向微移使用方法见 [Transform微移工具使用指引](Transf
 | [LifeEventTools.cs](../Editor/LifeEventTools.cs) | 事件库中文分组和时期筛选、中文抉择次序/用途/百分比、选项与增益配置；触发器中文下拉框和Scene标注、预览/验证工具、创建实体点。 | 菜单 Life Journey/人生事件 及 GameObject/Life Journey/人生事件点；“出现进度（%）”直接填35表示35%，点击保存抉择配置。高级折叠保留原始数组编辑。默认自动进度模式无需场景点；手动模式只在童年到中年使用C/T/Y/M01..03。 |
 | [LifeEventValidation.cs](../Editor/LifeEventValidation.cs) | 校验12抉择、36选项、走向ID引用及角色图片配置；旧RunSmoke入口转发统一主线烟测。 | 菜单 Life Journey/人生事件/验证抉择走向与闪卡；不挂载。完整流程使用JourneyValidation/Run-JourneySmoke.ps1。 |
 
+## 书本图鉴美术整理工具
+
+| 脚本 | 作用 | 使用方式 |
+| --- | --- | --- |
+| [JourneyBookOpening.cs](../Script/Runtime/UI/JourneyBookOpening.cs) | 管理CloseBook的标准Animator播放和完成后切换OpenBook、BookContent；中断关闭取消，重新进入从头播放，使用不受暂停影响的时间。 | 挂在CollectionBook根节点；Inspector绑定两个书本、内容、Animator和动画；Playback Speed调速。只修改Sprite播放与可见性，不重排布局。 |
+| [JourneyBookOpeningTools.cs](../Editor/JourneyBookOpeningTools.cs) | 显式给现有预制体接入12帧动画、控制器与节点引用，一次性对齐末帧，不重建层级。 | 菜单浮生六阶/UI/接入已有书本开启动画；绑定完整后不覆盖手工修改。 |
+| [JourneyBookOpeningValidation.cs](../Editor/JourneyBookOpeningValidation.cs) | 在隔离工程验证原层级保留、重复安装、12帧编辑曲线、暂停播放、中途关闭重开、最后一帧渲染衔接和RectTransform保留。 | Tools/Test-CollectionBookOpening.ps1；输出outputs/collection-book-opening。 |
+| [Test-CollectionBookOpening.ps1](../../Tools/Test-CollectionBookOpening.ps1) | 复制当前工程到隔离QA副本，执行开书验证，并可安装验证后的动画及预制体绑定。 | 加-InstallValidatedAssets安装；源预制体检查期间变化则停止，保护后续编辑。 |
+
+| 脚本 | 作用 | 使用方式 |
+| --- | --- | --- |
+| [Prepare-CollectionBookOpening.py](../../Tools/Prepare-CollectionBookOpening.py) | 从已确认的开书过渡图整理12张透明Sprite，校准书脊和右页位置，输出GIF、合图、ZIP并验证原始首尾图未修改。 | 手动运行，依赖Pillow和NumPy；输入outputs/图鉴开书动画，输出CollectionBook/OpeningFrames。不会接入或重建UI预制体；已手改帧图须先备份，重跑会覆盖本组帧图。 |
+
 ## 已移除的装备系统
 
 Runtime/Items 下 Inventory、InventoryManager、Loot、ItemSO、LootSO、BuffSo 六个脚本及对应装备数据、物品槽预制体已移除，不再配置背包、装备、掉落或攻击成长。旧引用已清理；Tools/Audit-ProjectScripts.ps1 仅对这六个明确删除的脚本 GUID 放行，其他原脚本丢失仍报错，并检查是否有残留序列化引用。
 
 ## 索引维护与验收
 
-当前索引逐项覆盖 103 个自有 C# 文件（Assets/Script 与 Assets/Editor）。Unity 包、TextMesh Pro 示例和其他第三方资源不计入此表。
+暂停界面离线制作工具（不挂载、不自动执行，不新增运行时脚本）：
+
+| 脚本 | 作用 | 使用方式 |
+| --- | --- | --- |
+| [Prepare-PauseFootball.py](../../Tools/Prepare-PauseFootball.py) | 将提供的透明足球裁去外围空白并缩放为独立 UI Sprite。 | Python + Pillow，参数为原图片路径；输出 PauseReference/StageFootball.png，已有文件时停止，保护后续美术修改。 |
+| [Build-PauseReferenceUI.cs](../../Tools/Build-PauseReferenceUI.cs) | 明确修改现有 PausePanel 的可见样式，复用设置页底板，使用独立的纯色 MatteTitle 标题与 MatteButton 按钮图片，配置六个足球、中文时期名与退出/继续绑定；保留停用的旧控件引用。 | 仅由配套 PowerShell 复制到隔离 Unity 副本执行，存在 PauseArtwork 时不重建。验证保存重载、重复执行、目录绑定与四种横屏边界并渲染截图。 |
+| [Build-PauseReferenceUI.ps1](../../Tools/Build-PauseReferenceUI.ps1) | 在隔离副本制作、验证并安装 PausePanel；保留原资源 GUID，记录原版备份与截图。 | 显式运行；检查期间源预制体变化则停止，输出 outputs/pause-ui。后续调整直接编辑预制体，不需重跑工具。 |
+
+当前索引逐项覆盖 119 个自有 C# 文件（Assets/Script 与 Assets/Editor）。Unity 包、TextMesh Pro 示例和其他第三方资源不计入此表。
 
 新增、重命名或删除脚本时同步更新该表，再运行 Tools/Audit-ProjectScripts.ps1。审计只检查元数据、GUID、装备残留引用和索引覆盖率，不会用文件列表覆盖这份人工说明。测试命令与交接记录格式见主测试手册。
 

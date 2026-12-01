@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
+using Text = TMPro.TextMeshProUGUI;
 
 // Attached only in the Editor or a Development Build.
 public class JourneyDebugTools : MonoBehaviour
@@ -34,7 +36,7 @@ public class JourneyDebugTools : MonoBehaviour
     RectTransform canvas, panel, body, viewport, entryRect;
     ScrollRect scroller;
     GridLayoutGroup stageGrid;
-    Font font;
+    TMP_FontAsset font;
     Text currentLabel, progressLabel, statusLabel;
     Slider progressSlider;
     Button entry, skillsButton;
@@ -49,7 +51,7 @@ public class JourneyDebugTools : MonoBehaviour
     {
         journey = GetComponent<LifeJourneySession>();
         if (!Application.isEditor && !Debug.isDebugBuild) { enabled = false; return; }
-        font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "Noto Sans CJK SC", "Arial" }, 22);
+        font = JourneyUIFont.Regular;
         canvas = Rect("Journey Test Interface", transform);
         var layer = canvas.gameObject.AddComponent<Canvas>();
         layer.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -271,7 +273,7 @@ public class JourneyDebugTools : MonoBehaviour
         button.onClick.AddListener(() => action());
         var label = Label(root, text, 19, 0);
         Stretch(label.rectTransform);
-        label.alignment = TextAnchor.MiddleCenter;
+        label.alignment = TextAlignmentOptions.Midline;
         return button;
     }
 
