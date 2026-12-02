@@ -34,6 +34,7 @@ public sealed class JourneyEventPanelView : MonoBehaviour
     public Choice[] choices = new Choice[3];
     public Text selection;
     public Button confirm;
+    public Text confirmCaption;
     public Button leave;
     public Text leaveCaption;
     public Text keyboardHint;
@@ -56,10 +57,11 @@ public sealed class JourneyEventPanelView : MonoBehaviour
     public bool useSettingsAppearance;
 
     public bool HasBindings => canvas != null && backdrop != null && safeArea != null && content != null
-        && choicePage != null && eventTitle != null && prompt != null && choices != null && choices.Length == 3
+        && choicePage != null && prompt != null && choices != null && choices.Length == 3
         && Array.TrueForAll(choices, c => c != null && c.button != null && c.title != null && c.artwork != null
-            && c.answer != null && c.effect != null && c.scroll != null && c.selectedOutline != null && c.selectedMark != null)
-        && selection != null && confirm != null && leave != null && leaveCaption != null && keyboardHint != null
-        && resultPage != null && resultTitle != null && resultPrompt != null && resultArtwork != null && resultText != null
-        && resultScroll != null && continueButton != null && continueCaption != null && resultLeave != null && resultLeaveCaption != null;
+            && c.effect != null && c.selectedOutline != null)
+        && selection != null && confirm != null;
+
+    public bool HasResultPage => resultPage != null && resultTitle != null && resultPrompt != null
+        && resultArtwork != null && resultText != null && resultScroll != null && continueButton != null;
 }

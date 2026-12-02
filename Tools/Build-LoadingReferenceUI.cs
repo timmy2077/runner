@@ -25,6 +25,12 @@ public static class LoadingReferenceAuthoring
             Require(Application.isBatchMode,"Use an isolated authoring project.");
             var args=Environment.GetCommandLineArgs();SessionState.SetString(Key+".Output",args[Array.IndexOf(args,"-loadingOutput")+1]);
             Directory.CreateDirectory(Output);
+            if(args.Contains("-previewOnly")) {
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+                Render(AssetDatabase.LoadAssetAtPath<JourneyScreenView>(PrefabPath),1280,720,false);
+                Finish(true,"LOADING REFERENCE UI PASSED: render-only preview of current authored prefab; no layout edits; runtime checks not run.");
+                return;
+            }
             var root=PrefabUtility.LoadPrefabContents(PrefabPath);
             try {var view=root.GetComponent<JourneyScreenView>();if(view.safeArea.Find("LoadingArtwork")==null)Author(view);PrefabUtility.SaveAsPrefabAsset(root,PrefabPath);}
             finally{PrefabUtility.UnloadPrefabContents(root);}
@@ -90,20 +96,20 @@ public static class LoadingReferenceAuthoring
         var image=Rect(name,parent,x,y,w,h).gameObject.AddComponent<Image>();image.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(Art+sprite+".png");
         Require(image.sprite!=null,"Missing Sprite: "+sprite);image.raycastTarget=false;return image;
     }
-    static void Render(JourneyScreenView prefab,int w,int h)
+    static void Render(JourneyScreenView prefab,int w,int h,bool validate=true)
     {
         var camera=new GameObject("PreviewCamera").AddComponent<Camera>();camera.orthographic=true;camera.clearFlags=CameraClearFlags.SolidColor;
         camera.backgroundColor=Color.magenta;var target=new RenderTexture(w,h,24);camera.targetTexture=target;
         var view=UnityEngine.Object.Instantiate(prefab);view.gameObject.SetActive(true);
         view.canvas.renderMode=RenderMode.ScreenSpaceCamera;view.canvas.worldCamera=camera;view.canvas.planeDistance=1;
         Require(view.title.font!=null && view.body!=null && view.bodyScroll!=null && view.progressFill!=null,"Missing UI bindings.");
-        Require(!view.body.gameObject.activeInHierarchy && view.actions.Length==0,"Legacy controls visible.");
+        if(validate)Require(!view.body.gameObject.activeInHierarchy && view.actions.Length==0,"Legacy controls visible.");
         Require(view.content.Find("CharacterArc").childCount==6,"Expected six character silhouettes.");
         foreach(var t in view.GetComponentsInChildren<Transform>(true))Require(t.name.All(c=>c<128),"Non-English node.");
         view.safeArea.GetComponent<JourneySafeArea>().Apply(new UnityEngine.Rect(32,24,w-64,h-24),new Vector2(w,h));Canvas.ForceUpdateCanvases();
-        foreach(var image in view.content.GetComponentsInChildren<Image>())CheckBounds(image.rectTransform,camera);
-        CheckBounds(view.title.rectTransform,camera);
-        Require(!view.title.isTextOverflowing,"Loading label clipped.");
+        if(validate)foreach(var image in view.content.GetComponentsInChildren<Image>())CheckBounds(image.rectTransform,camera);
+        if(validate)CheckBounds(view.title.rectTransform,camera);
+        if(validate)Require(!view.title.isTextOverflowing,"Loading label clipped.");
         var previous=RenderTexture.active;var texture=new Texture2D(w,h,TextureFormat.RGB24,false);
         try{camera.Render();RenderTexture.active=target;texture.ReadPixels(new UnityEngine.Rect(0,0,w,h),0,0);texture.Apply();
             Require(texture.GetPixel(2,2)!=Color.magenta,"Background failed to cover screen.");

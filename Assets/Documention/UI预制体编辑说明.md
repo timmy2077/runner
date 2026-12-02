@@ -1,10 +1,16 @@
-﻿# UI 预制体编辑说明
+# UI 预制体编辑说明
 
 ## 统一视觉约定
 
 后续新增或修改的 UI 统一使用纯色哑光风格。标题条、按钮及其他控件不使用光泽、渐变高光、反光或高光带；允许保留清晰描边和纯色内沿。该规则同步保存在项目根目录 AGENTS.md。
 
 ## 打开和修改
+
+2026-12-02 设置页改版：`SettingsPanel / SafeArea / SettingsArtwork` 现为 820×590 横向奶油色面板，沿用 PausePanel 的暖赭金哑光标题与左上圆形徽章。右上 `CloseButton` 为独立暖赭金圆形按钮、米白叉号，继续绑定原 Back 返回。界面语言、音乐、音效在上半区；联系我们／游戏手册、清空存档／手动存档分两列，下方保留退出游戏和版本号。历史竖排布局说明以此条为准。
+
+原按钮、两个可见音频 Slider、隐藏的 LegacyControls 及原总音量引用均保留。语言、存档等展示控件没有因视觉改版新增业务回调。新图位于 `Assets/Resources/JourneyUI/SettingsMatte`，全部为纯色哑光；图标为独立的米白线条图片。文字为标准 TMP SDF。直接编辑已有 RectTransform、Image、TMP 组件即可修改，运行时不重建或重排。圆角图使用 4x 源图和 Pixels Per Unit Multiplier=4；PauseReference 的标题条使用 2，避免圆角被拉成椭圆。
+
+显式离线工具 `Tools/Build-SettingsMatteArt.py` 仅创建缺失的独立图片，`Tools/Restyle-SettingsPanel.cs` 在隔离工程修改已有控件一次并渲染验证，不随导入或打开页面执行。安装前核对源预制体哈希，备份和 1280／960／1600×720、694×432 截图在 `outputs/settings-matte`。已验证原资源目录引用、8 个按钮、两条滑块、SDF 文案无截断、视口边界，以及实际设置打开、滑块调值、右上关闭和再次打开后布局保留。
 
 在 Project 展开 `Assets/Prefabs/UI`，双击需要修改的预制体进入 Prefab Mode。也可使用 Unity 菜单“浮生六阶 → UI → 打开界面预制体文件夹”。以下 13 个界面已接入游戏，无需再手动拖进场景。
 
@@ -111,13 +117,13 @@
 | `LoadingLabel` | 标准 TMP 文字 `Loading...`，使用现有手写 SDF 字库 |
 | `ProgressBar / Track`、`Fill` | 进度条底轨和暖赭金填充；Fill 使用标准 Image → Filled → Horizontal |
 
-六张剪影直接取自已有主菜单人物的透明轮廓，内部统一为暖赭金 `#B9854B`，不保留五官或服装色块。可在各自 RectTransform 调整大小、位置、旋转角度，也可分别替换 Sprite。图片位于 `Assets/Resources/JourneyUI/LoadingReference`。当前地球为静态图。
+六张剪影直接取自已有主菜单人物的透明轮廓，内部统一为白色 `#FFFFFF`（2026-12-02 调整），不保留五官或服装色块。可在各自 RectTransform 调整大小、位置、旋转角度，也可分别替换 Sprite。图片位于 `Assets/Resources/JourneyUI/LoadingReference`。当前地球为静态图。
 
 CanvasScaler 使用 1280 × 720 参考尺寸和 Expand 模式，内容通过 JourneySafeArea 避开刘海及手势区，背景铺满屏幕。原版说明保存在停用的 `LegacyControls` 中，兼容引用保留。可见 `LoadingLabel` 绑定根 View 的 Title，进度填充绑定 Progress Fill；运行时不创建视觉节点，也不覆盖字体、颜色、位置和图片。
 
 `JourneyUI.ShowLoading` 打开预制体并清零进度；`SetLoadingProgress` 只更新填充量。`LifeJourneySession.LoadScene` 使用真实 `AsyncOperation.progress / 0.9` 更新进度；资源就绪时显示 100%，保留一帧后激活目标场景。没有假进度或额外固定等待时间，加载很快时显示时间也会较短。完成后沿用原流程进入时期开场或主菜单。
 
-`Tools/Build-LoadingArt.py` 首次创建缺失的图片和元数据，已有文件时跳过。`Tools/Build-LoadingReferenceUI.ps1` 与配套 C# 仅在明确执行时于隔离工程制作缺失的 LoadingArtwork，已存在则不重建；安装前检查源预制体哈希并保留原 GUID。备份、四种横屏安全区渲染，以及实际新人生／切换时期／返回菜单加载验证报告在 `outputs/loading-ui`。
+`Tools/Build-LoadingArt.py` 首次创建缺失的图片和元数据，已有文件时跳过；--rebuild-silhouettes 可显式重绘六张剪影并保留元数据。`Tools/Build-LoadingReferenceUI.ps1` 与配套 C# 仅在明确执行时于隔离工程制作缺失的 LoadingArtwork，已存在则不重建；安装前检查源预制体哈希并保留原 GUID。参数 -PreviewOnly 只渲染当前预制体，不安装、不验证原版隐藏控件等布局约定，保留手动调整。备份、四种横屏安全区渲染，以及实际新人生／切换时期／返回菜单加载验证报告在 `outputs/loading-ui`。
 
 ## 代码会更新什么
 
@@ -150,3 +156,7 @@ powershell -ExecutionPolicy Bypass -File outputs/character-clarity/run-qa.ps1 -U
 ## 全项目 SDF 字体与蓝天白云背景
 
 126 个旧文字组件已原位升级，View 绑定同步使用 TextMeshProUGUI。主菜单 SkyMeadowBackground 为独立全屏 Image；文案和背景仍通过 Inspector 编辑。字库、轮廓材质、验证结果和现有未完成绑定说明见 [全项目字体清晰度与主菜单背景](全项目字体清晰度与主菜单背景.md)。
+
+## 2026-12-02 功能接入
+
+现有 LoadingPanel、SettingsPanel、PausePanel、StageTransition、EventChoicePanel、CollectionBook 已按当前节点接入功能；主菜单与阶段介绍的流程问题同步修复。新增可编辑说明与卡片详情层，运行时不重建布局。具体功能、2 秒加载与 0.2 秒人物轮播、尚未配置的翻译／联系方式，以及 Inspector 字段见 [UI功能接入与加载动画](UI功能接入与加载动画.md)。

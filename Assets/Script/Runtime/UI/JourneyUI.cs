@@ -8,6 +8,8 @@ using UnityEngine.EventSystems;
 public class JourneyUI : MonoBehaviour
 {
     public float Volume { get; private set; } = 0.8f;
+    public float MusicVolume { get; private set; } = .8f;
+    public float EffectsVolume { get; private set; } = .8f;
     public JourneyScreenView CurrentView { get; private set; }
     public JourneyScreenView HUDView => GetView(JourneyScreenId.GameHUD);
     readonly Dictionary<JourneyScreenId, JourneyScreenView> views = new Dictionary<JourneyScreenId, JourneyScreenView>();
@@ -35,9 +37,10 @@ public class JourneyUI : MonoBehaviour
             {
                 var action = binding.action;
                 if (binding.hold != null) binding.hold.onHeld = held => Hold(action, held);
-                else binding.button.onClick.AddListener(() => Invoke(action));
+                else if (binding.button != null) binding.button.onClick.AddListener(() => Invoke(action));
             }
             if (view.volume != null) view.volume.onValueChanged.AddListener(SetVolume);
+            view.GetComponent<JourneySettingsView>()?.Initialize(this);
             view.gameObject.SetActive(false);
         }
         AudioListener.volume = Volume;
@@ -118,7 +121,9 @@ public class JourneyUI : MonoBehaviour
 
     public void ShowPause()
     {
-        Open(JourneyScreenId.PausePanel).body.text = journey.Profile.title + "    回忆 " + journey.Run.MemoryCount + "/18\n" + journey.Profile.Controls;
+        var view = Open(JourneyScreenId.PausePanel);
+        view.body.text = journey.Profile.title + "    回忆 " + journey.Run.MemoryCount + "/18\n" + journey.Profile.Controls;
+        view.GetComponent<JourneyStageProgressView>()?.Refresh(journey, false);
     }
 
     public void ShowResumeCountdown()
@@ -139,6 +144,7 @@ public class JourneyUI : MonoBehaviour
         view.title.text = previous.title + " → " + next.title;
         view.body.text = previous.departureText + "\n\n" + next.introduction;
         view.Find(JourneyUIAction.NextStage).caption.text = "走向" + next.title;
+        view.GetComponent<JourneyStageProgressView>()?.Refresh(journey, true);
     }
 
     public void ShowEnding()
@@ -187,6 +193,8 @@ public class JourneyUI : MonoBehaviour
         Open(JourneyScreenId.LoadingPanel);
         SetLoadingProgress(0);
     }
+
+    public float LoadingDuration => GetView(JourneyScreenId.LoadingPanel)?.GetComponent<JourneyLoadingView>()?.Duration ?? 2f;
 
     public void SetLoadingProgress(float progress)
     {
@@ -240,7 +248,10 @@ public class JourneyUI : MonoBehaviour
             case JourneyUIAction.ToggleSound: SetVolume(Volume > 0 ? 0 : audibleVolume); break;
             case JourneyUIAction.Quit: Application.Quit(); break;
             case JourneyUIAction.Back: if (CurrentView.screen == JourneyScreenId.SettingsPanel) ShowMenu(); else onBack?.Invoke(); break;
-            case JourneyUIAction.RestartStage: journey.RestartCurrentStage(); break;
+            case JourneyUIAction.RestartStage:
+                if (CurrentView != null && CurrentView.screen == JourneyScreenId.StageIntroduction) journey.BeginStage();
+                else journey.RestartCurrentStage();
+                break;
             case JourneyUIAction.ReturnToMenu: journey.ReturnToMenu(); break;
             case JourneyUIAction.Pause: journey.TogglePause(); break;
             case JourneyUIAction.Resume: journey.Resume(); break;
@@ -276,6 +287,9 @@ public class JourneyUI : MonoBehaviour
         if (Camera.main != null) Camera.main.GetComponent<JourneyPresentation>()?.SetMasterVolume(Volume);
         RefreshSoundIcon();
     }
+
+    public void SetMusicVolume(float value) { MusicVolume = Mathf.Clamp01(value); JourneyAudioChannel.RefreshSources(); }
+    public void SetEffectsVolume(float value) { EffectsVolume = Mathf.Clamp01(value); JourneyAudioChannel.RefreshSources(); }
 
     void RefreshSoundIcon()
     {

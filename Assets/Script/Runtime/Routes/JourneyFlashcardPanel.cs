@@ -74,7 +74,6 @@ public class JourneyFlashcardPanel : MonoBehaviour
         if (View.book != null)
         {
             if (!View.book.HasBindings) return;
-            PopulateBook();
             SelectBookTab(0);
             return;
         }
@@ -145,13 +144,15 @@ public class JourneyFlashcardPanel : MonoBehaviour
         var campaign = LifeJourneySession.Instance.Settings;
         foreach (var group in View.book.groups)
         {
+            LifeStage groupStage = View.book.characterStagePages && !group.boss ? (LifeStage)bookPage : group.stage;
+            if (group.stageTitle != null) group.stageTitle.text = BookStageTitle(groupStage);
             var data = new List<BookEntry>();
             if (group.boss)
             {
-                var profile = campaign.stages[(int)group.stage];
+                var profile = campaign.stages[(int)groupStage];
                 var demon = campaign.demonSettings != null ? campaign.demonSettings.Find(profile.demon) : null;
                 if (demon != null)
-                    data.Add(new BookEntry { title = demon.title, stage = group.stage, portrait = demon.sprite,
+                    data.Add(new BookEntry { title = demon.title, stage = groupStage, portrait = demon.sprite,
                         description = demon.introduction + "\n\n" + demon.resolution, quote = demon.resolution, tint = demon.tint,
                         hint = "走过" + BookStageTitle(group.stage) + "的 Boss 挑战后，收录这段相遇。",
                         unlocked = JourneyFlashcardCollection.Data.Contains("boss_" + (int)group.stage) });
@@ -159,12 +160,12 @@ public class JourneyFlashcardPanel : MonoBehaviour
             else
             {
                 foreach (var baseCard in View.book.baseCards ?? new JourneyCollectionBookView.BaseCard[0])
-                    if (baseCard != null && baseCard.stage == group.stage)
+                    if (baseCard != null && baseCard.stage == groupStage)
                         data.Add(new BookEntry { title = baseCard.title, stage = group.stage, portrait = baseCard.portrait,
                             description = baseCard.description, quote = baseCard.description, hint = "走进" + BookStageTitle(group.stage) + "，收录这一时期的自己。",
                             unlocked = JourneyFlashcardCollection.Data.Contains("stage_" + (int)group.stage) });
                 foreach (var route in routes.Settings.routes ?? new JourneyRouteDefinition[0])
-                    if (route != null && route.stage == group.stage)
+                    if (route != null && route.stage == groupStage)
                         data.Add(new BookEntry { title = route.cardTitle, stage = route.stage, portrait = route.characterSprite,
                             description = route.description + "\n\n" + route.cardQuote, quote = route.cardQuote,
                             hint = "在" + BookStageTitle(group.stage) + "第二次抉择中选择“" + route.title + "”后收录。",
@@ -176,7 +177,8 @@ public class JourneyFlashcardPanel : MonoBehaviour
                 slot.button.gameObject.SetActive(i < data.Count);
                 if (i >= data.Count) continue;
                 var entry = data[i]; bookEntries.Add(slot, entry);
-                slot.card.gameObject.SetActive(entry.unlocked);
+                if (slot.unlockedContent != null) slot.unlockedContent.SetActive(entry.unlocked);
+                else if (slot.card.gameObject != slot.button.gameObject) slot.card.gameObject.SetActive(entry.unlocked);
                 slot.locked.SetActive(!entry.unlocked);
                 slot.lockedCaption.text = "尚未收录";
                 SetBookCard(slot.card, entry);
@@ -188,24 +190,29 @@ public class JourneyFlashcardPanel : MonoBehaviour
 
     void SelectBookTab(int tab)
     {
-        bookTab = tab; bookPage = 0; ShowBookIndex();
+        bookTab = tab; bookPage = 0; PopulateBook(); ShowBookIndex();
     }
 
     void TurnBookPage(int direction)
     {
-        var spreads = bookTab == 0 ? View.book.characterSpreads : View.book.bossSpreads;
-        bookPage = Mathf.Clamp(bookPage + direction, 0, spreads.Length - 1);
+        bookPage = Mathf.Clamp(bookPage + direction, 0, BookPageCount - 1);
+        PopulateBook();
         ShowBookIndex();
     }
+
+    int BookPageCount => bookTab == 0 && View.book.characterStagePages ? 6 :
+        (bookTab == 0 ? View.book.characterSpreads.Length : View.book.bossSpreads.Length);
 
     void ShowBookIndex()
     {
         var book = View.book;
         book.detail.SetActive(false); book.navigation.SetActive(true);
         book.characterTabSelected.SetActive(bookTab == 0); book.bossTabSelected.SetActive(bookTab == 1);
-        for (int i = 0; i < book.characterSpreads.Length; i++) book.characterSpreads[i].SetActive(bookTab == 0 && i == bookPage);
+        if (book.characterIcon != null) book.characterIcon.sprite = bookTab == 0 ? book.characterSelectedSprite : book.characterUnselectedSprite;
+        if (book.bossIcon != null) book.bossIcon.sprite = bookTab == 1 ? book.bossSelectedSprite : book.bossUnselectedSprite;
+        for (int i = 0; i < book.characterSpreads.Length; i++) book.characterSpreads[i].SetActive(bookTab == 0 && (book.characterStagePages ? i == 0 : i == bookPage));
         for (int i = 0; i < book.bossSpreads.Length; i++) book.bossSpreads[i].SetActive(bookTab == 1 && i == bookPage);
-        int pageCount = bookTab == 0 ? book.characterSpreads.Length : book.bossSpreads.Length;
+        int pageCount = BookPageCount;
         book.pageNumber.text = (bookPage + 1) + " / " + pageCount;
         book.previous.interactable = bookPage > 0; book.next.interactable = bookPage < pageCount - 1;
         int total = 0, count = 0;
@@ -213,7 +220,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
             if (group.boss == (bookTab == 1))
                 foreach (var slot in group.slots)
                     if (bookEntries.TryGetValue(slot, out var entry)) { total++; if (entry.unlocked) count++; }
-        book.collectionCount.text = (bookTab == 0 ? "人物图鉴" : "Boss 图鉴") + "   已收录 " + count + " / " + total;
+        if (book.collectionCount != null) book.collectionCount.text = (bookTab == 0 ? "人物图鉴" : "Boss 图鉴") + "   本页已收录 " + count + " / " + total;
     }
 
     void ShowBookDetail(JourneyCollectionBookView.Slot slot)
@@ -232,13 +239,14 @@ public class JourneyFlashcardPanel : MonoBehaviour
 
     static void SetBookCard(JourneyCollectionCardView view, BookEntry entry)
     {
-        view.cardTitle.text = entry.title;
-        view.stage.text = BookStageTitle(entry.stage);
+        view.ApplyStage(entry.stage);
+        if (view.cardTitle != null) view.cardTitle.text = entry.title;
+        if (view.stage != null) view.stage.text = BookStageTitle(entry.stage);
         view.portrait.sprite = entry.portrait; view.portrait.color = entry.tint;
         view.portrait.gameObject.SetActive(entry.portrait != null);
         // The full text remains in the scrollable detail; the card carries a short excerpt.
         string quote = entry.quote ?? "";
-        view.quote.text = quote.Length > 18 ? quote.Substring(0,18) + "…" : quote;
+        if (view.quote != null) view.quote.text = quote.Length > 18 ? quote.Substring(0,18) + "…" : quote;
     }
 
     public static string BookStageTitle(LifeStage stage)

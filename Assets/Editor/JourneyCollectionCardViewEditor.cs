@@ -1,0 +1,24 @@
+using UnityEditor;
+using UnityEngine;
+
+[CustomEditor(typeof(JourneyCollectionCardView)), CanEditMultipleObjects]
+public sealed class JourneyCollectionCardViewEditor : Editor
+{
+    public override void OnInspectorGUI()
+    {
+        DrawDefaultInspector();
+        EditorGUILayout.HelpBox("修改 Preview Stage 后点下方按钮预览。仅替换图片与时期/道具文案，位置、字号、颜色仍直接编辑各个 UI 子节点。运行时通过 ApplyStage 切换时期。", MessageType.Info);
+        if (GUILayout.Button("应用所选时期素材预览"))
+            foreach (var selected in targets)
+            {
+                var card = (JourneyCollectionCardView)selected;
+                Undo.RecordObjects(card.GetComponentsInChildren<UnityEngine.UI.Graphic>(true), "Preview card theme");
+                card.ApplyStage(card.previewStage);
+                foreach (var graphic in card.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+                {
+                    EditorUtility.SetDirty(graphic);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(graphic);
+                }
+            }
+    }
+}

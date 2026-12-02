@@ -96,6 +96,7 @@ public class LifeJourneySession : MonoBehaviour
         Profile = IsValidStage(StageIndex) ? Settings.stages[StageIndex] : null;
         HideLegacyInterface(scene);
         JourneyLegacyIsolation.Apply(scene);
+        JourneyAudioChannel.RefreshSources();
         Events.Routes.ResetForStage();
         if (Profile == null)
         {
@@ -126,8 +127,8 @@ public class LifeJourneySession : MonoBehaviour
         SceneManager.MoveGameObjectToScene(encounterRoot, scene);
         Encounter = encounterRoot.AddComponent<JourneyEncounterDirector>();
         Encounter.Initialize(this);
-        if (restartStageToBegin == StageIndex) UI.ShowLoading();
-        else UI.ShowIntroduction(Profile);
+        // A restart keeps the completed loading frame until the new course is ready.
+        if (restartStageToBegin != StageIndex) UI.ShowIntroduction(Profile);
     }
 
     static void HideLegacyInterface(Scene scene)
@@ -439,9 +440,13 @@ public class LifeJourneySession : MonoBehaviour
 
         loading = SceneManager.LoadSceneAsync(scene);
         loading.allowSceneActivation = false;
-        while (loading.progress < 0.9f)
+        float started = Time.unscaledTime;
+        float duration = UI.LoadingDuration;
+        while (loading.progress < 0.9f || Time.unscaledTime - started < duration)
         {
-            UI.SetLoadingProgress(loading.progress / 0.9f);
+            // Fast disks still show two seconds of animation. Slow disks never activate an unfinished scene.
+            float timedProgress = Mathf.Clamp01((Time.unscaledTime - started) / duration);
+            UI.SetLoadingProgress(Mathf.Min(timedProgress, loading.progress >= .9f ? 1 : .99f));
             yield return null;
         }
         UI.SetLoadingProgress(1);

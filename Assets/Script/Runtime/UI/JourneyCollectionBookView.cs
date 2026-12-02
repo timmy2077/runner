@@ -13,6 +13,7 @@ public sealed class JourneyCollectionBookView : MonoBehaviour
     {
         public Button button;
         public JourneyCollectionCardView card;
+        public GameObject unlockedContent;
         public GameObject locked;
         public Text lockedCaption;
     }
@@ -22,6 +23,7 @@ public sealed class JourneyCollectionBookView : MonoBehaviour
     {
         public LifeStage stage;
         public bool boss;
+        public Text stageTitle;
         public Slot[] slots;
     }
 
@@ -40,6 +42,10 @@ public sealed class JourneyCollectionBookView : MonoBehaviour
     public Button bossTab;
     public GameObject characterTabSelected;
     public GameObject bossTabSelected;
+    public Image characterIcon, bossIcon;
+    public Sprite characterSelectedSprite, characterUnselectedSprite, bossSelectedSprite, bossUnselectedSprite;
+    [Tooltip("现有单页的四个卡位按六个时期翻页复用，不重建层级。")]
+    public bool characterStagePages;
     public GameObject[] characterSpreads;
     public GameObject[] bossSpreads;
     public Group[] groups;
@@ -59,11 +65,11 @@ public sealed class JourneyCollectionBookView : MonoBehaviour
 
     public bool HasBindings => screen != null && characterTab != null && bossTab != null
         && characterTabSelected != null && bossTabSelected != null
-        && characterSpreads != null && characterSpreads.Length > 0
-        && bossSpreads != null && bossSpreads.Length > 0 && groups != null
+        && characterSpreads != null && characterSpreads.Length > 0 && Array.TrueForAll(characterSpreads, s => s != null)
+        && bossSpreads != null && bossSpreads.Length > 0 && Array.TrueForAll(bossSpreads, s => s != null) && groups != null
         && Array.TrueForAll(groups, g => g != null && g.slots != null && Array.TrueForAll(g.slots,
             s => s != null && s.button != null && s.card != null && s.locked != null && s.lockedCaption != null))
-        && previous != null && next != null && pageNumber != null && collectionCount != null
+        && previous != null && next != null && pageNumber != null
         && navigation != null && detail != null && detailBack != null && detailCard != null
         && detailLocked != null && detailTitle != null && detailDescription != null && detailScroll != null;
 }

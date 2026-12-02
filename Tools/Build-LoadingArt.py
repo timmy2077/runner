@@ -9,10 +9,12 @@ OUT.mkdir(parents=True, exist_ok=True)
 TEMPLATE = (ROOT/'Assets/Resources/JourneyUI/MainMenuReference/Infancy.png.meta').read_text()
 S = 3
 GOLD = (185, 133, 75, 255)
+SILHOUETTE_COLOR = (255, 255, 255, 255)
 
 def save(name, size, paint, tint=None):
     path = OUT / (name + '.png')
-    if not path.exists() or (name == 'Earth' and '--rebuild-earth' in sys.argv):
+    if (not path.exists() or (name == 'Earth' and '--rebuild-earth' in sys.argv)
+            or (name.endswith('Silhouette') and '--rebuild-silhouettes' in sys.argv)):
         im = Image.new('RGBA', (size[0]*S, size[1]*S))
         paint(im, ImageDraw.Draw(im))
         im=im.resize(size, Image.Resampling.LANCZOS)
@@ -91,13 +93,13 @@ save('ProgressCapsule',(1024,16),capsule)
 
 for name in ['Infancy','Childhood','Adolescence','Youth','MiddleAge','OldAge']:
     src=Image.open(ROOT/f'Assets/Resources/JourneyUI/MainMenuReference/{name}.png').convert('RGBA')
-    silhouette=Image.new('RGBA',src.size,GOLD)
+    silhouette=Image.new('RGBA',src.size,SILHOUETTE_COLOR)
     silhouette.putalpha(src.getchannel('A'))
     silhouette=silhouette.crop(silhouette.getbbox())
-    save(name+'Silhouette',silhouette.size,lambda im,d,silhouette=silhouette: im.alpha_composite(silhouette.resize(im.size,Image.Resampling.LANCZOS)),tint=GOLD)
+    save(name+'Silhouette',silhouette.size,lambda im,d,silhouette=silhouette: im.alpha_composite(silhouette.resize(im.size,Image.Resampling.LANCZOS)),tint=SILHOUETTE_COLOR)
     final=Image.open(OUT/(name+'Silhouette.png')).convert('RGBA')
-    assert all(rgb[:3]==GOLD[:3] for rgb in final.get_flattened_data() if rgb[3]>0)
+    assert all(rgb[:3]==SILHOUETTE_COLOR[:3] for rgb in final.get_flattened_data() if rgb[3]>0)
 
 folder=OUT.with_suffix('.meta')
 if not folder.exists(): folder.write_text('fileFormatVersion: 2\nguid: '+uuid.uuid4().hex+'\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n')
-print('PASS: Earth, pattern, sparkle, pot badge, capsule and six #B9854B silhouettes; existing files preserved.')
+print('PASS: Earth, pattern, sparkle, pot badge, capsule and six white silhouettes; existing files preserved unless explicitly rebuilding.')

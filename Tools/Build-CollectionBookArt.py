@@ -29,6 +29,9 @@ S=3
 def asset(name,size,paint):
     if ARROW_ONLY and name != 'PageArrow':
         return
+    # The two tab portraits are now authored separately; preserve their latest artwork.
+    if name in ('PersonIcon','BossIcon') and (OUT/(name+'.png')).exists():
+        return
     im=Image.new('RGBA',(size[0]*S,size[1]*S)); d=ImageDraw.Draw(im)
     paint(d,S)
     im.resize(size,Image.Resampling.LANCZOS).save(OUT/(name+'.png'))

@@ -1,4 +1,19 @@
-﻿# 浮生六阶脚本功能与配置索引
+# 浮生六阶脚本功能与配置索引
+
+## 2026-12-02 UI 功能接入
+
+功能表、Inspector 配置与限制详见 [UI功能接入与加载动画](UI功能接入与加载动画.md)。本节覆盖此前“设置仅展示”“图鉴状态图尚未绑定”等阶段性说明。
+
+| 脚本或工具 | 职责与配置 |
+| --- | --- |
+| [JourneyLoadingView.cs](../Script/Runtime/UI/JourneyLoadingView.cs) | 挂 LoadingPanel 根节点；六个已有 Image 初始白色、每 0.2 秒单个暖赭金循环，真实时间播放、重开复位；Display Seconds 默认 2，由异步场景流程读取。 |
+| [JourneySettingsView.cs](../Script/Runtime/UI/JourneySettingsView.cs) | 挂 SettingsPanel；绑定音乐／音效滑块、手册／联系／语言／不存档说明、退出与说明弹窗。Contact Text 和 Manual Text 在 Inspector 编辑；不创建 UI 或存档。 |
+| [JourneyStageProgressView.cs](../Script/Runtime/UI/JourneyStageProgressView.cs) | 挂 PausePanel 与 StageTransition；注入实际时期、百分比、当前／下一期、Filled Image 和六期角色图，不移动布局。 |
+| [JourneyAudioChannel.cs](../Script/Runtime/Audio/JourneyAudioChannel.cs) | 挂 AudioSource 所在对象，保留各源初始音量、分别乘音乐／音效系数；Auto 按 Loop 分类，可显式指定。场景载入和设置变化时刷新，支持同一对象多个 AudioSource。 |
+| [Bind-UIFunctions.cs](../../Tools/Bind-UIFunctions.cs) | 隔离工程显式接入现有预制体引用与 JourneyUIPrefabs 目录，只首次创建缺失的说明／详情层；不放正式 Editor 自动执行。 |
+| [Validate-UIFunctions.cs](../../Tools/Validate-UIFunctions.cs) / [Dump-UIBindings.cs](../../Tools/Dump-UIBindings.cs) | 隔离 Play Mode 实测 UI 按钮和加载、渲染新增弹窗、只读导出当前层级；输出位于本地 QA／outputs。 |
+
+`JourneyUI` 已修复介绍页“开始”错误重载关卡，并调用设置、暂停／通关数据组件；`LifeJourneySession` 将真实异步读取与 2 秒展示并行。`JourneyEventPanel` / `JourneyEventPanelView` 兼容当前单页三卡确认后复用“继续”；`JourneyFlashcardPanel` / `JourneyCollectionBookView` 接入六时期翻页、锁定／已收录详情与页签选中图片。所有节点视觉仍在实际预制体中编辑。
 
 ## 字体清晰度
 
@@ -13,9 +28,12 @@
 
 | 工具 | 作用与使用限制 |
 | --- | --- |
+| [Prepare-CollectionTabStates.py](../../Tools/Prepare-CollectionTabStates.py) | 将之前认可的彩色版与当前单色版分别保存为 PersonIconSelected / Unselected、BossIconSelected / Unselected 四张独立透明 Sprite；已有状态图片不覆盖，生成状态对照图，不修改图鉴当前布局和交互。 |
+| [Build-CollectionTabIcons.py](../../Tools/Build-CollectionTabIcons.py) / [Preview-CollectionTabIcons.cs](../../Tools/Preview-CollectionTabIcons.cs) | 显式重绘图鉴人物／Boss 页签图标为单一奶油色的卡通头像，五官用透明留空，不再使用多色描边或白色外沿；仅替换 PersonIcon / BossIcon 图片，保留原 GUID、按钮位置和绑定。原图备份与实际预制体离屏预览在 outputs/collection-tab-icons。 |
+| [Build-SettingsMatteArt.py](../../Tools/Build-SettingsMatteArt.py) / [Restyle-SettingsPanel.cs](../../Tools/Restyle-SettingsPanel.cs) | 2026-12-02 参考 PausePanel，将 SettingsPanel 原有控件明确改为横向奶油底、暖赭金哑光标题/按钮、单色图标与右上简洁关闭键；保留原组件、资源 GUID、Back 和 Slider 引用。图片仅创建缺失项，C# 只在隔离工程显式运行一次，含四尺寸渲染和真实打开/关闭验证，不在游戏中重建 UI。 |
 | [Build-MenuWhiteOutline.py](../../Tools/Build-MenuWhiteOutline.py) / [Build-MenuWhiteOutline.cs](../../Tools/Build-MenuWhiteOutline.cs) | 从现有图标底板与纸签/暖赭金衬边的 alpha 轮廓派生纯白外沿 Sprite，并在隔离 Unity 工程为三个图标和四张纸签增加独立 WhiteOutline Image；不改原图、文字、位置和按钮绑定，已有外沿节点不重复创建。显式离线执行，输出 outputs/menu-white-outline。 |
-| [Build-LoadingArt.py](../../Tools/Build-LoadingArt.py) | 首次创建蓝绿配色粗描边地球、菱形纹样、小锅徽章、四角星、进度条和六张暖赭金 #B9854B 角色剪影；复用已有角色透明轮廓，已有图片及元数据不覆盖；显式 --rebuild-earth 仅重绘地球并保留元数据。 |
-| [Build-LoadingReferenceUI.ps1](../../Tools/Build-LoadingReferenceUI.ps1) / [Build-LoadingReferenceUI.cs](../../Tools/Build-LoadingReferenceUI.cs) | 隔离制作和验证实际 LoadingPanel：暖金黄背景、地球及六阶段剪影、Loading 文字和真实进度条。已有 LoadingArtwork 不重建，保留 GUID；验证四种横屏安全区，以及新人生、时期和主菜单异步加载。输出 outputs/loading-ui。 |
+| [Build-LoadingArt.py](../../Tools/Build-LoadingArt.py) | 首次创建蓝绿配色粗描边地球、菱形纹样、小锅徽章、四角星、进度条和六张白色 #FFFFFF 角色剪影；复用已有角色透明轮廓，已有图片及元数据不覆盖；显式 --rebuild-earth 仅重绘地球，--rebuild-silhouettes 仅重绘六张剪影，均保留元数据。 |
+| [Build-LoadingReferenceUI.ps1](../../Tools/Build-LoadingReferenceUI.ps1) / [Build-LoadingReferenceUI.cs](../../Tools/Build-LoadingReferenceUI.cs) | 隔离制作和验证实际 LoadingPanel：暖金黄背景、地球及六阶段剪影、Loading 文字和真实进度条。已有 LoadingArtwork 不重建，保留 GUID；-PreviewOnly 仅渲染当前预制体，不安装或检查原版布局；验证四种横屏安全区，以及新人生、时期和主菜单异步加载。输出 outputs/loading-ui。 |
 | [Build-DeathReferenceUI.ps1](../../Tools/Build-DeathReferenceUI.ps1) / [Build-DeathReferenceUI.cs](../../Tools/Build-DeathReferenceUI.cs) | 在隔离 Unity 工程明确迭代 DeathPanel 为奶油底、暖赭金哑光样式；中间显示当前时期和 Death Text，两个按钮为退出／重生。已有 DeathArtwork 不重建；保留原 GUID。检查六时期文案、四种横屏安全区、死亡返回菜单与老年死亡重生回幼年的实际流程，输出 outputs/death-ui。 |
 | [Build-MainMenuArt.py](../../Tools/Build-MainMenuArt.py) | 首次创建主菜单的哑光纸签、暖赭金 #B9854B 右下衬边、绳子、图标、地面与原有六阶段人物裁切，已有图片时跳过；标题另由用户选定模型生成并整理为独立透明 PNG。 |
 | [Build-MainMenuReferenceUI.ps1](../../Tools/Build-MainMenuReferenceUI.ps1) / [Build-MainMenuReferenceUI.cs](../../Tools/Build-MainMenuReferenceUI.cs) | 在隔离 Unity 副本明确制作 MainMenu，已有 MainMenuArtwork 不重建；-UpgradeMenuText 显式调整标准 TMP Caption / StageLabel，现有动作直接引用可见 Caption，旧布局仍保留。首次创建独立 SDF 字库，已有字库不覆盖；验证十个 TMP 标签不裁切、694 × 432 与四种横屏安全区及实际游戏按钮流程，输出 outputs/main-menu。 |
@@ -77,7 +95,13 @@
 | [JourneyUIPrefabs.cs](../Script/Runtime/UI/JourneyUIPrefabs.cs) | 保存 13 个界面和闪卡列表项的资源目录。 | Assets/Resources/JourneyUIPrefabs.asset；换界面时替换对应引用，无需改运行时代码。 |
 | [JourneyFlashcardView.cs](../Script/Runtime/UI/JourneyFlashcardView.cs) | 图鉴视图入口，支持新书本绑定并保留旧列表详情字段。 | CollectionBook.prefab 根节点的 book 关联 JourneyCollectionBookView；旧 FlashcardCollection.prefab 继续使用原字段。 |
 | [JourneyCollectionBookView.cs](../Script/Runtime/UI/JourneyCollectionBookView.cs) | 保存双页签、书页、六时期与 Boss 卡位、基础卡、大卡详情和翻页引用。 | 挂在 CollectionBook.prefab 根节点；位置和样式直接编辑预制体，Groups/Slots 和 Spreads 对应预先摆放的节点。 |
-| [JourneyCollectionCardView.cs](../Script/Runtime/UI/JourneyCollectionCardView.cs) | 卡面分层绑定角色图、卡名、时期和引语。 | 挂在 CollectionFlashcard.prefab 根节点；书本卡位与大卡详情使用同一嵌套预制体。 |
+| [JourneyCollectionCardView.cs](../Script/Runtime/UI/JourneyCollectionCardView.cs) | CardSlot 分层绑定人物、卡名、时期、引语、颜色徽章与道具；ApplyStage 按时期加载皮肤，保留布局和用户文字样式。 | CardSlot.prefab 根节点；Preview Stage 与 Apply Skin On Enable 控制默认时期；文字统一 MiSansRegularSDF。 |
+| [JourneyCardSkinCatalog.cs](../Script/Runtime/UI/JourneyCardSkinCatalog.cs) | 六时期卡底、颜色徽章、道具图片的 Resources 路径和名称目录，按需加载并缓存 Sprite。 | Assets/Resources/JourneyCardSkinCatalog.asset 的 Skins；路径不带扩展名。 |
+| [JourneyCollectionCardViewEditor.cs](../Editor/JourneyCollectionCardViewEditor.cs) | 在卡面组件 Inspector 提供“应用所选时期素材预览”按钮，支持 Undo；不自动生成或覆盖预制体。 | CardSlot 根节点的 JourneyCollectionCardView 自定义 Inspector。 |
+| [Import-CardDeck.py](../../Tools/Import-CardDeck.py) | 原样导入卡组 PNG 与 PSD，建立无压缩 Sprite 元数据，保留已有文件和 GUID。 | PNG 到 Resources/JourneyUI/CardDeck，PSD 到 ArtSource/CardDeck；清单在 outputs/card-slot-upgrade。 |
+| [Use-CardBrandImage.py](../../Tools/Use-CardBrandImage.py) | 从用户原闪卡裁切透明“浮生六阶”图片字及两个箭头，将 CardSlot/Brand 改为标准 Image，并按原图相对位置及大小对齐；其余 TMP 不变。 | 显式运行；已有标题图片不覆盖，后续在 Brand 的 Source Image 调整。 |
+| [Restyle-MainMenuTitle.py](../../Tools/Restyle-MainMenuTitle.py) | 提取已确认卡背中的白色书法字形，制作 #B9854B 纯色文字与白色外沿的透明主菜单标题。 | 默认仅输出预览；加 --install 显式替换 TitleLogo.png，保留元数据、引用与预制体布局；原图备份和预览位于 outputs/main-menu-title-ochre。 |
+| [Upgrade-CardSlot.ps1](../../Tools/Upgrade-CardSlot.ps1) / [Upgrade-CardSlot.cs](../../Tools/Upgrade-CardSlot.cs) | 隔离 Unity 工程中一次性升级现有 CardSlot 分层卡面，验证六时期、MiSansRegularSDF、按钮、布局保留及重复执行保护。 | 加 -InstallValidatedAssets 安装验证后的卡片和缺失目录；保留书本、字库和之后的手工修改。 |
 | [JourneyFlashcardItemView.cs](../Script/Runtime/UI/JourneyFlashcardItemView.cs) | 保存闪卡列表项的按钮、标题、未解锁提示和选中标记。 | 挂在 FlashcardListItem.prefab 根节点；图鉴按走向数量实例化并复用，反复打开不会重复创建。 |
 
 ### 人生抉择

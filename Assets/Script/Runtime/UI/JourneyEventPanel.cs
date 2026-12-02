@@ -13,6 +13,7 @@ public class JourneyEventPanel : MonoBehaviour
     int openedFrame;
     bool enterReleased;
     string authoredLeave, authoredContinue, authoredResultLeave, authoredKeyboardHint, authoredSelection;
+    string authoredConfirm;
     public JourneyEventPanelView View { get; private set; }
 
     public void Initialize(LifeEventDirector owner, LifeJourneySession session)
@@ -30,10 +31,11 @@ public class JourneyEventPanel : MonoBehaviour
             Debug.LogError("三选一界面的 JourneyEventPanelView 存在空引用，请检查绑定。", View);
             Hide(); return;
         }
-        authoredLeave = View.leaveCaption.text;
-        authoredContinue = View.continueCaption.text;
-        authoredResultLeave = View.resultLeaveCaption.text;
-        authoredKeyboardHint = View.keyboardHint.text;
+        authoredLeave = View.leaveCaption != null ? View.leaveCaption.text : "退出";
+        authoredContinue = View.continueCaption != null ? View.continueCaption.text : "继续";
+        authoredResultLeave = View.resultLeaveCaption != null ? View.resultLeaveCaption.text : "退出";
+        authoredKeyboardHint = View.keyboardHint != null ? View.keyboardHint.text : "1 / 2 / 3 选择，Enter 确认";
+        authoredConfirm = View.confirmCaption != null ? View.confirmCaption.text : "确定选择";
         authoredSelection = View.selection.text;
         for (int i = 0; i < View.choices.Length; i++)
         {
@@ -41,10 +43,10 @@ public class JourneyEventPanel : MonoBehaviour
             View.choices[i].button.onClick.AddListener(() => director.Select(index));
             View.choices[i].defaultArtwork = View.choices[i].artwork.sprite;
         }
-        View.confirm.onClick.AddListener(director.Confirm);
-        View.leave.onClick.AddListener(director.ReturnToMenu);
-        View.continueButton.onClick.AddListener(director.Continue);
-        View.resultLeave.onClick.AddListener(director.ReturnToMenu);
+        View.confirm.onClick.AddListener(() => { if (director.Pending != null && director.Pending.committed) director.Continue(); else director.Confirm(); });
+        if (View.leave != null) View.leave.onClick.AddListener(director.ReturnToMenu);
+        if (View.continueButton != null) View.continueButton.onClick.AddListener(director.Continue);
+        if (View.resultLeave != null) View.resultLeave.onClick.AddListener(director.ReturnToMenu);
         ApplyOptionalAppearance(); Hide();
     }
 
@@ -69,25 +71,31 @@ public class JourneyEventPanel : MonoBehaviour
         View.gameObject.SetActive(true);
         var pending = director.Pending; var item = pending.snapshot;
         string title = journey.Settings.stages[(int)item.stage].title + " · " + item.title + (director.IsPreview ? "  [预览]" : "");
-        View.choicePage.SetActive(!pending.committed); View.resultPage.SetActive(pending.committed);
+        View.choicePage.SetActive(!pending.committed || !View.HasResultPage);
+        if (View.resultPage != null) View.resultPage.SetActive(pending.committed && View.HasResultPage);
+        if (View.confirmCaption != null) View.confirmCaption.text = pending.committed ? "继续" : authoredConfirm;
+        foreach (var choice in View.choices) choice.button.interactable = !pending.committed;
         if (!pending.committed)
         {
-            View.eventTitle.text = title; View.prompt.text = item.prompt;
+            if (View.eventTitle != null) View.eventTitle.text = title;
+            View.prompt.text = item.prompt;
             for (int i = 0; i < 3; i++)
             {
                 var card = View.choices[i]; var option = item.options[i];
-                card.title.text = option.traitName; card.answer.text = option.answer; card.effect.text = HighlightNumbers(option.plannedEffect);
+                card.title.text = option.traitName;
+                if (card.answer != null) card.answer.text = option.answer;
+                card.effect.text = (card.answer == null ? option.answer + "\n" : "") + HighlightNumbers(option.plannedEffect);
                 var route = View.useRouteArtwork && !string.IsNullOrWhiteSpace(option.routeId) && director.Routes.Settings != null
                     ? director.Routes.Settings.Find(option.routeId) : null;
                 card.artwork.sprite = route != null ? (route.characterSprite != null ? route.characterSprite : route.cardSprite) : card.defaultArtwork;
-                card.scroll.StopMovement(); card.scroll.verticalNormalizedPosition = 1;
+                if (card.scroll != null) { card.scroll.StopMovement(); card.scroll.verticalNormalizedPosition = 1; }
             }
-            View.leaveCaption.text = director.IsPreview ? "关闭预览" : authoredLeave;
-            View.keyboardHint.text = Application.isMobilePlatform || (director.Settings != null && !director.Settings.keyboardShortcuts)
+            if (View.leaveCaption != null) View.leaveCaption.text = director.IsPreview ? "关闭预览" : authoredLeave;
+            if (View.keyboardHint != null) View.keyboardHint.text = Application.isMobilePlatform || (director.Settings != null && !director.Settings.keyboardShortcuts)
                 ? "轻触卡片选择" : authoredKeyboardHint;
             RefreshSelection();
         }
-        else
+        else if (View.HasResultPage)
         {
             View.resultTitle.text = title; View.resultPrompt.text = item.prompt;
             var option = item.options[pending.selectedIndex];
@@ -101,9 +109,15 @@ public class JourneyEventPanel : MonoBehaviour
                     ? (director.Routes.LastCardWasNew ? "新闪卡已加入图鉴：" : "再次遇见这张闪卡：") + route.cardTitle + "\n" + route.cardQuote
                         + (route.usesPreviewArt ? "\n方向角色目前使用样例立绘。" : "")
                     : "本期增益已生效，成长后自然放下。");
-            View.continueCaption.text = director.IsPreview ? "结束预览 · Enter" : authoredContinue;
-            View.resultLeaveCaption.text = director.IsPreview ? "关闭预览" : authoredResultLeave;
+            if (View.continueCaption != null) View.continueCaption.text = director.IsPreview ? "结束预览 · Enter" : authoredContinue;
+            if (View.resultLeaveCaption != null) View.resultLeaveCaption.text = director.IsPreview ? "关闭预览" : authoredResultLeave;
             View.resultScroll.StopMovement(); View.resultScroll.verticalNormalizedPosition = 1;
+        }
+        else
+        {
+            var option = item.options[pending.selectedIndex];
+            View.selection.text = "已选择：" + option.answer + (director.IsPreview ? "（预览）" : " · 本期效果已生效");
+            View.confirm.interactable = true;
         }
         EventSystem.current.SetSelectedGameObject(null);
     }
@@ -121,7 +135,8 @@ public class JourneyEventPanel : MonoBehaviour
         for (int i = 0; i < 3; i++)
         {
             bool selected = director.SelectedIndex == i;
-            View.choices[i].selectedOutline.enabled = selected; View.choices[i].selectedMark.SetActive(selected);
+            View.choices[i].selectedOutline.enabled = selected;
+            if (View.choices[i].selectedMark != null) View.choices[i].selectedMark.SetActive(selected);
         }
         View.confirm.interactable = director.SelectedIndex >= 0;
         View.selection.text = director.SelectedIndex < 0 ? authoredSelection : "已选：" + director.Pending.snapshot.options[director.SelectedIndex].answer;
