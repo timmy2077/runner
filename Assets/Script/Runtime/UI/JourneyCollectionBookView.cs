@@ -63,6 +63,10 @@ public sealed class JourneyCollectionBookView : MonoBehaviour
     public Text detailDescription;
     public ScrollRect detailScroll;
 
+    [Header("立体卡片展示")]
+    [Tooltip("点击卡位时优先使用这个已制作的展示预制体；未绑定时保留原来的详情页。")]
+    public JourneyCardPreview3DView cardPreview3D;
+
     public bool HasBindings => screen != null && characterTab != null && bossTab != null
         && characterTabSelected != null && bossTabSelected != null
         && characterSpreads != null && characterSpreads.Length > 0 && Array.TrueForAll(characterSpreads, s => s != null)

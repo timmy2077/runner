@@ -32,6 +32,11 @@ public class PlayerController : MonoBehaviour
     [HideInInspector]
     public TextMeshProUGUI damageText, energyText, healthText;
     public bool IsGrounded { get; private set; }
+    // Expose the existing one-hit life and optional legacy protection without changing damage rules.
+    public int CurrentHealth => defeated || (Journey != null && (Journey.State == JourneyState.Dying || Journey.State == JourneyState.Dead)) ? 0 : 1 + (protectedOnce ? 1 : 0);
+    public int MaxHealth => maximumHealth;
+    int maximumHealth = 1;
+    bool defeated;
     public bool IsSliding { get; private set; }
     public LifeStageProfile Profile { get; private set; }
     public float CurrentSpeed => stopped || WaitingForBoss ? 0 : (sprinting ? EffectiveSprintSpeed : moveSpeed);
@@ -440,6 +445,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        defeated = true;
         if (Journey != null && Journey.IsStageScene)
             Journey.Die();
         else if (GameOverUI.Instance != null)
@@ -502,6 +508,7 @@ public class PlayerController : MonoBehaviour
     public void SetProtected(bool value)
     {
         protectedOnce = value;
+        maximumHealth = value ? 2 : 1;
         if (healthText != null)
             healthText.text = value ? "×2" : "×1";
     }

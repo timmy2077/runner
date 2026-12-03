@@ -8,7 +8,7 @@ public enum JourneyScreenId
 {
     MainMenu, SettingsPanel, StageIntroduction, GameHUD, PausePanel, ResumeCountdown,
     DeathPanel, StageTransition, EndingPanel, MemoryPanel, ChoiceHistoryPanel, LoadingPanel,
-    FlashcardCollection
+    FlashcardCollection, FirstJourneyIntroduction, NamingPanel, WelcomeLetterPanel
 }
 
 public enum JourneyUIAction

@@ -38,8 +38,15 @@ public static class JourneyUIPrefabBuilder
         foreach (JourneyScreenId id in Enum.GetValues(typeof(JourneyScreenId)))
         {
             var existing = AssetDatabase.LoadAssetAtPath<JourneyScreenView>(Folder + id + ".prefab");
-            if (existing == null) existing = CreateScreen(id);
-            if (catalog.Find(id) == null) screens.Add(existing);
+            if (existing == null && id == JourneyScreenId.FirstJourneyIntroduction)
+            {
+                JourneyFirstIntroductionTools.CreateMissingAndBind();
+                existing = AssetDatabase.LoadAssetAtPath<JourneyScreenView>(JourneyFirstIntroductionTools.PrefabPath);
+            }
+            else if (existing == null && (id == JourneyScreenId.NamingPanel || id == JourneyScreenId.WelcomeLetterPanel))
+                existing = JourneyBirthSequenceTools.CreateMissing(id);
+            else if (existing == null) existing = CreateScreen(id);
+            if (!screens.Exists(item => item != null && item.screen == id)) screens.Add(existing);
         }
         catalog.screens = screens.ToArray();
         if (catalog.flashcardItem == null)
@@ -49,7 +56,7 @@ public static class JourneyUIPrefabBuilder
         }
         EditorUtility.SetDirty(catalog);
         AssetDatabase.SaveAssets();
-        Debug.Log("UI PREFABS CREATED: 13 screens and one list item; existing assets preserved.");
+        Debug.Log("UI PREFABS CREATED: " + screens.Count + " screens and one list item; existing assets preserved.");
     }
 
     public static void BuildBatch()
@@ -78,12 +85,53 @@ public static class JourneyUIPrefabBuilder
                 root.gameObject.AddComponent<Image>().color = id == JourneyScreenId.FlashcardCollection ? Paper : new Color(.035f, .04f, .05f, .88f);
             view.safeArea = Stretch("SafeArea", root, id == JourneyScreenId.FlashcardCollection ? 26 : 16);
             view.safeArea.gameObject.AddComponent<JourneySafeArea>();
-            if (id == JourneyScreenId.GameHUD) BuildHUD(view);
+            if (id == JourneyScreenId.GameHUD) { BuildHUD(view); JourneyLevelHUDTools.AuthorMissing(view); }
             else if (id == JourneyScreenId.FlashcardCollection) BuildCollection(view);
+            else if (id == JourneyScreenId.StageIntroduction) BuildSimpleStageIntroduction(view);
             else BuildDialog(view);
             return Save(root, Folder + id + ".prefab").GetComponent<JourneyScreenView>();
         }
         finally { UnityEngine.Object.DestroyImmediate(root.gameObject); }
+    }
+
+    // Initial creation or explicit offline authoring only. Runtime fills these two TMP fields.
+    public static void BuildSimpleStageIntroduction(JourneyScreenView view)
+    {
+        var root = (RectTransform)view.transform;
+        root.localScale = Vector3.one;
+        var background = view.GetComponent<Image>();
+        background.sprite = null; background.color = new Color32(255,249,230,255); background.raycastTarget = true;
+        var scaler = view.GetComponent<CanvasScaler>();
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        scaler.referenceResolution = new Vector2(1280,720);
+        view.content = view.safeArea;
+        view.safeArea.anchorMin = Vector2.zero; view.safeArea.anchorMax = Vector2.one;
+        view.safeArea.offsetMin = new Vector2(32,32); view.safeArea.offsetMax = new Vector2(-32,-32);
+        if(view.title==null)view.title=Box("Title",view.safeArea).gameObject.AddComponent<Text>();
+        if(view.body==null)view.body=Box("Description",view.safeArea).gameObject.AddComponent<Text>();
+        var oldTitleParent = view.title.transform.parent;
+        view.title.transform.SetParent(view.safeArea,false);
+        view.title.name = "Title"; view.body.name = "Description";
+        if(oldTitleParent!=view.safeArea && oldTitleParent.childCount==0)
+            UnityEngine.Object.DestroyImmediate(oldTitleParent.gameObject);
+        var contentFit=view.body.GetComponent<ContentSizeFitter>();
+        if(contentFit!=null)UnityEngine.Object.DestroyImmediate(contentFit);
+        StageText(view.title,new Vector2(0,168),new Vector2(1020,88),56,JourneyUIFont.Bold,new Color32(185,133,75,255));
+        view.title.characterSpacing=5;
+        StageText(view.body,new Vector2(0,-48),new Vector2(1020,320),26,JourneyUIFont.Regular,new Color32(92,65,41,255));
+        view.body.lineSpacing=10;view.body.paragraphSpacing=8;
+        view.title.text="幼年期";
+        view.body.text="世界很大，你还很小。向着那束光，慢慢爬。\n遇到封住的路，可以停下，等一个间隙。";
+        view.bodyScroll=null;view.actions=new JourneyScreenView.ActionBinding[0];
+    }
+    static void StageText(Text text,Vector2 position,Vector2 size,int fontSize,TMP_FontAsset fontAsset,Color color)
+    {
+        var rect=text.rectTransform;rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,.5f);
+        rect.anchoredPosition=position;rect.sizeDelta=size;rect.localScale=Vector3.one;
+        text.font=fontAsset;text.fontSharedMaterial=fontAsset.material;text.fontStyle=FontStyles.Normal;
+        text.fontSize=fontSize;text.enableAutoSizing=false;text.color=color;text.alignment=TextAlignmentOptions.Center;
+        text.enableWordWrapping=true;text.overflowMode=TextOverflowModes.Overflow;
+        text.richText=false;text.extraPadding=true;text.raycastTarget=false;
     }
 
     static void BuildDialog(JourneyScreenView view)

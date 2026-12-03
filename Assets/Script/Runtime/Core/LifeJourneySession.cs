@@ -27,6 +27,8 @@ public class LifeJourneySession : MonoBehaviour
 
     float debugProgress;
     int restartStageToBegin = -1;
+    // Session-only presentation flags; never persisted as life progress or PlayerPrefs.
+    bool openingRequested, hasSeenOpening;
     public bool IsTestRun { get; private set; }
     float deathTimer;
     bool resuming;
@@ -100,6 +102,7 @@ public class LifeJourneySession : MonoBehaviour
         Events.Routes.ResetForStage();
         if (Profile == null)
         {
+            openingRequested = false;
             restartStageToBegin = -1;
             Run = null;
             IsTestRun = false;
@@ -128,7 +131,13 @@ public class LifeJourneySession : MonoBehaviour
         Encounter = encounterRoot.AddComponent<JourneyEncounterDirector>();
         Encounter.Initialize(this);
         // A restart keeps the completed loading frame until the new course is ready.
-        if (restartStageToBegin != StageIndex) UI.ShowIntroduction(Profile);
+        bool showOpening = StageIndex == 0 && openingRequested && !IsTestRun;
+        openingRequested = false;
+        if (showOpening)
+            UI.ShowFirstIntroduction(() => { hasSeenOpening = true; BeginBirthSequence(); });
+        else if (StageIndex == 0 && !IsTestRun && string.IsNullOrEmpty(Run.playerName))
+            BeginBirthSequence();
+        else if (restartStageToBegin != StageIndex) UI.ShowIntroduction(Profile);
     }
 
     static void HideLegacyInterface(Scene scene)
@@ -149,9 +158,11 @@ public class LifeJourneySession : MonoBehaviour
     {
         if (Settings == null)
             return;
-        // Wait for the new scene's Start callbacks to finish building the course
-        // and initializing player abilities, then begin a restart without another intro.
-        if (restartStageToBegin == StageIndex && State == JourneyState.Introduction && loading == null
+        // Wait for course/player Start initialization. An authored introduction with
+        // its start controls removed also proceeds here, instead of trapping the run.
+        bool introductionHasNoEntry = UI.CurrentView != null && UI.CurrentView.screen == JourneyScreenId.StageIntroduction
+            && !UI.HasStageIntroductionStartButton;
+        if ((restartStageToBegin == StageIndex || introductionHasNoEntry) && State == JourneyState.Introduction && loading == null
             && Course != null && PlayerController.Instance != null && PlayerController.Instance.Profile == Profile)
         {
             restartStageToBegin = -1;
@@ -227,7 +238,7 @@ public class LifeJourneySession : MonoBehaviour
 
     public void BeginStage()
     {
-        if (State != JourneyState.Introduction)
+        if (State != JourneyState.Introduction || UI.IsBirthSequencePresenting)
             return;
         SetState(JourneyState.Playing);
         UI.ShowHUD();
@@ -236,7 +247,8 @@ public class LifeJourneySession : MonoBehaviour
 
     public void NewJourney()
     {
-        if (loading != null) return;
+        if (loading != null || UI.IsOpeningIntroduction || UI.IsBirthSequence) return;
+        openingRequested = !hasSeenOpening || UI.RepeatFirstIntroduction;
         IsTestRun = false;
         restartStageToBegin = -1;
         debugProgress = 0;
@@ -247,21 +259,47 @@ public class LifeJourneySession : MonoBehaviour
     // Serialized legacy button adapters always start a new life.
     public void NewJourney(bool ignored) => NewJourney();
 
+    // Explicit editor/development preview; does not create or read a saved first-launch flag.
+    public void DebugPreviewFirstIntroduction()
+    {
+        if ((!Application.isEditor && !Debug.isDebugBuild) || loading != null) return;
+        if (UI.IsOpeningIntroduction)
+        {
+            UI.ShowFirstIntroduction(() => { hasSeenOpening = true; BeginBirthSequence(); });
+            return;
+        }
+        hasSeenOpening = false;
+        NewJourney();
+    }
+
     public void RestartCurrentStage()
     {
         if (!IsStageScene || !IsValidStage(StageIndex) || loading != null || State == JourneyState.Loading
             || State == JourneyState.Dying || State == JourneyState.Dead) return;
         int stage = StageIndex;
+        openingRequested = false;
         restartStageToBegin = stage;
         debugProgress = 0;
-        Run = new JourneyRunState { stageIndex = stage, routeSeed = NewRouteSeed(), completedStages = (1 << stage) - 1 };
+        Run = new JourneyRunState { playerName = Run != null ? Run.playerName : "", stageIndex = stage, routeSeed = NewRouteSeed(), completedStages = (1 << stage) - 1 };
         LoadStage(stage);
+    }
+
+    void BeginBirthSequence()
+    {
+        if (State != JourneyState.Introduction || Run == null) return;
+        UI.ShowNaming(name =>
+        {
+            if (State != JourneyState.Introduction || Run == null) return;
+            Run.playerName = name;
+            UI.ShowWelcomeLetter(name, BeginStage);
+        });
     }
 
     public bool DebugEnterStage(int stage, float progress = 0)
     {
         if ((!Application.isEditor && !Debug.isDebugBuild) || !IsValidStage(stage) || loading != null) return false;
         IsTestRun = true;
+        openingRequested = false;
         restartStageToBegin = -1;
         debugProgress = Mathf.Clamp(progress, 0, 0.99f);
         Run = new JourneyRunState { stageIndex = stage, routeSeed = NewRouteSeed(), completedStages = (1 << stage) - 1 };
@@ -400,6 +438,7 @@ public class LifeJourneySession : MonoBehaviour
         if (loading != null)
             return;
         CancelResumeCountdown();
+        openingRequested = false;
         Events.ClearRuntime();
         Run = null;
         UI.ClearHeldInput();

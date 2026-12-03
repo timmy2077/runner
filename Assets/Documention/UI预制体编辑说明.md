@@ -18,8 +18,8 @@
 | --- | --- |
 | 主菜单 | `MainMenu.prefab` |
 | 游戏设置 | `SettingsPanel.prefab`，按设置参考图制作的奶油金色面板 |
-| 时期开场 | `StageIntroduction.prefab` |
-| 游戏内 HUD、手机按钮和提示 | `GameHUD.prefab` |
+| 时期开场 | `StageIntroduction.prefab`；全屏米白底、暖赭金标题、深棕描述 |
+| 游戏内关卡 UI | `GameHUD.prefab`；顶部路线／剩余进度、右上设置、左下玩家与 Boss 双卡 |
 | 暂停 | `PausePanel.prefab` |
 | 继续倒计时 | `ResumeCountdown.prefab` |
 | 死亡 | `DeathPanel.prefab` |
@@ -34,6 +34,18 @@
 所有新资源和节点使用英文，游戏文字和本说明使用中文。F8 测试台按用户要求保留原实现。三选一 `EventChoicePanel.prefab` 保留用户此前的修改，未重新生成；该界面既有的缺失引用见《横屏三选一卡片界面说明》，不属于本次 13 个界面的验证通过范围。
 
 ## 常改的位置
+
+### 时期介绍（2026-12-03 简化）
+
+`StageIntroduction.prefab` 只保留一个全屏底图、一个标题和一个描述文本：
+
+- 根节点 `StageIntroduction` 的 Image：不透明米白底 #FFF9E6，可在 Inspector 中直接改颜色或指定 Sprite。没有半透明橙色横条。
+- `SafeArea/Title`：暖赭金 #B9854B，真实 MiSansBoldSDF，字号 56，居中排版。
+- `SafeArea/Description`：深棕 #5C4129，MiSansRegularSDF，字号 26，自动换行；字号、行距、矩形大小直接编辑此 TMP。
+
+标准 CanvasScaler 使用 Expand 与 1280×720 参考分辨率，背景全屏，安全区只限制文字。JourneyScreenView 的 title、body 保留原引用，content 指向 SafeArea；去掉失效的按钮绑定和正文自动高度组件。`JourneyUI.ShowIntroduction` 继续填写当前时期名称、介绍和能力说明，不覆盖字体、颜色或布局。当前页面不设置开始按钮，沿用现有会话自动进关逻辑；本次仅调整视觉与资产引用。
+
+首次创建缺失的时期介绍使用 `JourneyUIPrefabBuilder.BuildSimpleStageIntroduction`。已有预制体不会自动重建；`Tools/Restyle-StageIntroduction.cs` 仅供隔离工程显式迁移。Unity 编译及六时期×四画幅（1280×720、960×720、1760×720、694×432）实际文案渲染通过，文字无溢出／越界，运行时保留作者字号与颜色；134 个自有脚本索引／元数据审核通过。预览和原预制体备份在 `outputs/stage-introduction`。
 
 ### 主菜单
 
@@ -59,7 +71,33 @@
 
 `Content` 的 Layout Element 控制普通界面的宽高上限，默认 820 × 650；其 Vertical Layout Group 控制内边距、间距和排列。按钮自身 Layout Element 的 Preferred Height 控制高度，正文 ScrollRect 分配剩余空间，长文在框内滚动。父节点使用 Layout Group 时，优先在父布局或子项 Layout Element 修改尺寸；如要完全自由摆放，可停用对应布局组件后调整 RectTransform。
 
-`GameHUD` 内的 `SafeArea / Header` 是时期、进度和暂停区域；底部 `TouchControls` 下有 Stop、Jump、Sprint、Slide、SwitchLane 按钮。各时期根据能力显示相应按钮。停下、冲刺和滑铲使用 JourneyHoldButton，按下、抬起、移出和关闭界面均会正确释放输入。`NotificationArea / HazardArea / DemonArea` 分别用于回忆提示、危险提示和心魔状态。`FearShade` 是全屏气氛遮罩，色彩和透明度由 Image 编辑，游戏仅切换显示状态。
+2026-12-03 关卡 UI 改版：实际资产仍为 `GameHUD.prefab`，菜单 **浮生六阶 → 关卡UI → 打开关卡预制体** 可直接打开。只保留参考图中的设置按钮、两张角色卡、关卡进度路线、剩余关卡进度文本；双卡分别为玩家和本关 Boss。旧 Header、触摸按钮、提示文本与 FearShade 留在停用的 `SafeArea/LegacyControls` 中，原数据／按住事件引用保留，当前版本不显示这些旧控件。
+
+| 节点 | 编辑方式 |
+| --- | --- |
+| SafeArea/LevelHUDArtwork/LevelRoute | 顶部中央路线，深蓝绿色纯色底、城市剪影、暖金色线、15 个节点；RectTransform 调位置与尺寸 |
+| LevelRoute/PlayerMarker | 项目时期角色作进度标记；仅此节点的位置由实际进度在 RouteStart／RouteEnd 之间插值 |
+| LevelRoute/RemainingProgressTag/RemainingProgress | 下挂米色纸签，标准 TMP，显示“剩余进度 XX%” |
+| LevelHUDArtwork/SettingsButton | 右上暖赭金 #B9854B 双齿轮与白色外沿；标准 Button，绑定 Settings 动作 |
+| CharacterCards/PlayerCard | 左下玩家卡：项目角色头像、玩家名（未取名时为时期名）、当前／最大血量；绿色条表示血量，蓝绿色角标显示实际能量 |
+| CharacterCards/BossCard | 玩家卡右侧 Boss 卡：本关心魔名称、项目立绘、遭遇状态；配置战斗 Boss 时显示实际当前形态血量 |
+| 两张卡内 CardPlate / Inner / Portrait / NameTag | 白色圆角矩形外沿、米色圆角矩形内底、左上叠放头像、圆角矩形名称签；独立标准 Image 与 TMP |
+
+角色框按最新参考修正为简单圆角矩形，头像叠在左上角、探出底板；取消异形卡边、棋盘格和右上等级圆签。CardPlate 是白色标准 Image，子节点 Inner 是米色标准 Image；两层使用独立九宫格圆角 Sprite（RoundedCardOuter／RoundedCardInner），Image Type 为 Sliced。外圆角约 10、内圆角约 7 个设计单位，可在 Inspector 调整色彩、长宽和边框厚度，拉伸时保持圆角形状。旧 CheckerPatch／LevelBadge 如存在则停用。名称底签也使用 RoundedCardInner 九宫格 Sprite，纯色浅棕，无斜切边；底部角标图标改为米白单色护盾 ReferenceShield，数值绑定保持原样。底部蓝绿色角标与宽绿色血条独立，血量文本靠右置于血条上方。名称、血量、角标数值均为 TMP，不烘焙进底图。
+
+玩家血条已由原先误用的关卡进度改为真实血量。PlayerController 的 CurrentHealth／MaxHealth 映射已有规则：通常 1/1；已有 SetProtected(true) 为 2/2，受击消耗保护后 1/2，再受击死亡为 0/2。没有更改敌人伤害、关卡难度或把参考图 100/150 当成实际数值。走向保护仍按原 TryProtect 机制抵挡，不计入基础血量。能量角标读取原 PlayerController.energy；Boss 角标读取实际 Boss 当前血量，未配置战斗血量时显示“—”。
+
+新头像位于 LevelHUD/HeadInfancy～HeadOldAge，直接裁自项目六时期已有角色，主菜单原图保留；顶部进度标记继续使用原全身图。根节点 JourneyLevelHUDView 的 Player Card Portraits 单独绑定卡面头像，Stage Portraits 继续绑定路线标记。
+
+所有新底板、齿轮和卡片均为哑光纯色、清楚白色外沿，没有渐变、高光或反光。素材目录为 `Assets/Resources/JourneyUI/LevelHUD`；角色复用主菜单六时期素材，Boss 默认复用本关 JourneyDemonSettings 中的 Sprite，有战斗形态时优先使用当前形态立绘。根节点 `JourneyLevelHUDView` 的 Stage Portraits、Boss Portraits 可在 Inspector 分时期指定卡面。没有心魔的幼年／老年显示“本关无心魔／安心向前”，不虚构敌人血量。原有跑图挑战显示“尚未登场／遭遇中／已通过”，只有实际战斗 Boss 才显示血量数值。
+
+CanvasScaler 使用 1280×720 与 Expand，SafeArea 处理安全区；HUD 本身透明，不包含场景背景。设置从游戏中打开时暂停，右上关闭后经过原三秒倒计时返回关卡；从主菜单打开仍返回主菜单，从暂停页打开则返回暂停页。运行时只刷新动态文字、立绘、进度值和路线标记，不创建或重排 UI。
+
+`JourneyLevelHUDTools.AuthorMissing` 只供首次创建缺失 UI 或显式隔离迁移；已有 JourneyLevelHUDView 时直接保留。RestyleReferenceCards 仅供本次显式离线修改，后续打开／导入／Play 不调用。`Tools/Build-LevelHUDArt.py` 与 `Build-LevelHUDCardArt.py` 仅创建缺失的分层 Sprite 和项目头像裁切；`Tools/Validate-LevelHUD.cs -referenceCards` 在隔离工程迁移并检查真实目录引用、六时期四画幅、进度边界、血量受击变化、设置暂停／返回和重复创建保护。预览背景只用于 outputs 下截图，不安装进 HUD 预制体。
+
+本次验收：LEVEL HUD VALIDATION PASSED。六时期在 960×720、1280×720、1760×720、694×432 下共 24 张卡面截图，另有 0／36／100% 进度预览；可见 TMP 无溢出、布局无越界，玩家取名数据与时期切换正确，无心魔时期有明确文案。主菜单设置返回、游戏设置暂停／关闭／三秒倒计时恢复，以及暂停页设置返回均通过。136 个自有脚本元数据／索引审核通过，保留原有 45 个脚本 GUID。安装前核对源预制体哈希，原 GameHUD 备份在 outputs/level-hud/GameHUD.before-level-ui.prefab。
+
+圆角矩形卡框与真实血量修正已安装至同一 GameHUD，原 GUID 不变。隔离验证通过实际 HitHazard 的 2/2→1/2→0/2、六时期四画幅和设置恢复流程；最新截图、报告及本次安装前备份位于 outputs/level-hud-rectangle-cards。
 
 暂停界面 `PausePanel.prefab` 已按六点蓝图调整为与设置页一致的奶油色底板、暖赭金标题及按钮。可见内容为 `SafeArea / PauseArtwork`，设计尺寸 820 × 484；`TitleBackground / Title` 为“暂停”，`PauseBadge` 为双竖线暂停徽章。`StageTimeline` 内 `Stage01`～`Stage06` 是六个独立时期节点，各自包含 `Football`（用户提供的足球透明图片）与 `StageLabel`（幼年、童年、少年、青年、中年、老年）。`TrackOutline`、`TrackHighlight` 为独立连接线，可直接修改位置、颜色和宽度。足球与标签当前用于静态展示，不提供时期跳转或进度高亮。
 
@@ -160,3 +198,5 @@ powershell -ExecutionPolicy Bypass -File outputs/character-clarity/run-qa.ps1 -U
 ## 2026-12-02 功能接入
 
 现有 LoadingPanel、SettingsPanel、PausePanel、StageTransition、EventChoicePanel、CollectionBook 已按当前节点接入功能；主菜单与阶段介绍的流程问题同步修复。新增可编辑说明与卡片详情层，运行时不重建布局。具体功能、2 秒加载与 0.2 秒人物轮播、尚未配置的翻译／联系方式，以及 Inspector 字段见 [UI功能接入与加载动画](UI功能接入与加载动画.md)。
+
+2026-12-03 圆角与护盾细修：底板外沿／米色内底及名称底签均为圆角矩形，玩家和 Boss 的水滴替换为单色护盾；预览与本次备份位于 outputs/level-hud-rounded-cards。

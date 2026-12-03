@@ -127,10 +127,16 @@ public class JourneyFlashcardPanel : MonoBehaviour
         if (View == null || !View.gameObject.activeSelf) return;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
+            if (View.book != null && View.book.cardPreview3D != null && View.book.cardPreview3D.IsOpen)
+            {
+                ShowBookIndex();
+                return;
+            }
             if (View.book != null && View.book.HasBindings && View.book.detail.activeSelf) ShowBookIndex();
             else Close();
         }
         if (View.book != null && View.book.HasBindings && !View.book.detail.activeSelf
+            && (View.book.cardPreview3D == null || !View.book.cardPreview3D.IsOpen)
             && (View.book.opening == null || View.book.opening.IsOpen))
         {
             if (Input.GetKeyDown(KeyCode.LeftArrow)) TurnBookPage(-1);
@@ -154,21 +160,21 @@ public class JourneyFlashcardPanel : MonoBehaviour
                 if (demon != null)
                     data.Add(new BookEntry { title = demon.title, stage = groupStage, portrait = demon.sprite,
                         description = demon.introduction + "\n\n" + demon.resolution, quote = demon.resolution, tint = demon.tint,
-                        hint = "走过" + BookStageTitle(group.stage) + "的 Boss 挑战后，收录这段相遇。",
-                        unlocked = JourneyFlashcardCollection.Data.Contains("boss_" + (int)group.stage) });
+                        hint = "走过" + BookStageTitle(groupStage) + "的 Boss 挑战后，收录这段相遇。",
+                        unlocked = JourneyFlashcardCollection.Data.Contains("boss_" + (int)groupStage) });
             }
             else
             {
                 foreach (var baseCard in View.book.baseCards ?? new JourneyCollectionBookView.BaseCard[0])
                     if (baseCard != null && baseCard.stage == groupStage)
-                        data.Add(new BookEntry { title = baseCard.title, stage = group.stage, portrait = baseCard.portrait,
-                            description = baseCard.description, quote = baseCard.description, hint = "走进" + BookStageTitle(group.stage) + "，收录这一时期的自己。",
-                            unlocked = JourneyFlashcardCollection.Data.Contains("stage_" + (int)group.stage) });
+                        data.Add(new BookEntry { title = baseCard.title, stage = groupStage, portrait = baseCard.portrait,
+                            description = baseCard.description, quote = baseCard.description, hint = "走进" + BookStageTitle(groupStage) + "，收录这一时期的自己。",
+                            unlocked = JourneyFlashcardCollection.Data.Contains("stage_" + (int)groupStage) });
                 foreach (var route in routes.Settings.routes ?? new JourneyRouteDefinition[0])
                     if (route != null && route.stage == groupStage)
                         data.Add(new BookEntry { title = route.cardTitle, stage = route.stage, portrait = route.characterSprite,
                             description = route.description + "\n\n" + route.cardQuote, quote = route.cardQuote,
-                            hint = "在" + BookStageTitle(group.stage) + "第二次抉择中选择“" + route.title + "”后收录。",
+                            hint = "在" + BookStageTitle(groupStage) + "第二次抉择中选择“" + route.title + "”后收录。",
                             unlocked = JourneyFlashcardCollection.Data.Contains(route.routeId) });
             }
             for (int i = 0; i < group.slots.Length; i++)
@@ -206,6 +212,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
     void ShowBookIndex()
     {
         var book = View.book;
+        if (book.cardPreview3D != null) book.cardPreview3D.Hide();
         book.detail.SetActive(false); book.navigation.SetActive(true);
         book.characterTabSelected.SetActive(bookTab == 0); book.bossTabSelected.SetActive(bookTab == 1);
         if (book.characterIcon != null) book.characterIcon.sprite = bookTab == 0 ? book.characterSelectedSprite : book.characterUnselectedSprite;
@@ -227,6 +234,16 @@ public class JourneyFlashcardPanel : MonoBehaviour
     {
         if (!bookEntries.TryGetValue(slot, out var entry)) return;
         var book = View.book;
+        if (book.cardPreview3D != null)
+        {
+            book.detail.SetActive(false);
+            book.navigation.SetActive(false);
+            book.cardPreview3D.Show(slot.card, entry.unlocked,
+                entry.unlocked ? entry.title : "尚未收录的" + (bookTab == 0 ? "人物" : "Boss"),
+                BookStageTitle(entry.stage) + "\n\n" + entry.description,
+                BookStageTitle(entry.stage) + "\n\n" + entry.hint, ShowBookIndex);
+            return;
+        }
         foreach (var spread in book.characterSpreads) spread.SetActive(false);
         foreach (var spread in book.bossSpreads) spread.SetActive(false);
         book.navigation.SetActive(false); book.detail.SetActive(true);
@@ -257,7 +274,12 @@ public class JourneyFlashcardPanel : MonoBehaviour
     }
 
     void Close() { Hide(); onClose?.Invoke(); }
-    public void Hide() { if (View != null) View.gameObject.SetActive(false); }
+    public void Hide()
+    {
+        if (View == null) return;
+        if (View.book != null && View.book.cardPreview3D != null) View.book.cardPreview3D.Hide();
+        View.gameObject.SetActive(false);
+    }
     public static string StageTitle(LifeStage stage)
     {
         switch (stage)

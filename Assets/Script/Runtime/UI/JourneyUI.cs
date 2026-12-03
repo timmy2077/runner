@@ -15,6 +15,7 @@ public class JourneyUI : MonoBehaviour
     readonly Dictionary<JourneyScreenId, JourneyScreenView> views = new Dictionary<JourneyScreenId, JourneyScreenView>();
     LifeJourneySession journey;
     Action onBack;
+    Action settingsReturn;
     int memoryStage, historyIndex;
     float messageUntil, hazardUntil;
     bool countingDown;
@@ -84,11 +85,28 @@ public class JourneyUI : MonoBehaviour
         hud.demon.text = journey.EncounterActive && journey.Boss != null ? "心魔 · " + journey.Boss.Definition.title + "    " + journey.Boss.Status : "";
         bool fear = journey.EncounterActive && (journey.Profile.demon == MindDemon.Fear || journey.Profile.demon == MindDemon.Confusion);
         hud.fearShade.gameObject.SetActive(fear);
+        hud.GetComponent<JourneyLevelHUDView>()?.Refresh(journey);
     }
 
     public void ShowMenu() => Open(JourneyScreenId.MainMenu);
     public void ConfirmNewJourney(bool ignored = false) => journey.NewJourney();
-    public void ShowSettings() => Open(JourneyScreenId.SettingsPanel);
+    public void ShowSettings()
+    {
+        if (journey != null && journey.State == JourneyState.Playing)
+        {
+            journey.TogglePause();
+            settingsReturn = journey.Resume;
+        }
+        else if (CurrentView != null && CurrentView.screen == JourneyScreenId.PausePanel) settingsReturn = ShowPause;
+        else settingsReturn = ShowMenu;
+        Open(JourneyScreenId.SettingsPanel);
+    }
+    void CloseSettings()
+    {
+        var callback = settingsReturn ?? ShowMenu;
+        settingsReturn = null;
+        callback();
+    }
 
     public void ShowIntroduction(LifeStageProfile profile)
     {
@@ -101,6 +119,47 @@ public class JourneyUI : MonoBehaviour
         view.body.text = profile.introduction + change + "\n\n" + profile.Controls;
     }
 
+    public bool IsOpeningIntroduction => CurrentView != null
+        && CurrentView.screen == JourneyScreenId.FirstJourneyIntroduction
+        && CurrentView.GetComponent<JourneyFirstIntroductionView>()?.IsPresenting == true;
+
+    public bool RepeatFirstIntroduction => GetView(JourneyScreenId.FirstJourneyIntroduction)
+        ?.GetComponent<JourneyFirstIntroductionView>()?.playOnEveryNewLife == true;
+
+    public bool HasStageIntroductionStartButton
+    {
+        get
+        {
+            var button = GetView(JourneyScreenId.StageIntroduction)?.Find(JourneyUIAction.RestartStage)?.button;
+            return button != null && button.isActiveAndEnabled;
+        }
+    }
+
+    public void ShowFirstIntroduction(Action completed)
+    {
+        var opening = GetView(JourneyScreenId.FirstJourneyIntroduction)?.GetComponent<JourneyFirstIntroductionView>();
+        if (opening == null) { completed?.Invoke(); return; }
+        Open(JourneyScreenId.FirstJourneyIntroduction);
+        opening.Play(completed);
+    }
+
+    public bool IsBirthSequence => CurrentView != null && CurrentView.gameObject.activeSelf
+        && (CurrentView.screen == JourneyScreenId.NamingPanel || CurrentView.screen == JourneyScreenId.WelcomeLetterPanel);
+
+    public bool IsBirthSequencePresenting => IsBirthSequence &&
+        ((CurrentView.GetComponent<JourneyNamingView>()?.IsPresenting ?? false)
+        || (CurrentView.GetComponent<JourneyWelcomeLetterView>()?.IsPresenting ?? false));
+
+    public void ShowNaming(Action<string> confirmed)
+    {
+        Open(JourneyScreenId.NamingPanel).GetComponent<JourneyNamingView>().Present(confirmed);
+    }
+
+    public void ShowWelcomeLetter(string playerName, Action completed)
+    {
+        Open(JourneyScreenId.WelcomeLetterPanel).GetComponent<JourneyWelcomeLetterView>().Present(playerName, completed);
+    }
+
     public void ShowHUD()
     {
         var view = Open(JourneyScreenId.GameHUD);
@@ -110,6 +169,7 @@ public class JourneyUI : MonoBehaviour
         SetActionVisible(view, JourneyUIAction.Sprint, player != null ? player.CanSprint : journey.Profile.canSprint);
         SetActionVisible(view, JourneyUIAction.Slide, player != null ? player.CanSlide : journey.Profile.canSlide);
         view.touchControls.SetActive(Application.isMobilePlatform || journey.Settings.showTouchControls);
+        view.GetComponent<JourneyLevelHUDView>()?.Refresh(journey);
     }
 
     public void ShowDeath(string text)
@@ -247,7 +307,7 @@ public class JourneyUI : MonoBehaviour
             case JourneyUIAction.CloseAbout: if (CurrentView.aboutPanel != null) CurrentView.aboutPanel.SetActive(false); break;
             case JourneyUIAction.ToggleSound: SetVolume(Volume > 0 ? 0 : audibleVolume); break;
             case JourneyUIAction.Quit: Application.Quit(); break;
-            case JourneyUIAction.Back: if (CurrentView.screen == JourneyScreenId.SettingsPanel) ShowMenu(); else onBack?.Invoke(); break;
+            case JourneyUIAction.Back: if (CurrentView.screen == JourneyScreenId.SettingsPanel) CloseSettings(); else onBack?.Invoke(); break;
             case JourneyUIAction.RestartStage:
                 if (CurrentView != null && CurrentView.screen == JourneyScreenId.StageIntroduction) journey.BeginStage();
                 else journey.RestartCurrentStage();

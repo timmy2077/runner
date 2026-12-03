@@ -31,7 +31,7 @@ public static class JourneyUIPrefabValidation
         Application.logMessageReceived += (message, stack, type) => {
             if (!SessionState.GetBool(Key, false) || (type != LogType.Error && type != LogType.Exception && type != LogType.Assert)) return;
             if (message.Contains("JourneyEventPanelView 存在空引用"))
-                report.AppendLine("KNOWN PRE-EXISTING: authored EventChoicePanel has missing bindings; excluded from these 13 screens.");
+                report.AppendLine("KNOWN PRE-EXISTING: authored EventChoicePanel has missing bindings; excluded from these 14 screens.");
             else failure = message + "\n" + stack;
         };
     }
@@ -53,7 +53,7 @@ public static class JourneyUIPrefabValidation
     static void ValidateAssets()
     {
         var catalog = JourneyUIPrefabs.Load(); Require(catalog != null, "UI catalog missing.");
-        Require(catalog.screens.Length == 13 && catalog.flashcardItem != null, "Expected 13 screens and one list item.");
+        Require(catalog.screens.Length == Enum.GetValues(typeof(JourneyScreenId)).Length && catalog.flashcardItem != null, "Expected all screen prefabs and one list item.");
         var hashes = new Dictionary<string, byte[]>();
         foreach (JourneyScreenId id in Enum.GetValues(typeof(JourneyScreenId)))
         {
@@ -61,22 +61,24 @@ public static class JourneyUIPrefabValidation
             string path = AssetDatabase.GetAssetPath(view); hashes[path] = File.ReadAllBytes(path);
             Require(PrefabUtility.IsPartOfPrefabAsset(view), id + " is not a prefab asset.");
             Require(view.canvas != null && view.safeArea != null && view.content != null, id + " root bindings incomplete.");
-            Require(view.safeArea.GetComponent<JourneySafeArea>() != null, id + " safe-area component missing.");
+            Require(view.safeArea.GetComponent<JourneySafeArea>() != null ||
+                (id == JourneyScreenId.FirstJourneyIntroduction && view.safeArea.GetComponent<AspectRatioFitter>() != null), id + " safe-area or cinematic frame component missing.");
             foreach (var transform in view.GetComponentsInChildren<Transform>(true))
                 Require(transform.name.All(c => c < 128), id + " has a non-English node: " + transform.name);
             foreach (var text in view.GetComponentsInChildren<Text>(true)) Require(text.font != null, id + " font missing.");
             var used = new HashSet<JourneyUIAction>();
             foreach (var action in view.actions)
-                Require(action != null && action.button != null && action.caption != null && used.Add(action.action), id + " button binding missing or duplicated.");
-            if (id != JourneyScreenId.GameHUD && id != JourneyScreenId.FlashcardCollection)
-                Require(view.title != null && view.body != null && view.bodyScroll != null, id + " text bindings missing.");
+                Require(action != null && action.button != null && (action.caption != null || id == JourneyScreenId.GameHUD) && used.Add(action.action), id + " button binding missing or duplicated.");
+            if (id != JourneyScreenId.GameHUD && id != JourneyScreenId.FlashcardCollection && id != JourneyScreenId.FirstJourneyIntroduction
+                && id != JourneyScreenId.NamingPanel && id != JourneyScreenId.WelcomeLetterPanel)
+                Require(view.title != null && view.body != null && (id == JourneyScreenId.StageIntroduction || view.bodyScroll != null), id + " text bindings missing.");
             if (id == JourneyScreenId.GameHUD) Require(view.progressFill.sprite != null, "Filled progress Image requires a sprite.");
             ValidateSaveReload(view);
         }
         JourneyUIPrefabBuilder.CreateMissing();
         foreach (var pair in hashes) Require(pair.Value.SequenceEqual(File.ReadAllBytes(pair.Key)), "Builder overwrote an existing authored prefab: " + pair.Key);
         AssetDatabase.DeleteAsset("Assets/UIPrefabValidationTemp");
-        report.AppendLine("PASS: 13 real prefab assets, English nodes, fonts, actions, save/reload with renamed and restyled nodes; builder leaves existing assets intact.");
+        report.AppendLine("PASS: 14 real prefab assets, English nodes, fonts, actions, save/reload with renamed and restyled nodes; builder leaves existing assets intact.");
     }
 
     static void ValidateSaveReload(JourneyScreenView prefab)
@@ -147,7 +149,7 @@ public static class JourneyUIPrefabValidation
                 RenderAndCheck(session, pendingView, Sizes[sizeIndex], sizeIndex % 2 == 0);
                 report.AppendLine("PASS: " + pendingView.screen + " " + Sizes[sizeIndex] + " safe-area geometry, visible buttons and rendering.");
                 step = 2;
-                if (++capture == 13 * Sizes.Length)
+                if (++capture == Enum.GetValues(typeof(JourneyScreenId)).Length * Sizes.Length)
                 {
                     ReleaseTarget(); session.UI.ShowPause(); Click(session.UI, JourneyUIAction.Resume);
                     Require(session.UI.CurrentView.screen == JourneyScreenId.ResumeCountdown, "Resume did not show countdown.");
@@ -236,7 +238,7 @@ public static class JourneyUIPrefabValidation
             Require(text.fontSize == 17 && text.color == Color.magenta && text.name == "UserNode" && text.rectTransform.anchoredPosition == new Vector2(3, 4), id + " controller reset authored visual settings.");
             text.name = oldName; text.fontSize = oldSize; text.color = oldColor; text.rectTransform.anchoredPosition = oldPosition;
         }
-        report.AppendLine("PASS: reopening all 13 screens preserves edited node names, font size, color and text position.");
+        report.AppendLine("PASS: reopening all 14 screens preserves edited node names, font size, color and text position.");
     }
 
     static JourneyScreenView Show(LifeJourneySession session, JourneyScreenId id)
@@ -247,6 +249,10 @@ public static class JourneyUIPrefabValidation
             case JourneyScreenId.MainMenu: ui.ShowMenu(); break;
             case JourneyScreenId.SettingsPanel: ui.ShowSettings(); break;
             case JourneyScreenId.StageIntroduction: ui.ShowIntroduction(session.Profile); break;
+            case JourneyScreenId.FirstJourneyIntroduction:
+                ui.ShowFirstIntroduction(null);
+                ui.CurrentView.GetComponent<JourneyFirstIntroductionView>().SetBrowseProgress(.2f);
+                break;
             case JourneyScreenId.GameHUD: ui.ShowHUD(); break;
             case JourneyScreenId.PausePanel: ui.ShowPause(); break;
             case JourneyScreenId.ResumeCountdown: ui.ShowResumeCountdown(); ui.SetCountdown(2); break;

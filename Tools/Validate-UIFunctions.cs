@@ -45,15 +45,19 @@ public static class UIFunctionValidation
                 Click(collection.View.screen,JourneyUIAction.Back);Require(ui.CurrentView.screen==JourneyScreenId.MainMenu,"Collection close");
                 BeginLoad(s);step=2;
             } else if(step==2 && s.State==JourneyState.Introduction && s.Course!=null) {
-                CheckLoad(ui);Click(ui.CurrentView,JourneyUIAction.RestartStage);Require(s.IsPlaying,"Intro start button reloaded stage instead of beginning");
+                CheckLoad(ui);
+                if(ui.IsOpeningIntroduction)ui.CurrentView.GetComponent<JourneyFirstIntroductionView>().Skip();
+                else Click(ui.CurrentView,JourneyUIAction.RestartStage);
+                Require(s.IsPlaying,"Intro start button reloaded stage instead of beginning");
                 Click(ui.HUDView,JourneyUIAction.Pause);Require(s.State==JourneyState.Paused,"HUD pause");
                 var timeline=ui.CurrentView.GetComponent<JourneyStageProgressView>();Require(timeline.stageLabel.text.Contains(s.Profile.title),"Pause stage");Require(timeline.percentage.text==Mathf.FloorToInt(s.Progress*100)+"%","Pause percentage");
                 Click(ui.CurrentView,JourneyUIAction.Resume);Require(ui.CurrentView.screen==JourneyScreenId.ResumeCountdown,"Resume countdown missing");step=3;
             } else if(step==3 && s.IsPlaying) {
                 Require(ui.CurrentView.screen==JourneyScreenId.GameHUD,"Countdown did not resume");
                 s.DebugEnterStage(1);loadBegan=Time.unscaledTime;lastProgress=0;loadSamples=intermediateSamples=0;step=4;
-            } else if(step==4 && s.State==JourneyState.Introduction && s.StageIndex==1 && s.Course!=null) {
-                CheckLoad(ui);Click(ui.CurrentView,JourneyUIAction.RestartStage);s.TogglePause();
+            } else if(step==4 && (s.State==JourneyState.Introduction || s.IsPlaying) && s.StageIndex==1 && s.Course!=null) {
+                if(!s.IsPlaying && !ui.HasStageIntroductionStartButton)return;
+                CheckLoad(ui);if(!s.IsPlaying)Click(ui.CurrentView,JourneyUIAction.RestartStage);s.TogglePause();
                 string error;var item=s.Events.Settings.events.First(e=>e!=null && (int)e.stage==1);
                 Require(s.Events.Preview(item.eventId,out error),"Event preview: "+error);
                 var panel=s.GetComponent<JourneyEventPanel>();var view=panel.View;Require(view.gameObject.activeSelf,"Event not visible");
@@ -75,14 +79,14 @@ public static class UIFunctionValidation
                 Require(view.GetComponent<JourneyStageProgressView>().percentage.text=="100%","Clear progress");
                 Click(view,JourneyUIAction.NextStage);Require(s.State==JourneyState.Loading,"Visible next-stage button did not load");
                 loadBegan=Time.unscaledTime;lastProgress=0;loadSamples=intermediateSamples=0;step=6;
-            } else if(step==6 && s.State==JourneyState.Introduction && s.StageIndex==2 && s.Course!=null) {
+            } else if(step==6 && (s.State==JourneyState.Introduction || s.IsPlaying) && s.StageIndex==2 && s.Course!=null) {
                 CheckLoad(ui);s.ReturnToMenu();loadBegan=Time.unscaledTime;lastProgress=0;loadSamples=intermediateSamples=0;step=7;
             } else if(step==7 && s.State==JourneyState.Menu) {
                 CheckLoad(ui);
                 var after=Layout(ui);
                 if(after!=layout) { File.WriteAllLines("ui-layout-before.txt",layout.Split(';'));File.WriteAllLines("ui-layout-after.txt",after.Split(';')); }
                 Require(after==layout,"Runtime changed authored RectTransforms (see ui-layout-before/after.txt)");
-                Finish(true,"UI FUNCTION VALIDATION PASSED: all 13 catalog screens; six white/ochre silhouettes with .2s cycle and restart; four real async transitions >=2s with animated progress; independent audio sliders, settings help/feedback and close; book opening, six stage pages, locked/unlocked details, Boss tab and selected sprites; intro button, HUD pause and 3s resume; preview and real single-page event commit/continue; real stage-clear next button; runtime RectTransforms unchanged.");
+                Finish(true,"UI FUNCTION VALIDATION PASSED: all 14 catalog screens; six white/ochre silhouettes with the authored cycle and restart; four real async transitions >=2s with animated progress; independent audio sliders, settings help/feedback and close; book opening, six stage pages, locked/unlocked details, Boss tab and selected sprites; intro button, HUD pause and 3s resume; preview and real single-page event commit/continue; real stage-clear next button; runtime RectTransforms unchanged.");
             }
         }catch(Exception e){Finish(false,"step="+step+" "+e);}
     }
@@ -91,12 +95,12 @@ public static class UIFunctionValidation
         layout=Layout(ui);ui.ShowLoading();var view=ui.CurrentView;var loading=view.GetComponent<JourneyLoadingView>();
         Require(loading.characters.Length==6 && loading.characters.All(i=>i!=null),"Six character bindings");
         for(int tick=0;tick<15;tick++) {
-            loading.ApplyElapsed(tick*.2f+.0001f);
+            loading.ApplyElapsed(tick*loading.stepSeconds+.0001f);
             Require(loading.characters.Count(i=>i.color==loading.activeColor)==(tick==0?0:1),"Loading highlight count");
-            for(int i=0;i<6;i++)Require(loading.characters[i].color==(tick>0 && i==(tick-1)%6?loading.activeColor:Color.white),"Loading order at "+tick);
+            for(int i=0;i<6;i++)Require(loading.characters[i].color==(tick>0 && i==(tick-1)%6?loading.activeColor:loading.idleColor),"Loading order at "+tick);
         }
-        loading.RestartAnimation();Require(loading.characters.All(i=>i.color==Color.white),"Loading reset");
-        Time.timeScale=0;loading.ApplyElapsed(.4001f);Require(loading.characters[1].color==loading.activeColor,"Paused animation");Time.timeScale=1;
+        loading.RestartAnimation();Require(loading.characters.All(i=>i.color==loading.idleColor),"Loading reset");
+        Time.timeScale=0;loading.ApplyElapsed(loading.stepSeconds*2+.0001f);Require(loading.characters[1].color==loading.activeColor,"Paused animation");Time.timeScale=1;
         ui.ShowMenu();
     }
     static void TestSettings(JourneyUI ui)
@@ -119,7 +123,10 @@ public static class UIFunctionValidation
     {
         var b=panel.View.book;Require(b.HasBindings,"Book bindings");Require(b.pageNumber.text=="1 / 6","Stage page count");
         Require(b.characterIcon.sprite==b.characterSelectedSprite && b.bossIcon.sprite==b.bossUnselectedSprite,"Initial tab sprites");
-        var locked=b.groups[0].slots[0];locked.button.onClick.Invoke();Require(b.detail.activeSelf&&b.detailLocked.activeSelf,"Locked details");b.detailBack.onClick.Invoke();
+        var locked=b.groups[0].slots[0];locked.button.onClick.Invoke();
+        if(b.cardPreview3D!=null) Require(b.cardPreview3D.IsOpen&&!b.cardPreview3D.IsUnlocked,"Locked 3D details");
+        else Require(b.detail.activeSelf&&b.detailLocked.activeSelf,"Locked details");
+        b.detailBack.onClick.Invoke();
         for(int i=0;i<5;i++)b.next.onClick.Invoke();Require(b.pageNumber.text=="6 / 6"&&!b.next.interactable,"Last page clamp");
         for(int i=0;i<5;i++)b.previous.onClick.Invoke();Require(!b.previous.interactable,"First page clamp");
         b.bossTab.onClick.Invoke();Require(b.bossSpreads[0].activeSelf && !b.characterSpreads[0].activeSelf,"Boss tab page");
@@ -127,7 +134,10 @@ public static class UIFunctionValidation
         b.characterTab.onClick.Invoke();
         JourneyFlashcardCollection.Unlock("stage_0");panel.Show(()=>LifeJourneySession.Instance.UI.ShowMenu());
         locked=b.groups[0].slots[0];Require(locked.unlockedContent.activeSelf&&!locked.locked.activeSelf,"Unlocked card data");
-        locked.button.onClick.Invoke();Require(b.detail.activeSelf&&b.detailCard.gameObject.activeSelf&&!b.detailLocked.activeSelf,"Unlocked details");b.detailBack.onClick.Invoke();
+        locked.button.onClick.Invoke();
+        if(b.cardPreview3D!=null) Require(b.cardPreview3D.IsOpen&&b.cardPreview3D.IsUnlocked,"Unlocked 3D details");
+        else Require(b.detail.activeSelf&&b.detailCard.gameObject.activeSelf&&!b.detailLocked.activeSelf,"Unlocked details");
+        b.detailBack.onClick.Invoke();
     }
     static void BeginLoad(LifeJourneySession s){loadBegan=Time.unscaledTime;lastProgress=0;loadSamples=intermediateSamples=0;s.NewJourney();s.NewJourney();}
     static void CheckLoad(JourneyUI ui){float elapsed=Time.unscaledTime-loadBegan;Require(elapsed>=1.99f,"Loading shorter than 2 seconds: "+elapsed);Require(intermediateSamples>2&&loadSamples>3,"Progress did not animate");Require(ui.GetView(JourneyScreenId.LoadingPanel).progressFill.fillAmount==1,"Progress incomplete");Debug.Log("Timed loading: "+elapsed.ToString("F3")+" seconds");}

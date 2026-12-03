@@ -4,6 +4,7 @@ using System;
 public class JourneyRunState
 {
     public int stageIndex;
+    public string playerName = "";
     public int completedStages;
     public int memoryMask;
     public int demonMask;
