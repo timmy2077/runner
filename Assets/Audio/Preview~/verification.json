@@ -1,0 +1,32 @@
+{
+  "audio_count": 97,
+  "cc0_derived_count": 64,
+  "synthesized_count": 33,
+  "wav_format": "44100 Hz / PCM16 / mono",
+  "used_source_packs": [
+    "impact-sounds",
+    "interface-sounds",
+    "rpg-audio"
+  ],
+  "all_decode": true,
+  "all_peaks_below_0_99": true,
+  "game_events_bound": true,
+  "categories": {
+    "01_Footsteps": 26,
+    "02_Player": 14,
+    "03_Boss": 14,
+    "04_ChoiceCards": 8,
+    "05_UI": 11,
+    "06_PaperBook": 15,
+    "07_Journey": 3,
+    "08_Ambience_Drafts": 6
+  },
+  "last_revision": "20261205-charge-trim05",
+  "changed_keys": [
+    "Attack_Warning"
+  ],
+  "unchanged_audio_count": 96,
+  "all_meta_preserved": true,
+  "exact_prefix_frames": 88200,
+  "integration": "完整97项已注册 JourneyAudioSettings，已接入角色/Boss/抉择/UI/书信主要事件；未使用项保留可配置，环境草案默认关闭。"
+}

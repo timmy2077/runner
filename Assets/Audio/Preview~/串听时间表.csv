@@ -1,0 +1,24 @@
+﻿start_seconds,label,key
+0.0,按钮点击,UI_Click
+0.66,图鉴开书,Book_Open
+1.46,图鉴翻页 1,Book_Page_01
+2.88,点击封蜡候选,GiftSeal_Break
+3.66,起跳咻声,Jump
+4.57,二段跳轻风,DoubleJump
+5.46,冲刺起势,Sprint_Start
+6.53,滑铲布料摩擦,Slide
+7.74,木地板脚步 1,Footstep_Wood_01
+8.64,土路脚步候选 1,Footstep_Dirt_01
+10.11,沥青脚步候选 1,Footstep_Asphalt_01
+10.87,幼儿爬行触地候选 1,Infant_Crawl_01
+11.62,老人拐杖落地候选 1,Elder_Cane_01
+12.56,Boss攻击预警·连续蓄力前2秒,Attack_Warning
+15.21,幽灵入场,Ghost_Enter
+16.96,水弹蓄力,Water_Charge
+18.26,水弹发射,Water_Shot
+19.1,水弹破裂水花,Water_Splash
+20.11,幽灵消散退场,Ghost_Leave
+21.61,确认抉择,Choice_Confirm
+22.8,首次收录闪卡,Flashcard_New
+24.21,时期完成短提示,Stage_Complete
+25.9,重生提示,Rebirth

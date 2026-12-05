@@ -66,6 +66,7 @@ public static class LevelHUDValidation
                 s.Run.playerName="林小满";
                 s.TogglePause();ui.ShowHUD();
                 var property=typeof(LifeJourneySession).GetProperty("Progress");
+                var markerPosition=hud.routeMarker.localPosition;
                 foreach(float p in new[]{0f,.36f,1f}) {
                     property.SetValue(s,p);hud.Refresh(s);
                     Require(hud.remainingProgress.text=="剩余进度 "+Mathf.CeilToInt((1-p)*100)+"%","Remaining progress is wrong");
@@ -74,7 +75,9 @@ public static class LevelHUDValidation
                     Require(hud.playerStatus.text==PlayerController.Instance.CurrentHealth+"/"+PlayerController.Instance.MaxHealth,"Player card should show health instead of progress");
                     Require(Mathf.Abs(hud.playerProgress.fillAmount-(float)PlayerController.Instance.CurrentHealth/PlayerController.Instance.MaxHealth)<.001f,"Player health fill incorrect");
                     Require(hud.playerName.text=="林小满","Player naming data missing");
-                    Require(Vector3.Distance(hud.routeMarker.position,Vector3.Lerp(hud.routeStart.position,hud.routeEnd.position,p))<.01f,"Route marker wrong");
+                    var markerTarget=hud.routeMarker.parent.InverseTransformPoint(Vector3.Lerp(hud.routeStart.position,hud.routeEnd.position,p));
+                    Require(Mathf.Abs(hud.routeMarker.localPosition.x-markerTarget.x)<.01f,"Route marker horizontal progress wrong");
+                    Require(Mathf.Abs(hud.routeMarker.localPosition.y-markerPosition.y)<.01f && Mathf.Abs(hud.routeMarker.localPosition.z-markerPosition.z)<.01f,"Route marker overwrote authored height/depth");
                     Require(hud.routeNodes[0].color==hud.reachedColor,"First route node not reached");
                     if(stage==1)Render(screen,s,1280,720,"hud-progress-"+Mathf.RoundToInt(p*100));
                 }

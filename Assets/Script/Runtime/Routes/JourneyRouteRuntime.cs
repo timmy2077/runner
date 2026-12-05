@@ -12,6 +12,7 @@ public class JourneyRouteRuntime : MonoBehaviour
     public bool LastCardWasNew { get; private set; }
     LifeJourneySession journey;
     JourneyFlashcardPanel collection;
+    public bool IsCollectionOpen => collection != null && collection.IsShowing;
     PlayerController lastPlayer;
     float protectedUntil;
 
@@ -55,8 +56,10 @@ public class JourneyRouteRuntime : MonoBehaviour
                 return false;
             }
             CurrentRoute = route;
+            JourneyAudio.Play("Route_Decided");
             ApplyAppearance(route);
             LastCardWasNew = JourneyFlashcardCollection.Unlock(route.routeId);
+            if (LastCardWasNew) JourneyAudio.Play("Flashcard_New");
             return true;
         }
         float amount = Mathf.Max(0, option.benefitAmount);
@@ -72,7 +75,10 @@ public class JourneyRouteRuntime : MonoBehaviour
     void ApplyAppearance(JourneyRouteDefinition route)
     {
         if (PlayerController.Instance != null)
+        {
             PlayerController.Instance.SetRouteAppearance(route.characterSprite, route.characterAnimator, route.characterVisualPrefab);
+            JourneyAudio.Play("Character_Change");
+        }
     }
 
     public void GrantRecoveryGrace(float minimumSeconds = 1.2f)

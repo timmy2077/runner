@@ -27,7 +27,6 @@ public class LifeJourneySession : MonoBehaviour
 
     float debugProgress;
     int restartStageToBegin = -1;
-    // Session-only presentation flags; never persisted as life progress or PlayerPrefs.
     bool openingRequested, hasSeenOpening;
     public bool IsTestRun { get; private set; }
     float deathTimer;
@@ -60,6 +59,10 @@ public class LifeJourneySession : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         Settings = LifeJourneySettings.Load();
         Run = null;
+        gameObject.AddComponent<JourneyAudio>();
+        var musicRoot = new GameObject("JourneyMusic");
+        musicRoot.transform.SetParent(transform, false);
+        musicRoot.AddComponent<JourneyMusic>();
         UI = gameObject.AddComponent<JourneyUI>();
         Events = gameObject.AddComponent<LifeEventDirector>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -102,7 +105,6 @@ public class LifeJourneySession : MonoBehaviour
         Events.Routes.ResetForStage();
         if (Profile == null)
         {
-            openingRequested = false;
             restartStageToBegin = -1;
             Run = null;
             IsTestRun = false;
@@ -242,6 +244,13 @@ public class LifeJourneySession : MonoBehaviour
             return;
         SetState(JourneyState.Playing);
         UI.ShowHUD();
+        if (StageIndex > 0)
+        {
+            var previous = Settings.stages[StageIndex - 1];
+            if ((!previous.CanJump && Profile.CanJump) || (!previous.canDoubleJump && Profile.canDoubleJump)
+                || (!previous.canSprint && Profile.canSprint) || (!previous.canSlide && Profile.canSlide))
+                JourneyAudio.Play("Skill_Unlock");
+        }
         UI.Notify(Profile.Controls, 7);
     }
 
@@ -249,6 +258,7 @@ public class LifeJourneySession : MonoBehaviour
     {
         if (loading != null || UI.IsOpeningIntroduction || UI.IsBirthSequence) return;
         openingRequested = !hasSeenOpening || UI.RepeatFirstIntroduction;
+        if (Run != null) JourneyAudio.Play("Rebirth");
         IsTestRun = false;
         restartStageToBegin = -1;
         debugProgress = 0;
@@ -263,11 +273,6 @@ public class LifeJourneySession : MonoBehaviour
     public void DebugPreviewFirstIntroduction()
     {
         if ((!Application.isEditor && !Debug.isDebugBuild) || loading != null) return;
-        if (UI.IsOpeningIntroduction)
-        {
-            UI.ShowFirstIntroduction(() => { hasSeenOpening = true; BeginBirthSequence(); });
-            return;
-        }
         hasSeenOpening = false;
         NewJourney();
     }
@@ -277,7 +282,6 @@ public class LifeJourneySession : MonoBehaviour
         if (!IsStageScene || !IsValidStage(StageIndex) || loading != null || State == JourneyState.Loading
             || State == JourneyState.Dying || State == JourneyState.Dead) return;
         int stage = StageIndex;
-        openingRequested = false;
         restartStageToBegin = stage;
         debugProgress = 0;
         Run = new JourneyRunState { playerName = Run != null ? Run.playerName : "", stageIndex = stage, routeSeed = NewRouteSeed(), completedStages = (1 << stage) - 1 };
@@ -291,6 +295,7 @@ public class LifeJourneySession : MonoBehaviour
         {
             if (State != JourneyState.Introduction || Run == null) return;
             Run.playerName = name;
+            JourneyAudio.Play("Name_Confirm");
             UI.ShowWelcomeLetter(name, BeginStage);
         });
     }
@@ -299,7 +304,6 @@ public class LifeJourneySession : MonoBehaviour
     {
         if ((!Application.isEditor && !Debug.isDebugBuild) || !IsValidStage(stage) || loading != null) return false;
         IsTestRun = true;
-        openingRequested = false;
         restartStageToBegin = -1;
         debugProgress = Mathf.Clamp(progress, 0, 0.99f);
         Run = new JourneyRunState { stageIndex = stage, routeSeed = NewRouteSeed(), completedStages = (1 << stage) - 1 };
@@ -312,6 +316,7 @@ public class LifeJourneySession : MonoBehaviour
         if (!IsPlaying)
             return;
         Run.deaths++;
+        JourneyAudio.Play("Death");
         Encounter?.CancelAttacks();
         deathTimer = 0;
         SetState(JourneyState.Dying);
@@ -325,6 +330,7 @@ public class LifeJourneySession : MonoBehaviour
     {
         if (State == JourneyState.Playing)
         {
+            JourneyAudio.Play("UI_Pause");
             SetState(JourneyState.Paused);
             UI.ShowPause();
         }
@@ -337,6 +343,7 @@ public class LifeJourneySession : MonoBehaviour
         if (State != JourneyState.Paused || resuming)
             return;
         resuming = true;
+        JourneyAudio.Play("UI_Resume");
         UI.ShowResumeCountdown();
         resumeCountdown = StartCoroutine(ResumeCountdown(3));
     }
@@ -353,6 +360,7 @@ public class LifeJourneySession : MonoBehaviour
 
         resumeCountdown = null;
         SetState(JourneyState.Playing);
+        JourneyAudio.Play("Countdown_Go");
         UI.ShowHUD();
     }
 
@@ -384,6 +392,7 @@ public class LifeJourneySession : MonoBehaviour
         if (!IsPlaying || !Run.Remember(StageIndex, slot))
             return;
         string text = Profile.memories != null && slot < Profile.memories.Length ? Profile.memories[slot] : "记住这一刻。";
+        JourneyAudio.Play("Memory_Pickup");
         UI.Notify(text, 5);
     }
 
@@ -392,6 +401,7 @@ public class LifeJourneySession : MonoBehaviour
         if (!IsPlaying || !BossDefeated || (Course != null && Course.Progress < 1))
             return;
         Run.completedStages |= 1 << StageIndex;
+        JourneyAudio.Play("Stage_Complete");
         if (StageIndex == Settings.stages.Length - 1)
         {
             Run.finished = true;
@@ -430,7 +440,10 @@ public class LifeJourneySession : MonoBehaviour
     public void NextStage()
     {
         if (State == JourneyState.Transition)
+        {
+            JourneyAudio.Play("Stage_Transition");
             LoadStage(Run.stageIndex);
+        }
     }
 
     public void ReturnToMenu()
@@ -438,7 +451,6 @@ public class LifeJourneySession : MonoBehaviour
         if (loading != null)
             return;
         CancelResumeCountdown();
-        openingRequested = false;
         Events.ClearRuntime();
         Run = null;
         UI.ClearHeldInput();

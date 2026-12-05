@@ -14,6 +14,15 @@ public static class JourneyFirstIntroductionTools
 {
     public const string PrefabPath = "Assets/Prefabs/UI/FirstJourneyIntroduction.prefab";
     public const string ArtPath = "Assets/Resources/JourneyUI/FirstIntroduction/LifeScroll.png";
+    // Explicit replacement of the final title screen; the preceding scroll remains authored as-is.
+    public static void ReplaceTitleWithNaming(GameObject root)
+    {
+        var view=root.GetComponent<JourneyFirstIntroductionView>();
+        if(view.endCard!=null)UnityEngine.Object.DestroyImmediate(view.endCard.gameObject);
+        if(view.enterGroup!=null)UnityEngine.Object.DestroyImmediate(view.enterGroup.gameObject);
+        if(view.enterButton!=null)UnityEngine.Object.DestroyImmediate(view.enterButton.gameObject);
+        view.endCard=null;view.enterGroup=null;view.enterButton=null;view.continueAtEndCard=true;
+    }
     const string PreviewKey = "JourneyFirstIntroduction.PreviewRequested";
     static TMP_FontAsset Font => AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Resources/JourneyUI/Fonts/MiSansRegularSDF.asset");
     static readonly Color Ink = new Color32(76, 61, 44, 255);
@@ -159,7 +168,7 @@ public static class JourneyFirstIntroductionTools
         view.whiteVeil=veil.GetComponent<CanvasGroup>()??veil.gameObject.AddComponent<CanvasGroup>();
         veil.gameObject.SetActive(true);veil.SetSiblingIndex(track.GetSiblingIndex()+1);
         end.SetSiblingIndex(veil.GetSiblingIndex()+1);enter.SetSiblingIndex(end.GetSiblingIndex()+1);
-        view.skipButton.transform.SetSiblingIndex(enter.GetSiblingIndex()+1);
+        if(view.skipButton!=null)view.skipButton.transform.SetSiblingIndex(enter.GetSiblingIndex()+1);
         view.reveals=new[]
         {
             new JourneyFirstIntroductionView.Reveal{group=track.Find("Narration01").GetComponent<CanvasGroup>(),appearAt=1.2f,disappearAt=5.3f},
@@ -327,7 +336,7 @@ public static class JourneyFirstIntroductionTools
         var view = root.GetComponent<JourneyFirstIntroductionView>();
         if (view.horizontalScroll == null) throw new InvalidOperationException("请先升级为左右滑动。");
         var track = view.animationConfigured ? view.scrollTrack : view.horizontalScroll.content;
-        var end = view.endCard.transform as RectTransform;
+        var end = view.endCard!=null ? view.endCard.transform as RectTransform : null;
         float oldSpan = track.anchorMax.x-track.anchorMin.x;
         float newSpan = oldSpan+1;
         if (undo) { Undo.IncrementCurrentGroup(); Undo.SetCurrentGroupName("追加开场介绍页"); Undo.RecordObject(track,"扩展长卷"); Undo.RecordObject(view,"延长介绍动画"); }
@@ -370,7 +379,7 @@ public static class JourneyFirstIntroductionTools
             view.horizontalScroll.content.anchorMax=new Vector2(newSpan+1,1);
             group.alpha=0;
         }
-        else page.SetSiblingIndex(end.GetSiblingIndex());
+        else if(end!=null)page.SetSiblingIndex(end.GetSiblingIndex());
         if(undo)Undo.RegisterCreatedObjectUndo(page.gameObject,"追加介绍页");
         return page;
     }
@@ -445,12 +454,12 @@ public static class JourneyFirstIntroductionTools
             screen.body = Label("EndCaption", end, new Vector2(.15f,.37f), new Vector2(.85f,.44f), "人生不可重来。每次重生，都从幼年开始。", 27, Ink);
             view.enterButton = Button("EnterJourneyButton", frame, new Vector2(.415f,.20f), new Vector2(.585f,.27f), "开始这一生", 28, Ochre, Color.white);
             view.enterButton.interactable = false;
-            view.skipButton = Button("SkipButton", frame, new Vector2(.84f,.87f), new Vector2(.96f,.94f), "跳过序章", 22, new Color32(250,246,236,220), Ink);
             ConfigureHorizontalBrowsing(root);
             ConfigureOriginalAnimation(root);
             ConfigureGoldenNavigation(root);
             ConfigureFullBleedArtwork(root);
             Directory.CreateDirectory(Path.GetDirectoryName(PrefabPath));
+            ReplaceTitleWithNaming(root);
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         }
         finally { UnityEngine.Object.DestroyImmediate(root); }
@@ -531,8 +540,11 @@ public static class JourneyFirstIntroductionTools
         view.previousButton.interactable = false;
         view.enterButton.interactable = false;
         // These controls remain above the scrolling pages.
-        view.skipButton.gameObject.SetActive(true);
-        view.skipButton.transform.SetAsLastSibling();
+        if(view.skipButton!=null)
+        {
+            view.skipButton.gameObject.SetActive(true);
+            view.skipButton.transform.SetAsLastSibling();
+        }
     }
 
     static RectTransform Region(string name, Transform parent, Vector2 min, Vector2 max)

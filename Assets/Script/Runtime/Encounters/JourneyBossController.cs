@@ -145,6 +145,11 @@ public class JourneyBossController : MonoBehaviour
         ? Mathf.Max(Definition.departureSeconds, CurrentForm.animations.death.length) : Definition.departureSeconds;
     void Enter(JourneyDemonPhase next)
     {
+        if (next != JourneyDemonPhase.Telegraph) JourneyAudio.Stop("Attack_Warning", this);
+        if (next == JourneyDemonPhase.Arriving) JourneyAudio.Play("Ghost_Enter");
+        else if (next == JourneyDemonPhase.Telegraph) JourneyAudio.Play("Attack_Warning", this);
+        // Reaching sunlight resolves the current survival challenge just like a combat victory.
+        else if (next == JourneyDemonPhase.Departing) JourneyAudio.Play("Ghost_Defeat");
         Phase = next; phaseTime = 0;
         if (Actor == null) return;
         var state = next == JourneyDemonPhase.Arriving ? BossAnimationState.Appear
@@ -160,6 +165,7 @@ public class JourneyBossController : MonoBehaviour
     public void TakeHit(int amount)
     {
         if (!CanTakeHit || !Actor.TakeDamage(amount)) return;
+        if (!Actor.IsDefeated) JourneyAudio.Play(Actor.IsTransforming ? "Ghost_Transform" : "Ghost_Hit");
         if (Actor.IsTransforming || Actor.IsDefeated) CancelAttacks();
     }
     void FormChanged(BossActor value) { CancelAttacks(); Enter(JourneyDemonPhase.Recovering); }
@@ -167,6 +173,7 @@ public class JourneyBossController : MonoBehaviour
     public void Resolve() { CancelAttacks(); Enter(JourneyDemonPhase.Departing); }
     public void CancelAttacks()
     {
+        JourneyAudio.Stop("Attack_Warning", this);
         foreach (var attack in attacks)
             if (attack != null) { attack.gameObject.SetActive(false); Destroy(attack.gameObject); }
         attacks.Clear();

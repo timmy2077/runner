@@ -63,6 +63,7 @@ public sealed class JourneyBookOpening : MonoBehaviour
             return;
         }
         IsOpening = true;
+        JourneyAudio.Play("Book_Open", this);
         closeBookAnimator.Play(state, 0, 0);
         closeBookAnimator.Update(0);
         playback = StartCoroutine(WaitForOpening());
@@ -90,6 +91,7 @@ public sealed class JourneyBookOpening : MonoBehaviour
 
     void CancelPlayback()
     {
+        JourneyAudio.Stop("Book_Open", this);
         if (playback != null) StopCoroutine(playback);
         playback = null;
         IsOpening = false;

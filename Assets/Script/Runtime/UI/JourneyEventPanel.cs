@@ -14,6 +14,8 @@ public class JourneyEventPanel : MonoBehaviour
     bool enterReleased;
     string authoredLeave, authoredContinue, authoredResultLeave, authoredKeyboardHint, authoredSelection;
     string authoredConfirm;
+    Image[] cardFrames;
+    Sprite[] authoredFrames;
     public JourneyEventPanelView View { get; private set; }
 
     public void Initialize(LifeEventDirector owner, LifeJourneySession session)
@@ -37,11 +39,15 @@ public class JourneyEventPanel : MonoBehaviour
         authoredKeyboardHint = View.keyboardHint != null ? View.keyboardHint.text : "1 / 2 / 3 选择，Enter 确认";
         authoredConfirm = View.confirmCaption != null ? View.confirmCaption.text : "确定选择";
         authoredSelection = View.selection.text;
+        cardFrames = new Image[View.choices.Length];
+        authoredFrames = new Sprite[View.choices.Length];
         for (int i = 0; i < View.choices.Length; i++)
         {
             int index = i;
             View.choices[i].button.onClick.AddListener(() => director.Select(index));
             View.choices[i].defaultArtwork = View.choices[i].artwork.sprite;
+            cardFrames[i] = View.choices[i].button.targetGraphic as Image;
+            if (cardFrames[i] != null) authoredFrames[i] = cardFrames[i].sprite;
         }
         View.confirm.onClick.AddListener(() => { if (director.Pending != null && director.Pending.committed) director.Continue(); else director.Confirm(); });
         if (View.leave != null) View.leave.onClick.AddListener(director.ReturnToMenu);
@@ -70,6 +76,9 @@ public class JourneyEventPanel : MonoBehaviour
         enterReleased = !Input.GetKey(KeyCode.Return) && !Input.GetKey(KeyCode.KeypadEnter);
         View.gameObject.SetActive(true);
         var pending = director.Pending; var item = pending.snapshot;
+        var stageFrame = View.FrameForStage(item.stage);
+        for (int i = 0; i < cardFrames.Length; i++)
+            if (cardFrames[i] != null) cardFrames[i].sprite = stageFrame != null ? stageFrame : authoredFrames[i];
         string title = journey.Settings.stages[(int)item.stage].title + " · " + item.title + (director.IsPreview ? "  [预览]" : "");
         View.choicePage.SetActive(!pending.committed || !View.HasResultPage);
         if (View.resultPage != null) View.resultPage.SetActive(pending.committed && View.HasResultPage);

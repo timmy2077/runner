@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>浮生六阶 · 本轮八项音效</title><style>body{font:16px system-ui;max-width:760px;margin:32px auto;padding:0 20px;background:#f4eddc;color:#44392c}article{padding:16px;margin:12px 0;background:#fffaf0;border:1px solid #d7c6aa;border-radius:10px}audio{width:100%}p{line-height:1.7}small{color:#766655}a{color:#775421}</style>
+<h1>本轮八项音效</h1><p>项目素材、总试听页与下载包已同步更新。<a href="音效试听.html">全部音效</a></p>
+<article><h3>死亡短提示</h3><p>短促低沉落音＋渐弱气息，无旋律式失败提示。</p><audio controls preload="none" src="../JourneySFX/02_Player/Death.wav?v=20261205-r02"></audio><small>Death · 0.70 秒</small></article>
+<article><h3>起跳咻声</h3><p>咻～：短促上扬的带气声哨音，轻尾音，无低频弹簧音。</p><audio controls preload="none" src="../JourneySFX/02_Player/Jump.wav?v=20261205-r02"></audio><small>Jump · 0.27 秒</small></article>
+<article><h3>能力解锁</h3><p>清亮解锁：轻铃逐层展开，短闪光尾音，减少电子蜂鸣感。</p><audio controls preload="none" src="../JourneySFX/02_Player/Skill_Unlock.wav?v=20261205-r02"></audio><small>Skill_Unlock · 0.88 秒</small></article>
+<article><h3>Boss攻击预警·连续蓄力前2秒</h3><p>精确截取上一版5秒连续长蓄力的前2秒；保持原速度、音量及采样，不重新合成。</p><audio controls preload="none" src="../JourneySFX/03_Boss/Attack_Warning.wav?v=20261205-charge-trim05"></audio><small>Attack_Warning · 2.00 秒</small></article>
+<article><h3>Boss击败·悲鸣</h3><p>无语言的幽灵悲鸣：起声微扬，颤抖下沉并逐渐消散；原创合成人声感，不含真人录音。</p><audio controls preload="none" src="../JourneySFX/03_Boss/Ghost_Defeat.wav?v=20261205-boss-r03"></audio><small>Ghost_Defeat · 1.97 秒</small></article>
+<article><h3>返回</h3><p>轻柔回退：短布面触碰，带很轻的下收气流。</p><audio controls preload="none" src="../JourneySFX/05_UI/UI_Back.wav?v=20261205-r02"></audio><small>UI_Back · 0.12 秒</small></article>
+<article><h3>界面打开</h3><p>轻布面展开＋微上扬气流，替换原电子打开声。</p><audio controls preload="none" src="../JourneySFX/05_UI/UI_Open.wav?v=20261205-r02"></audio><small>UI_Open · 0.23 秒</small></article>
+<article><h3>界面关闭</h3><p>轻布面收拢＋柔和落定，与打开成对、略向下收。</p><audio controls preload="none" src="../JourneySFX/05_UI/UI_Close.wav?v=20261205-r02"></audio><small>UI_Close · 0.21 秒</small></article>
+<script>const clips=[...document.querySelectorAll("audio")];clips.forEach(a=>{a.volume=.5;a.onplay=()=>clips.forEach(b=>{if(b!==a)b.pause()})});</script></html>

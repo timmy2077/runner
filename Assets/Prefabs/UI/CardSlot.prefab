@@ -210,7 +210,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.21960784, g: 0.5058824, b: 0.8627451, a: 1}
+  m_Color: {r: 0.196078431, g: 0.392156863, b: 0.627450980, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -322,9 +322,9 @@ MonoBehaviour:
   m_fontSize: 10
   m_fontSizeBase: 10
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 1
-  m_fontSizeMax: 200
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 7
+  m_fontSizeMax: 10
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -426,7 +426,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b2221e635c9c4739b1644f2d10ea3a84, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a8edb0d385b948a49d5b7ef27abdc0d3, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -501,7 +501,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u8FD9\u662F\u4E00\u9996\u7B80\u5355\u7684\u6B4C\uFF0C\u6CA1\u6709\u4EC0\u4E48\u72EC\u7279\u3002\u8FD9\u662F\u4E00\u9996\u7B80\u5355\u7684\u6B4C\uFF0C\u6CA1\u6709\u4EC0\u4E48\u72EC\u7279\u3002\u8FD9\u662F\u4E00\u9996\u7B80\u5355\u7684\u6B4C\uFF0C\u6CA1\u6709\u4EC0\u4E48\u72EC\u7279\u3002"
+  m_text: "把足球踢向远方，把梦想留在心上。"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
@@ -710,7 +710,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u5C11\u5E74\u5C0F\u667A"
+  m_text: "追风的少年"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
@@ -1214,6 +1214,7 @@ MonoBehaviour:
   previewStage: 2
   applySkinOnEnable: 1
   cardBackground: {fileID: 7039682334365437542}
+  brand: {fileID: 1195879346145561384}
   stageBadge: {fileID: 115985911217517858}
   stageIcon: {fileID: 908019994561982815}
   itemBackground: {fileID: 63885643380443974}

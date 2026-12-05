@@ -16,42 +16,60 @@ MonoBehaviour:
   - stage: 0
     displayName: "\u5E7C\u5E74\u671F"
     cardBackground: "JourneyUI/CardDeck/\u5976\u74F6\u5E95"
+    cardBrand: JourneyUI/CardDeck/CardBrandInfancy
+    cardBack: JourneyUI/CardDeck/CardBackInfancyBackground
+    cardBackLettering: JourneyUI/CardDeck/CardBackLettering
     stageBadge: JourneyUI/CardDeck/PinkRadialBadge
     itemIcon: "JourneyUI/CardDeck/\u5976\u74F6"
     itemName: "\u5976\u74F6"
-    itemBackground: {r: 0.87058824, g: 0.30980393, b: 0.4745098, a: 1}
+    itemBackground: {r: 0.847058824, g: 0.439215686, b: 0.470588235, a: 1}
   - stage: 1
     displayName: "\u7AE5\u5E74\u671F"
     cardBackground: "JourneyUI/CardDeck/\u98CE\u8F66\u5E95"
+    cardBrand: JourneyUI/CardDeck/CardBrandChildhood
+    cardBack: JourneyUI/CardDeck/CardBackChildhoodBackground
+    cardBackLettering: JourneyUI/CardDeck/CardBackLettering
     stageBadge: JourneyUI/CardDeck/ChildRadialBadge
     itemIcon: "JourneyUI/CardDeck/\u98CE\u8F66"
     itemName: "\u98CE\u8F66"
-    itemBackground: {r: 0.93333334, g: 0.73333335, b: 0.15686275, a: 1}
+    itemBackground: {r: 0.831372549, g: 0.709803922, b: 0.211764706, a: 1}
   - stage: 2
     displayName: "\u5C11\u5E74\u671F"
     cardBackground: "JourneyUI/CardDeck/\u8DB3\u7403\u5E95"
+    cardBrand: JourneyUI/CardDeck/CardBrandAdolescence
+    cardBack: JourneyUI/CardDeck/CardBack
+    cardBackLettering:
     stageBadge: JourneyUI/CardDeck/Mask group
     itemIcon: "JourneyUI/CardDeck/\u8DB3\u7403"
     itemName: "\u8DB3\u7403"
-    itemBackground: {r: 0.21960784, g: 0.5058824, b: 0.8627451, a: 1}
+    itemBackground: {r: 0.196078431, g: 0.392156863, b: 0.627450980, a: 1}
   - stage: 3
     displayName: "\u9752\u5E74\u671F"
     cardBackground: "JourneyUI/CardDeck/\u7B14\u8BB0\u672C\u7535\u8111\u5E95"
+    cardBrand: JourneyUI/CardDeck/CardBrandYoungAdult
+    cardBack: JourneyUI/CardDeck/CardBackYoungAdultBackground
+    cardBackLettering: JourneyUI/CardDeck/CardBackLettering
     stageBadge: JourneyUI/CardDeck/YouthRadialBadge
     itemIcon: "JourneyUI/CardDeck/\u7535\u8111"
-    itemName: "\u7B14\u8BB0\u672C"
-    itemBackground: {r: 0.27058825, g: 0.46666667, b: 0.33333334, a: 1}
+    itemName: "电脑"
+    itemBackground: {r: 0.250980392, g: 0.376470588, b: 0.250980392, a: 1}
   - stage: 4
     displayName: "\u4E2D\u5E74\u671F"
     cardBackground: "JourneyUI/CardDeck/\u516C\u6587\u5305\u5E95"
+    cardBrand: JourneyUI/CardDeck/CardBrandMiddleAge
+    cardBack: JourneyUI/CardDeck/CardBackMiddleAgeBackground
+    cardBackLettering: JourneyUI/CardDeck/CardBackLettering
     stageBadge: JourneyUI/CardDeck/MiddleAgeRadialBadge
     itemIcon: "JourneyUI/CardDeck/\u516C\u6587\u5305"
     itemName: "\u516C\u6587\u5305"
-    itemBackground: {r: 0.52156866, g: 0.31764707, b: 0.21568628, a: 1}
+    itemBackground: {r: 0.470588235, g: 0.250980392, b: 0.156862745, a: 1}
   - stage: 5
     displayName: "\u8001\u5E74\u671F"
     cardBackground: "JourneyUI/CardDeck/\u62D0\u6756\u5E95"
+    cardBrand: JourneyUI/CardDeck/CardBrandOldAge
+    cardBack: JourneyUI/CardDeck/CardBackOldAgeBackground
+    cardBackLettering: JourneyUI/CardDeck/CardBackLettering
     stageBadge: JourneyUI/CardDeck/ElderRadialBadge
     itemIcon: "JourneyUI/CardDeck/\u62D0\u6756"
     itemName: "\u62D0\u6756"
-    itemBackground: {r: 0.54901963, g: 0.5019608, b: 0.4627451, a: 1}
+    itemBackground: {r: 0.596078431, g: 0.533333333, b: 0.501960784, a: 1}

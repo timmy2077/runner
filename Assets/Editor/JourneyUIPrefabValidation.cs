@@ -230,6 +230,8 @@ public static class JourneyUIPrefabValidation
         foreach (JourneyScreenId id in Enum.GetValues(typeof(JourneyScreenId)))
         {
             var view = Show(session, id); var text = view.title != null ? view.title : view.stage;
+            if (text == null) text = view.GetComponentInChildren<Text>(true); // Scroll-only opening has no title card.
+            Require(text != null, id + " has no editable text to check.");
             var oldColor = text.color; float oldSize = text.fontSize; string oldName = text.name;
             var oldPosition = text.rectTransform.anchoredPosition;
             text.name = "UserNode"; text.fontSize = 17; text.color = Color.magenta;

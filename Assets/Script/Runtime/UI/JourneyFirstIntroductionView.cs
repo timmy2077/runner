@@ -32,6 +32,8 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
     public CanvasGroup endCard;
     [Min(0)] public float endCardAt = 13;
     [Min(.01f)] public float endCardFade = 1.2f;
+    [Tooltip("Continue to the naming screen at the former title-card cue.")]
+    public bool continueAtEndCard;
     [Min(0)] public float enterAt = 15;
     public CanvasGroup enterGroup;
     [Header("Horizontal playback controls")]
@@ -84,6 +86,7 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
         if(IsAutoPlaying)
         {
             ApplyTime(Elapsed+Time.unscaledDeltaTime,true);
+            if(!IsPresenting)return;
             if(Elapsed>=Duration)IsAutoPlaying=false;
         }
         if(keyboardNavigation)
@@ -161,6 +164,7 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
         if(skipButton!=null)skipButton.gameObject.SetActive(!ready);
         if(previousButton!=null)previousButton.interactable=Elapsed>.01f;
         if(nextButton!=null)nextButton.interactable=Elapsed<Duration-.01f;
+        if(continueAtEndCard && IsPresenting && Elapsed>=Mathf.Min(endCardAt,Duration))Complete();
     }
 
     static float Fade(float now,float at,float seconds)=>Mathf.SmoothStep(0,1,Mathf.Clamp01((now-at)/Mathf.Max(.01f,seconds)));

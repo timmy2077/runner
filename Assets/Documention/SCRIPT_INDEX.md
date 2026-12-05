@@ -1,4 +1,177 @@
-# 浮生六阶脚本功能与配置索引
+﻿# 浮生六阶脚本功能与配置索引
+
+## 2026-12-05 关卡终点小旗红色旗面
+
+连接处修订：去除三角旗左侧独立白色描边，旗面直接接入旗杆；旗杆整体宽度约 12 像素、高约 132 像素，较原版细短。保持透明画布和原引用，备份及预览见 `outputs/finish-flag-joint-fix/`。
+
+后续形状改为向右的红色三角旗，白色外沿约 5 像素；保留原旗杆像素、96×160 透明画布、GUID 和 GameHUD 引用。预览、备份及检查在 `outputs/finish-flag-triangle/`。
+
+`Assets/Resources/JourneyUI/LevelHUD/FinishFlag.png` 旗面由棕金色改为纯色红 `#D95045`，保留抗锯齿、白色描边、旗杆、96×160 画布和透明度。实际 `GameHUD.prefab` 引用及原 GUID 不变，预览与原图备份在 `outputs/finish-flag-red/`；直接编辑 PNG 即可调整颜色，无新增运行时脚本。
+
+## 2026-12-05 主界面设置图标白色外沿
+
+后续配色：齿轮米色由 `#FFF6D9` 加深为 `#F0DDB7`；白色外沿、棕色圆心、透明度与尺寸保留，备份和预览见 `outputs/settings-icon-deeper-beige/`。
+
+实际绑定的 `Assets/Resources/JourneyUI/MainMenuReference/SettingsIcon.png` 添加 6 像素纯白等宽外沿，256×256 透明画布、原米色齿轮与棕色圆心、GUID 和 MainMenu 预制体引用保留。`Tools/Outline-SettingsIcon.py` 用圆形轮廓扩展与抗锯齿添加外沿，已有输出时拒绝覆盖后续手工修改；备份、透明成品与预览在 `outputs/settings-icon-white-outline/`。日常直接编辑该 PNG，运行时不重绘、不覆盖图片。已检查原不透明像素、尺寸、透明边界与预制体绑定。
+
+## 2026-12-05 Boss专属音乐
+
+新增《心魔·迎面而来》：D 小调、104 BPM、约 74 秒循环，低音钢琴／大提琴／弦乐与克制鼓点。实际音频为 `Assets/Audio/JourneyMusic/09_BossEncounter.ogg`，`JourneyMusicSettings.asset` 追加 Boss 槽，Volume=0.34，默认输出约 0.124，为 Boss 提示留出空间。共九首，原八首／GUID／六时期轻声音量保留，结局继续静音。
+
+`JourneyMusicContext` 明确原编号并追加 Boss=9，避免改变结局=8 等序列化数据。`JourneyMusic.BossPresent` 使用真实遭遇状态，入场切换战斗曲，暂停／抉择／死亡淡出保留曲目，结束恢复时期音乐；Boss 槽未配置或禁用时回退时期曲。`JourneyMusicSettingsEditor` 同步 Inspector 说明。`Build-JourneyMusic.py` 新增 `compose_boss` 及首次配置的独立 context 映射；`Add-BossMusic.py` 显式安装、备份、解码验证与第四版打包，重复运行拒绝覆盖。`Validate-JourneyAudio.cs` 扩展入场、低音量、暂停恢复、禁用槽回退及结束后无残留 Boss 曲检查；输出在 `outputs/boss-music05/` 与 `outputs/audio-integration/music-validation.txt`。使用见 [音乐配置与使用指引](音乐配置与使用指引.md)。
+
+## 2026-12-05 关卡音乐轻声配置
+
+八首音乐均已在 `Assets/Audio/JourneyMusic/`，`JourneyMusicSettings.asset` 绑定主界面、六时期、独立图鉴曲，结局关闭。六时期 Volume 设为 0.32／0.34／0.34／0.33／0.32／0.325，约为上一版的一半（-6 dB）；Master Volume=0.65、游戏音乐滑条默认 0.8，普通关卡实际音乐源约为 0.166～0.177，Boss 再乘 0.7。配置直接在 Inspector 编辑，脚本不强制覆盖。
+
+本次只更新配置、制作源默认音量及说明：`Build-JourneyMusic.py` 六时期首次安装默认值同步较低音量，现有配置不会被生成工具自动重建；`JourneyMusic.cs` 沿用原有音量相乘与场景切换逻辑。音频与 GUID 保留，第三版包同步元数据及指引。引用与音量检查在 `outputs/music-levels04/verification.json`；使用见 [音乐配置与使用指引](音乐配置与使用指引.md)。
+
+## 2026-12-05 主界面连奏与独立图鉴音乐
+
+主界面《纸鸢与晨光》保留旋律，延长短音并以流动分解和弦替代断奏；新增图鉴《纸页间的微光》，独立降 B 大调四拍子、柔和电钢琴／颤音琴／轻弦乐。共八首，图鉴真实开关自动切换并恢复原场景音乐，结局继续静音。原六时期、97 音效与已有活动音乐 GUID 保留。
+
+`Tools/Build-JourneyMusic.py` 的 `compose_menu`／`compose_collection` 生成两首独立配乐，`connect_phrases` 衔接旋律并合并弦乐共同音，避免同音释放切断。`Tools/Smooth-JourneyMusic.py` 是本次显式备份与替换工具，已有修订目录拒绝重复覆盖；输出 MIDI、母带、OGG、解码／断音统计、试听及第三版包。`JourneyMusicSettings` 与编辑器说明同步八首，`Validate-JourneyAudio.cs` 检查真实图鉴播放独立曲／关闭恢复、全部时期及结局静音。详见 [音乐配置与使用指引](音乐配置与使用指引.md)，检查在 `outputs/music-smooth03/`。
+
+## 2026-12-05 主界面独立音乐与图鉴／结局无音乐（第二版历史）
+
+主界面换成独立 F 大调三拍子《纸鸢与晨光》，六时期音频与全部活动曲目 GUID 保留。`JourneyMusicSettings.asset` 仅启用七首，图鉴／结局槽关闭并清空 Clip；`JourneyMusic.cs` 沿用已有淡出到静音逻辑，关闭图鉴后恢复菜单或时期音乐，书本等音效继续工作。`JourneyMusicSettingsEditor.cs` 与配置字段说明同步七首口径。
+
+`Tools/Build-JourneyMusic.py` 新增 `compose_menu` 独立编曲，首次安装默认七首与两个静音槽；`Tools/Revise-JourneyMusic.py` 为本次显式迁移，备份旧资产、保留六时期与 GUID、归档旧图鉴／结局音频并更新试听与第二版包，重复运行拒绝覆盖。`Validate-JourneyAudio.cs` 已验证真实图鉴静音／关闭恢复、六时期、结局淡出，以及原 97 项音效。检查见 `outputs/music-revision02/` 与 `outputs/audio-integration/music-validation.txt`；编辑入口见 [音乐配置与使用指引](音乐配置与使用指引.md)。
+
+## 2026-12-05 九场景音乐（第一版历史）
+
+新增 `JourneyMusicSettings.cs`（九场景可编辑曲目表）、`JourneyMusic.cs`（两个固定音乐源、实时淡入淡出和场景判断）、`JourneyMusicSettingsEditor.cs`（配置与试听菜单）。`LifeJourneySession` 创建唯一音乐子节点；`JourneyFlashcardPanel.IsShowing`／`JourneyRouteRuntime.IsCollectionOpen` 提供图鉴状态；`JourneyAudioChannel` 同步刷新音乐滑条；`JourneyAudio.VoiceSourceCount` 将音效池与音乐源分开计数。
+
+九首同源主旋律的无人声器乐放在 `Assets/Audio/JourneyMusic/`，实际配置为 `Assets/Audio/Resources/JourneyMusicSettings.asset`；菜单、六时期、图鉴循环，结局自然结束。音乐独立受音乐滑条控制，暂停／抉择、Boss、死亡可降低音量。`MusicSource~` 保留九个乐器分轨 MIDI、音符 JSON、WAV 母带；`MusicPreview~` 含完整试听，`Delivery~` 含音乐包。
+
+`Tools/Build-JourneyMusic.py` 显式编曲／SoundFont 渲染和首次安装，已有成品拒绝覆盖；使用 GeneralUser GS 音色并附原许可。扩展 `Validate-JourneyAudio.cs`，在原音效验证基础上检查九个双声道引用、真实开合图鉴过渡、滑条隔离、全部六时期、暂停及结局不循环。详见 [音乐配置与使用指引](音乐配置与使用指引.md)。
+
+## 2026-12-05 Audio完整包与运行时接入
+
+最新 97 WAV 保留在独立 `Assets/Audio/JourneySFX/`，全部原 GUID 保留。增加 `Assets/Audio/Resources/JourneyAudioSettings.asset`，Inspector 编辑单项素材、音量、开关、间隔、并发及六时期脚步。`Preview~` 包含中文试听页，`Delivery~` 保留第五版素材 ZIP，Unity 忽略试听／备份。两秒 Boss 蓄力不循环、不改速，环境草案默认关闭。
+
+新增 `JourneyAudioSettings.cs`（配置结构）、`JourneyAudio.cs`（唯一音源池、音量／暂停／清理）、`JourneyPlayerFoley.cs`（脚步／落地／冲刺）、`JourneyAudioSettingsEditor.cs`（菜单、搜索和 Inspector）。`LifeJourneySession` 创建服务；角色、Boss／水弹、抉择／走向、UI、欢迎信、图鉴书本和 3D 卡片在原有事件入口触发；`JourneyAudioChannel` 避免对新池重复乘音量。未改 UI 外观／布局，未加存档。
+
+`Tools/Configure-JourneyAudio.py` 显式首次安装并保留已存在配置；`Tools/Test-JourneyAudio.ps1`／`Validate-JourneyAudio.cs` 在隔离工程验证真实事件、暂停、音量、切关。入口、脚本作用与测试步骤见 [音效接入与配置](音效接入与配置.md)。早期版本“仅素材、未绑定”均为历史记录。
+
+## 2026-12-05 蓄力音效精确裁剪
+
+仅将 Attack_Warning.wav 截取为上一版连续长蓄力的前两秒，88200 个采样逐字节匹配，不重新合成或调整音量；更新项目、试听、串听和第五版包，保留全部 GUID 和其他 96 个音频，无新增或修改运行时脚本。备份与验证在 `outputs/game-sfx-charge-trim05/`，详见 [音效素材使用指引](音效素材使用指引.md)。
+
+
+## 2026-12-05 Boss连续长蓄力音效
+
+`Tools/Revise-BossSFX.py --continuous-charge` 显式将 Attack_Warning 改成 5 秒连续渐强上扬声，无脉冲／节拍／中途停顿；保留原 GUID、其他 96 个音频和游戏战斗配置。同步清单、试听、串听与第四版下载包，逐 50 毫秒检查连续性，原音与验证在 `outputs/game-sfx-charge-revision04/`。使用与预警时长说明见 [音效素材使用指引](音效素材使用指引.md)。
+
+
+## 2026-12-05 Boss蓄力预警与击败悲鸣
+
+`Tools/Revise-BossSFX.py` 显式替换 Attack_Warning 为 2 秒渐强上扬蓄力声、Ghost_Defeat 为约 1.965 秒下沉消散的原创合成悲鸣；同步项目、清单、试听页、串听及第三版素材包，保留另外 95 个 WAV 与全部 meta／GUID，不绑定游戏事件。原素材和技术验证见 `outputs/game-sfx-boss-revision03/`，编辑与接入说明见 [音效素材使用指引](音效素材使用指引.md)。
+
+
+## 2026-12-05 图鉴纸质卡套
+
+
+
+
+标题描述位置同步：以用户最新 `ChildhoodSleevePage` 为样板，四卡页和 Boss 页的右标题位置统一为 **(243,230)**，右侧描述统一为 **(246,192)**，各页文案与字体保留。用户同时调整的共享收录统计位置 **(-236.4,198)** 和深棕色 **#664B31** 原样保留；该统计节点本身供所有页复用。幼儿／老年的独立叙述页保留其排版。`Tools/Sync-CollectionPageHeadings.py` 仅显式同步这两个位置字段，共修改其他页面 8 个 RectTransform，不重排卡位、不恢复已删除文字；备份和变更清单在 `outputs/collection-page-heading-sync/`。
+
+卡位下移与删字同步：`Tools/Sync-CollectionSlotLayout.py` 读取用户 `ChildhoodSleevePage/Card03` 的实际修改，将 22 个卡位 Y=-50、问号 `(0,18)`、卡内状态 `(0,-42)` 同步，保留各自 X；删除卡下 CollectionStatus／卡内 UnlockHint 并清空绑定，保留卡内 LockedCaption。同步将所有旧 TMP 问号换成现有 PNG Image，不在运行时重排或补字。`Validate-CardPreview3D.cs` 支持用户删除的可选文字；`Sync-CollectionBookStyle.cs` 跳过已删除提示，不补建节点。备份与记录见 `outputs/collection-slot-layout-sync/`。
+
+未收录问号图片：22 个 `UnknownMarker` 使用标准 Image 和 `CollectionBook/UnknownQuestion.png`，保留比例与原暖金色。`Tools/Prepare-CollectionQuestionImage.py` 仅清理生成 PNG 的透明边缘、杂点并缩至 192×256；`Tools/Sync-CollectionLockedState.cs` 的显式迁移使用图片，不创建字库；`Validate-CardPreview3D.cs -collectionLockedStateSynced` 检查 Image 及图片比例。专用问号字体和对应制作脚本已删除。生成原图及预览在 `outputs/collection-question-image/`。
+
+后续小图标／卡套尺寸修订：`Tools/Optimize-CardItemIcons.py` 将六时期独立道具图标 1024→256，更新 Max Size 并保留 GUID／透明边缘；默认仅导出，`--install` 显式安装并备份。共用图标供卡位和 3D 使用，详见 [CardSlot 卡组配置与使用指引](CardSlot卡组配置与使用指引.md)。`Tools/Sync-SleeveSize.py` 按用户童年 Card01 的 Sleeve 样板，把全部 22 个绑定卡位的卡套统一为 160×236.3，仅编辑 Size Delta；备份在 `outputs/collection-sleeve-size-sync/`。`Test-CardPreview3D.ps1 -BookLayoutOnly` 提供图鉴／3D 交互与实际渲染检查，普通模式仍保留完整 Shader 像素检查。
+
+用户样式同步修订：`Tools/Sync-CollectionBookStyle.cs` 读取当前幼儿期手写字体／字号、同步其他时期，并统一真实卡位外层 Scale=1.2；幼儿与老年采用其他时期相同基础尺寸。保留用户统计位置及删除项，将童年复制样例绑定为真实第二卡位，原第二卡位关闭保留。配套 `Style-CollectionSleeves.ps1 -SyncCurrentStyle` 在隔离工程运行，输出 `outputs/collection-style-sync/`，不会自动安装候选。`Validate-CardPreview3D.cs` 可用 `-collectionBookStyleSynced` 检查统一尺寸、字体与绑定，并继续实际图鉴／3D 回归。
+
+`JourneyCollectionBookView.collectionCountFormat` 是 Inspector 可编辑统计格式；`JourneyFlashcardPanel.ShowBookIndex` 仅填充图鉴类型、当前章节和实际收录数量，保留用户编辑的 TMP 样式／RectTransform。详见 [书本图鉴预制体说明](书本图鉴预制体说明.md)。
+
+样式同步通过 `-collectionBookLayoutOnly` 验证图鉴布局、数据绑定与 3D 交互，跳过无关的三角度彩虹逐像素比较；普通完整模式保留原严格检查。本次没有更改 3D 渲染资源。
+
+后续角贴修订：`SleeveCorner.png` 去除白色／深色描边，保留原透明轮廓，改为 `#E5CEA6` 单一纯色；共用图片替换自动同步所有角贴，无新增脚本或运行时布局逻辑。
+
+`JourneyCollectionBookView.Slot` 新增可选 `collectionLabel`、`collectionStatus`、`lockedHint` TMP 引用；`JourneyFlashcardPanel.PopulateBook` 更新编号、收录状态与条件，`ShowBookIndex` 按实际当前时期统计。实际 `CollectionBook.prefab` 使用六个独立时期页（人物卡位 1/4/4/4/4/1）与四个 Boss 卡位；纸套、角贴和章节说明均为可编辑标准 UI。旧排版保留为关闭的 Legacy 节点。
+
+`Tools/Style-CollectionSleeves.cs` 为显式一次性迁移，已有卡套页拒绝覆盖；配套 `.ps1` 仅在隔离工程制作并验证，输出候选预制体，不自动写回主工程。`Tools/Validate-CardPreview3D.cs` 按当前可见时期选择测试卡，补充 18 人物／4 Boss 卡位与锁定卡面整体隐藏检查，输出六时期和 Boss 图鉴截图。编辑入口与节点见 [书本图鉴预制体说明](书本图鉴预制体说明.md)。
+
+## 2026-12-05 八项音效修订
+
+`Tools/Revise-JourneySFX.py` 显式重做 Death、Jump（咻声）、Skill_Unlock、Attack_Warning、Ghost_Defeat、UI_Back、UI_Open、UI_Close；先核对并备份原文件，再同步 WAV、来源清单、试听页与串听。保留另外 89 个音频及全部 `.meta`／GUID，不修改或绑定游戏运行时逻辑；已有修订目录时拒绝覆盖。总试听页提供八项过滤，新增八项集中试听页；最新完整素材包为第二版。详见 [音效素材使用指引](音效素材使用指引.md)。
+
+
+## 2026-12-05 音效素材第一版
+
+新增 `Assets/Audio/JourneySFX/` 共 97 个 WAV，分类为脚步、角色、Boss／水弹、抉择／闪卡、界面、纸张／书本、时期提示与可选环境草案；64 个 CC0 源素材整理／处理，33 个原创程序合成候选，来源和许可随附。仅安装素材，不修改播放脚本、不绑定事件。`Tools/Build-JourneySFX.py` 显式选材、声音处理与合成、导出 WAV／Unity meta／中文 CSV／浏览器试听页／ZIP，验证音频可解码、格式、峰值与资产一致性；已有成品时拒绝覆盖。试听与接入建议见 [音效素材使用指引](音效素材使用指引.md)。
+
+
+## 2026-12-05 六时期卡背
+
+六时期卡背：`JourneyCardSkinCatalog.Skin` 新增 cardBack／cardBackLettering；`JourneyCardPreview3DRig` 绑定现有 BackArtwork 与新增透明 BackLettering Image，SetCard 按时期同步背景和原图抠字，缺失数据回退原蓝背并清除独立文字，保持布局。五张无字背景由用户选择的 gpt-image-2.5-sunburst 生成，文字从原图确定性提取，少年期原蓝背及 GUID 保留。制作与编辑见 [六时期卡背配置与制作说明](六时期卡背配置与制作说明.md)。
+
+| 新增／扩展工具 | 用途 |
+| --- | --- |
+| [Prepare-StageCardBacks.py](../../Tools/Prepare-StageCardBacks.py) | 提取原图白色书法字，将已有无字生成图适配原尺寸并输出合成预览；显式 --install 安装五张背景和共用透明标题，哈希保护后续手工修改、保留现有 meta，不访问图片服务。 |
+| [Validate-CardPreview3D.cs](../../Tools/Validate-CardPreview3D.cs) | 扩展六时期背面路径、分层标题、原图分辨率、模型复用与缺失数据回退检查，输出 StageBack01～06 实际翻面截图。沿用 Test-CardPreview3D.ps1 隔离运行，不安装覆盖手工资产。 |
+
+## 2026-12-05 设置透明叠加与按钮功能
+
+设置退出游戏接入：`JourneySettingsView.Initialize` 为已绑定的 ExitGameButton 注册真实退出回调，编辑器直接停止 Play，正式构建调用 Application.Quit；去掉旧编辑器说明弹窗。无预制体排版或节点变更，UnityEditor 引用受 UNITY_EDITOR 条件编译保护。
+
+设置反馈弹窗圆角：实际 SettingsPanel 的 SettingsInfoPanel 背景 Image 绑定现有 SettingsMatte/Panel 九宫格 Sprite，Sliced、Pixels Per Unit Multiplier=2，沿用米色与暖赭金纯色。语言、联系、手册与存档提示由同一 JourneySettingsView.ShowInfo 显示，修改共用底板即可统一；无新增或修改脚本。配置与实际渲染见 [UI预制体编辑说明](UI预制体编辑说明.md) 的设置按钮共用弹窗圆角条目。
+
+`JourneyUI.Open` 支持保留主菜单背景；ShowSettings 从主菜单进入时保持菜单可见，使用实际 MainMenu 根节点的标准 CanvasGroup 暂停背景交互。ReleaseSettingsBackdrop 在打开其他界面／HideModal／HideForEvent 时恢复原交互值并清理背景；设置的 Image Alpha 和布局不被代码覆盖。`Tools/Test-SettingsOverlay.ps1` / `Validate-SettingsOverlay.cs` 在隔离 Unity 验证透明显示、防鼠标／键盘误触、重复开关、页面清理及游戏内暂停／恢复，已通过，输出 `outputs/settings-overlay`。配置见 [UI预制体编辑说明](UI预制体编辑说明.md)。
+
+SettingsPanel 根 Canvas 的 Sort Order 为 2001，MainMenu 为 2000，固定设置在菜单前方；直接修改预制体配置，无运行时排序覆盖。
+
+## 2026-12-05 关于我们正文配置
+
+实际 MainMenu 的 AboutPanel/Paper/Description 改为人生跑酷主题、六时期、跳跃／下滑／冲刺、关键抉择、心魔和闪卡收集介绍，84 字（含标点），与原文长度一致。仅修改预制体 TMP 的 Text，不新增或修改脚本；JourneyUI 继续负责原有开关回调。编辑位置见 [UI预制体编辑说明](UI预制体编辑说明.md) 的关于我们正文条目。
+
+## 2026-12-04 六时期循环地图替换
+
+幼年期地图后续补充：`Infancy.png` 加入底部米色地毯边，并将地板缝上移 19 像素至可见木地板正中，上下各 138 像素；保持原 GUID 和全部脚本。编辑方法与输出位置见 [六时期地图配置指引](六时期地图配置指引.md)。
+
+六张修复图导入 `Assets/Art/StageMaps`，六场景的 Chunk Spawner 绑定各时期独立的 Chunk 变体；六个 `LifeJourneySettings.stages[].backgroundPrefab` 绑定独立备用背景。变体保留原地形碰撞、障碍和水平边界，新增可编辑 `StageMap01/02`，统一显示高度和垂直基准；场景 `JourneyLaneRails` 的近远道 Y 已对齐新图。无新增或修改运行时代码。
+
+- `Tools/Install-StageMaps.cs/.ps1`：首次迁移，在隔离 Unity 工程导入图片、建立背景和 Chunk 变体并检查原距离／碰撞体；已存在变体时拒绝覆盖。
+- `Tools/Apply-StageMaps.py`：将审核后的资产写回主工程，仅替换关卡目录、备用背景引用与两个跑道高度，保留配置备份，不覆盖既有地图资产。
+- `Tools/Test-StageMaps.ps1` / `Validate-StageMaps.cs`：从主工程同步到隔离工程，真实进入六时期并检查对应地图、起点／36% 片段拼接，输出截图，不回写项目。
+
+配置见 [六时期地图配置指引](六时期地图配置指引.md)。
+
+## 2026-12-04 四时期抉择卡片顶部配色
+
+`JourneyEventPanelView` 新增 Childhood / Adolescence / Young Adult / Middle Age Frame 四个 Sprite 引用和 `FrameForStage` 查询，实际 EventChoicePanel 已绑定现有四张时期卡框。`JourneyEventPanel.Initialize` 缓存原 Sprite，`Show` 按事件时期切换现有 Button Image 的 Sprite；空配置和其他时期回退原卡框，不覆盖字体、颜色组件或布局。四张素材仅顶部 RGB 按黄／蓝／绿／棕变化，底部与当前通用卡框逐像素一致，Alpha 与 meta/GUID 保留。`Tools/Test-EventStageColors.ps1` / `Validate-EventStageColors.cs` 验证实际四时期全部事件、三卡同步、确认／继续及样式保留。配置详见 [横屏三选一卡片界面说明](横屏三选一卡片界面说明.md)。
+
+## 2026-12-04 顶部路线小人开局上移修复
+
+幼年／少年路线配色定稿：实际 GameHUD 的 Route Themes[0] 更新为 #C7808D／#EDB9C1，Route Themes[2] 更新为 #6F9DBB／#B4D3E5；`Configure-RouteStageThemes.py` 首次迁移默认值同步。复用现有按时期切换的 `JourneyLevelHUDView`，仅修改四个主题颜色，不改运行时代码、图片、布局或其他时期。编辑方式见 [UI预制体编辑说明](UI预制体编辑说明.md)，本次备份与核对记录在 `outputs/route-pink-blue-apply/`。
+
+童年路线黄色定稿：GameHUD 的 Route Themes[1]、RouteFill 与 Skyline 编辑预览采用用户确认的 #D9B15B／#F1D48A 两层纯色；Configure-RouteStageThemes.py 的首次迁移配色同步。其余时期主题和运行时代码保留，备份与记录在 `outputs/route-stage-color-apply/`。
+
+路线六时期主题与终点旗：`JourneyLevelHUDView` 新增 RouteTheme／Route Background／Route Scenery，六组深浅纯色只在时期改变时应用；Route Portrait 绑定 `StageSilhouette`，Stage Portraits 使用六张统一基线的既有角色剪影，Image Color 固定米色 #FFF2D1（可在预制体调整）。`GameHUD` 新增 `RoutePlate/RouteFill` 和 `RouteEnd/FinishFlag` 两个标准 Image，保留已有布局与横向进度规则。`Tools/Prepare-RouteStageArt.py` 首次准备缺失遮罩／人物／旗子；`Configure-RouteStageThemes.py` 为显式一次迁移，已有配置时不覆盖；`Validate-RouteStageThemes.cs` 隔离验证六时期实际启动、配色／人物、进度端点与多画幅。中文编辑说明见 UI 预制体编辑说明顶部，输出在 `outputs/route-stage-themes/`。
+
+`JourneyLevelHUDView.Refresh` 将端点的世界位置转换到小人父节点坐标后，只更新 X，保留实际 GameHUD 中 PlayerMarker 的 Y、Z，避免开局时用 RouteStart 的高度覆盖 Inspector 排版。无需改预制体。`Tools/Validate-LevelHUD.cs` 的进度断言同步检查横移与高度保留；`Tools/Test-RouteMarker.ps1` / `Validate-RouteMarker.cs` 在隔离工程验证实际开局、进度前后跳转、修改高度／深度后刷新及三种画幅，不安装或重写 UI 资产。配置见 [UI预制体编辑说明](UI预制体编辑说明.md)。
+
+## 2026-12-04 三选一卡片仅改配色
+
+撤销纸片样式迁移及其工具，`JourneyEventPanelPrefabBuilder`、StatCard 与 EventChoicePanel 恢复修改前版本；无新增运行时代码。本次仅替换 `EventChoice/CardFrame.png` 的 RGB 配色，保持透明度、形状、尺寸、GUID 与原 Image 引用，布局、字体、配图和交互保留原样。核对记录见 `outputs/event-card-colors/verification.json`，配置说明见 [横屏三选一卡片界面说明](横屏三选一卡片界面说明.md)。
+
+## 2026-12-04 信封底部重复白边修正
+
+`Tools/Build-BirthLetterArt.py --repair-front-bottom` 显式去掉 EnvelopeFront 的底部内缩横向白边，让 EnvelopeBack 提供唯一底部外沿；备份原图，保留尺寸与 meta/GUID，默认生成器不覆盖已有图片。`JourneyBirthSequenceTools.RepairSealedPaper` 给 LetterMotion 补 CanvasGroup 和缺失的 Alpha 曲线，封口时隐藏信纸白边，0.34～0.4 秒抽出时显现，不改原位移、旋转等关键帧或已存在的 Alpha 曲线。`Tools/Test-BirthSequence.ps1 -EnvelopeSeam` / `Validate-BirthSequence.cs` 比较原关键帧、渲染拆信五个关键时刻并继续验证实际入场、轻晃与点击拆信流程；安装模式只写回 WelcomeLetterPanel 与 EnvelopeOpening。
+
+## 2026-12-04 欢迎信甩入与待拆晃动
+
+`JourneyWelcomeLetterView` 新增 Presentation Root、Arrival Clip、Sealed Idle Clip、Opened Pose Clip：确认名字后采样可编辑 Clip，从左下角甩入并回弹；入场期间禁止拆信，落稳显示“拆开看看吧~”，未拆信循环轻晃，点击封印后隐藏提示、停止晃动并续播原拆信动画。使用真实时间，新人生重放入场；不生成或重排 UI。`JourneyBirthSequenceTools.EnableLetterArrival` 为显式补缺工具，仅新增缺失 Clip、OpenHint（MiSansRegularSDF）与引用，不改原 EnvelopeOpening。`Tools/Validate-BirthSequence.cs` / `Test-BirthSequence.ps1 -LetterArrival` 验证入场防误触、暂停时运动、真实点击、新人生重置并渲染关键帧。详见 [取名系统与降世欢迎信使用指引](取名系统与降世欢迎信使用指引.md)。
+
+## 2026-12-04 图鉴卡片点击与 3D 展示入口
+
+CollectionBook 补回缺失的 CardPreview3D 嵌套实例与 `JourneyCollectionBookView.cardPreview3D` 引用；由 `JourneyFlashcardPanel.Initialize` 绑定卡位点击，`ShowBookDetail` 打开展示，关闭后恢复原页码与页签。`JourneyCardPreview3DTools.CreateMissingAndBind` 只补缺失实例，不重建已有图鉴或卡面排版。`Tools/Validate-CardPreview3D.cs` 验证未收录卡位不打开任何详情／3D，仅已收录人物与 Boss 进入预览，覆盖真实射线点击，并等待标准 GridLayoutGroup 完成布局后记录变换基准。详见 [3D卡片展示配置与使用指引](3D卡片展示配置与使用指引.md)。
+
+## 2026-12-04 主菜单关于弹窗关闭修复
+
+MainMenu 根节点 JourneyScreenView 的 Actions / CloseAbout 恢复绑定实际 CloseAboutButton。按钮本身存在，空引用会导致右上角叉号显示但无关闭响应；JourneyUI 初始化时读取该引用挂接回调。布局和吊牌动画保留。Tools/Add-MenuWind.cs 的实际菜单回归增加连续三次射线点击打开／关闭弹窗验证。
 
 ## 2026-12-03 关卡 UI（玩家与 Boss 双卡）
 
@@ -11,6 +184,8 @@
 | [JourneyUI.cs](../Script/Runtime/UI/JourneyUI.cs) | 刷新新 HUD 数据；设置从游戏进入时暂停，关闭后倒计时恢复；从主菜单／暂停进入分别返回原页面；不重建视觉。 |
 | [Build-LevelHUDArt.py](../../Tools/Build-LevelHUDArt.py) | 只创建缺失的纯色路线底板、剪影、卡片、纸签、进度条、白边暖赭金双齿轮 Sprite，保留已有图片和 GUID。 |
 | [Build-LevelHUDCardArt.py](../../Tools/Build-LevelHUDCardArt.py) | 首次绘制名称签、能量角标、单色护盾和宽血条，裁切项目六时期头像；保留旧异形底、棋盘格、圆签素材但当前不使用，底板改用标准 Image 圆角矩形；额外创建 RoundedCardOuter／RoundedCardInner 九宫格白色遮罩；已有资产不覆盖。 |
+| [Prepare-HeadOnlyAvatars.py](../../Tools/Prepare-HeadOnlyAvatars.py) | 显式将六时期 Head 图片清除脖子／衣领、补齐下颌、生成纯白外沿并输出 150×150 透明 PNG；幼年下颌完整修掉旧脖子凸台。默认仅预览，--install 检查原始备份或上次安装哈希后原位替换，保留 Sprite meta／GUID。备份、安装哈希、合图及校验在 outputs/head-avatar-update。 |
+| [Resize-ProvidedHeadAvatars.py](../../Tools/Resize-ProvidedHeadAvatars.py) | 当前五张用户提供原画的 150×150 导出工具。清理游离杂点、裁透明留白、等比缩放并保留白边；HeadChildhood 不变。默认预览，--install 校验备份后原位替换其余五张，保留 meta／GUID；结果在 outputs/provided-heads-150x150。 |
 | [Validate-LevelHUD.cs](../../Tools/Validate-LevelHUD.cs) | 隔离 Unity 制作并验证 GameHUD 资源目录、重复创建保护、六时期×四画幅、进度边界／标记、设置暂停及返回；检查源哈希后仅安装实际 HUD。 |
 
 `JourneyUIPrefabBuilder` 仅在 GameHUD 缺失时采用新关卡 UI；`JourneyUIPrefabValidation` 接受 HUD 无文字图标按钮，其他按钮仍校验文字绑定。
@@ -29,22 +204,23 @@
 
 ## 2026-12-03 取名系统与降世欢迎信
 
-实际新增 `NamingPanel.prefab` 和 `WelcomeLetterPanel.prefab`；长卷介绍结束／跳过后先取名，再展开欢迎信，最后进入幼年期。操作与素材入口见 [取名系统与降世欢迎信使用指引](取名系统与降世欢迎信使用指引.md)。
+实际新增 `NamingPanel.prefab` 和 `WelcomeLetterPanel.prefab`；保留前段卷轴式长卷介绍；在原片尾“浮生六阶”标题开始时自动转入米白底取名页，取消旧片尾标题与进入按钮，取名后展开欢迎信进入幼年期。操作与素材入口见 [取名系统与降世欢迎信使用指引](取名系统与降世欢迎信使用指引.md)。
 
 | 脚本或工具 | 职责与配置 |
 | --- | --- |
-| [JourneyNamingView.cs](../Script/Runtime/UI/JourneyNamingView.cs) | 挂 NamingPanel 根节点；标准 TMP_InputField，六个文字元素限制、组词期保护、空白校验、长度计数、确认回调和重开复位；不重排控件。 |
-| [JourneyWelcomeLetterView.cs](../Script/Runtime/UI/JourneyWelcomeLetterView.cs) | 挂 WelcomeLetterPanel 根节点；将玩家名替换到 Message Template、生成 TO 和 Sender 落款；以 Unscaled Time 播放已序列化 Animator，完成后允许继续，不重建 UI。 |
+| [JourneyNamingView.cs](../Script/Runtime/UI/JourneyNamingView.cs) | 挂 NamingPanel 根节点；标准 TMP_InputField，六个文字元素限制、组词期保护、空白校验、长度计数、确认回调和重开复位；EntranceVeil／EntranceOpacity 使用原片尾标题的 1.2 秒 SmoothStep 淡入效果（遮罩反向），真实时间淡出期间锁定确认并于完成后聚焦；不重排控件。 |
+| [JourneyWelcomeLetterView.cs](../Script/Runtime/UI/JourneyWelcomeLetterView.cs) | 挂 WelcomeLetterPanel 根节点；填入玩家名与正文，署名保留 Signature TMP 的原文（当前“——from.浮生六阶”），已移除 Sender 字段及覆盖署名的逻辑；先停在 Closed Pose Time（默认 0.1 秒，第 6 帧）的合拢姿态，点击 Gift Seal Button 后从当前帧续播已有动画；等待时禁止继续，重复点击不重播，新人生恢复封口等待。Unscaled Time 支持暂停时播放，不重建 UI。 |
 | [JourneyBirthSequenceTools.cs](../Editor/JourneyBirthSequenceTools.cs) | 显式首次创建缺失的取名／欢迎信预制体、分层动画与控制器并接入目录；取名页采用暂停面板同款短标题签、圆形徽章及哑光描边样式；翻盖铰链留出与背板的重叠以消除透明留边接缝；提供打开预制体菜单；已有资产不重建。 |
 | [Build-BirthLetterArt.py](../../Tools/Build-BirthLetterArt.py) | 首次创建暖赭金信封、米色信纸、白色外沿和徽章五张透明图层，保留已有图片与 GUID；显式 --repair-front-fold 仅将下封片折线限制在 V 形开口以下，备份旧图并保留 Sprite meta，默认不覆盖已有素材。 |
 | [Test-BirthSequence.ps1](../../Tools/Test-BirthSequence.ps1) / [Validate-BirthSequence.cs](../../Tools/Validate-BirthSequence.cs) | 隔离 Unity 生成、实际流程测试、文字限制测试、四画幅和动画帧渲染；安装前核对哈希并备份。 |
+| [Validate-WelcomeSignature.cs](../../Tools/Validate-WelcomeSignature.cs) | 隔离工程署名专项回归：在 Play Mode 实例化真实 WelcomeLetterPanel，暂停时首次打开保留“——from.浮生六阶”；修改测试实例的 TMP 署名后再次 Present 仍保留自定义文字，收件人与正文继续填入新玩家名。不改源预制体。 |
 | [Restyle-NamingPanel.cs](../../Tools/Restyle-NamingPanel.cs) | 显式隔离迁移取名页样式，保留原交互引用；渲染四画幅空白／六字状态并运行开场→取名→欢迎信→游戏回归；不会随主项目导入或运行自动改写预制体。 |
 
-`JourneyRunState.playerName` 仅本次人生有效；`LifeJourneySession` 在首次开场结束后进入取名，随后读信并开始游戏，后续新人生仍取名，同人生重开时期保留名字，开发跳关不强制取名。`JourneyUI` 打开两个实际预制体并转交数据／回调；`JourneyUIPrefabBuilder` 的首次创建分支使用专用工具，`JourneyUIPrefabValidation` 允许这两个输入／动画界面使用各自字段而非旧版正文 ScrollRect。
+`JourneyRunState.playerName` 仅本次人生有效；`LifeJourneySession` 在保留的卷轴播放至原片尾标题时间点后进入取名，随后读信并开始游戏，后续新人生仍取名，同人生重开时期保留名字，开发跳关不强制取名。`JourneyUI` 打开两个实际预制体并转交数据／回调；`JourneyUIPrefabBuilder` 的首次创建分支使用专用工具，`JourneyUIPrefabValidation` 允许这两个输入／动画界面使用各自字段而非旧版正文 ScrollRect。
 
 ## 2026-12-03 首次开局原动画与横向进度控制
 
-实际资产 `Assets/Prefabs/UI/FirstJourneyIntroduction.prefab` 默认播放原版 15 秒动画，保留白场、三段旁白淡入淡出、长卷横移及片尾。右下角为三个金色圆角连续右箭头（#B9854B），1 秒顺序出现／消失循环，比原来慢一倍，Animator 使用 Unscaled Time；左箭头、进度条、播放按钮和提示文字已移除。原生鼠标／单指左右拖动控制动画进度，拖动后暂停，点击画面或空格继续；保留滚轮与方向键。首次标记仅在内存中，重生／重开／跳关保留原流程。
+实际资产 `Assets/Prefabs/UI/FirstJourneyIntroduction.prefab` 保留原版时间轴上的白场、三段旁白淡入淡出与长卷横移。2026-12-04 仅替换片尾：在原标题出现时刻（13 秒）自动打开取名页，取代旧标题与进入按钮。右下角为三个金色圆角连续右箭头（#B9854B），1 秒顺序出现／消失循环，比原来慢一倍，Animator 使用 Unscaled Time；左箭头、进度条、播放按钮和提示文字已移除。原生鼠标／单指左右拖动控制动画进度，拖动后暂停，点击画面或空格继续；保留滚轮与方向键。首次标记仅在内存中，重生／重开／跳关保留原流程。
 
 配置见 [首次开局长卷介绍使用指引](首次开局长卷介绍使用指引.md)，新增文字和插画见 [开场动画新增内容速查](开场动画新增内容速查.md)。
 
@@ -52,13 +228,13 @@
 
 | 脚本或工具 | 职责与配置 |
 | --- | --- |
-| [JourneyFirstIntroductionView.cs](../Script/Runtime/UI/JourneyFirstIntroductionView.cs) | 真实秒数自动播放、曲线横移与透明度、旁白渐显渐隐；标准 ScrollRect 控制动画进度；暂停恢复、进入／跳过、隐藏清理。不重建或重排 UI。 |
-| [JourneyFirstIntroductionTools.cs](../Editor/JourneyFirstIntroductionTools.cs) | 打开和预览、首次创建、显式恢复原动画；“改为金色连续箭头导航”只做一次指定控件替换与首次动画资源建立；“调整为三个慢速箭头”显式移除第四个箭头并将关键帧时间加倍，两者后续均不覆盖手工修改；追加一屏自动增加 5 秒、绑定新页动画及延后片尾，Prefab Mode 支持撤销。 |
+| [JourneyFirstIntroductionView.cs](../Script/Runtime/UI/JourneyFirstIntroductionView.cs) | 真实秒数自动播放、曲线横移与透明度、旁白渐显渐隐；Continue At End Card 在 End Card At 时刻自动回调转取名，不再显示旧标题；标准 ScrollRect 控制动画进度；暂停恢复、隐藏清理。2026-12-05 删除实际预制体的 SkipButton／Caption，skipButton 保持空引用；首次创建工具不再生成按钮，旧迁移工具安全跳过空绑定。Validate-FirstIntroduction 检查按钮不存在并通过片尾时刻继续。不重建或重排 UI。 |
+| [JourneyFirstIntroductionTools.cs](../Editor/JourneyFirstIntroductionTools.cs) | 打开和预览、首次创建、显式恢复原动画；ReplaceTitleWithNaming 仅显式删除片尾标题与进入按钮，保留卷轴／旁白／输入引用；“改为金色连续箭头导航”只做一次指定控件替换与首次动画资源建立；“调整为三个慢速箭头”显式移除第四个箭头并将关键帧时间加倍，两者后续均不覆盖手工修改；追加一屏自动增加 5 秒、绑定新页动画及延后片尾，Prefab Mode 支持撤销。 |
 | [Test-FirstIntroduction.ps1](../../Tools/Test-FirstIntroduction.ps1) / [Validate-FirstIntroduction.cs](../../Tools/Validate-FirstIntroduction.cs) | 独立 Unity 实测自动播放、原动画采样、双向拖动、暂停恢复、控件、进入／跳过及生命周期；追加页与重复迁移验证；哈希保护下安装预制体。 |
 | [Build-FirstIntroductionPreview.py](../../Tools/Build-FirstIntroductionPreview.py) | 61 张真实 Unity 动画帧合成为恢复版 GIF／MP4，另输出来回拖动演示与检查图。 |
 | [Fix-FirstIntroductionFullBleed.cs](../../Tools/Fix-FirstIntroductionFullBleed.cs) | 隔离迁移开场背景铺满结构；四画幅验证插画覆盖、底部对齐、控件与片尾可见，复用现有完整开场交互回归；主项目不自动执行此工具。 |
 
-`LifeJourneySession.DebugPreviewFirstIntroduction()` 仅允许 Editor／Development Build 预览；`JourneyUI.ShowFirstIntroduction()` 使用实际预制体。Duration／Reveals／Scroll Progress／White Opacity 可在 Inspector 配置；ScrollTrack 为绘制轨道，TimelineInputTrack 仅用于输入。原叙事动画曾完成 61 帧逐像素比对；新增金色导航使用标准 Image、CanvasGroup、AnimationClip、AnimatorController，可直接在 Inspector 和 Animation 窗口编辑，当前预览增加箭头动画帧。
+`LifeJourneySession.DebugPreviewFirstIntroduction()` 仅允许 Editor／Development Build 预览；`JourneyUI.ShowFirstIntroduction()` 使用实际预制体。Duration／Reveals／Scroll Progress／White Opacity／Continue At End Card／End Card At 可在 Inspector 配置；ScrollTrack 为绘制轨道，TimelineInputTrack 仅用于输入。原叙事动画曾完成 61 帧逐像素比对；新增金色导航使用标准 Image、CanvasGroup、AnimationClip、AnimatorController，可直接在 Inspector 和 Animation 窗口编辑，当前预览增加箭头动画帧。
 
 ## 2026-12-03 立体卡片展示
 
@@ -66,15 +242,18 @@
 
 | 脚本或工具 | 职责与配置 |
 | --- | --- |
-| [JourneyCardPreview3DView.cs](../Script/Runtime/UI/JourneyCardPreview3DView.cs) | 挂展示 UI 根节点；管理全屏深色背景上的悬浮大卡、收录状态、模型复用和右上关闭回调，F 翻面、R 回正。保留隐藏的标题／说明和翻面／回正按钮引用及 Flip／ResetView API；Show 只更新数据，不重新启用隐藏节点。布局和颜色直接编辑 UI 预制体，不在打开时重建。 |
-| [JourneyCardPreview3DRig.cs](../Script/Runtime/UI/JourneyCardPreview3DRig.cs) | 挂模型根节点；专用 Camera、CardPivot、正反面 World Space Canvas 与嵌套 CardSlot，处理完整水平旋转、上下倾角、平移、缩放和锁定卡背。渲染贴图按需创建、隐藏／销毁释放；专用 CardPreview3D Layer 与远处独立世界坐标隔离关卡，首次制作优先选空闲第 30 层。CardBody 使用独立圆角网格与哑光材质；改厚度需同步 Canvas 和覆膜的 Z 偏移。Highlight Surface / Enable Highlight / Highlight Strength 控制独立卡面淡反光，默认强度 0.16，通过属性块更新，不复制材质；随真实观察角变化，不循环扫光。 |
+| [JourneyCardPreview3DView.cs](../Script/Runtime/UI/JourneyCardPreview3DView.cs) | 挂展示 UI 根节点；管理全屏深色背景上的悬浮大卡、收录状态、模型复用和右上关闭回调，F 翻面、R 回正。将 RawImage 四角投影为实际屏幕像素传给 Rig，计入 CanvasScaler／父节点缩放／相机视口。保留隐藏的标题／说明和翻面／回正按钮引用及 Flip／ResetView API；Show 拦截未收录状态，仅已收录卡片更新数据，不重新启用隐藏节点。布局和颜色直接编辑 UI 预制体，不在打开时重建。 |
+| [JourneyCardPreview3DRig.cs](../Script/Runtime/UI/JourneyCardPreview3DRig.cs) | 挂模型根节点；专用 Camera、CardPivot、正反面 World Space Canvas 与嵌套 CardSlot，处理完整水平旋转、上下倾角、平移、缩放和锁定卡背。EnsureTarget(Vector2) 按显示像素默认 1.5 倍采样，最小宽 1024、宽高上限 4096／3072，达到设备／配置限制时等比缩小；同尺寸复用、隐藏／销毁释放，保留 aspect 重载。专用 CardPreview3D Layer 与远处独立世界坐标隔离关卡，首次制作优先选空闲第 30 层。CardBody 使用独立圆角网格与哑光材质；改厚度需同步 Canvas 和覆膜的 Z 偏移。Highlight Surface / Enable Highlight / Highlight Strength 控制独立卡面彩虹反光，默认强度 0.32，通过属性块更新，不复制材质；随真实观察角变化，不循环扫光。 |
 | [JourneyCardPreview3DInput.cs](../Script/Runtime/UI/JourneyCardPreview3DInput.cs) | 挂显示预览的 RawImage；左键／单指旋转，右键或中键／双指平移，滚轮／捏合缩放，关闭清理输入；只接收展示区域操作。 |
+| [CardSurfaceHighlight.shader](../Resources/JourneyUI/CardPreview3D/CardSurfaceHighlight.shader) | 3D 卡面彩虹反光，按 UV 与观察方向变化。使用 Screen 颜色混合并保持目标 Alpha，修复高光区域透出黑色遮罩的问题；默认饱和度 1、集中程度 40，Rig 强度 0.32。由原 CardSurfaceHighlight.mat 引用，保留 GUID。Validate-CardPreview3D 在三个角度检查彩色像素、卡面内部不变暗、Alpha 不降低及外沿 MSAA 覆盖差异。 |
+| [Match-CardPreviewCorners.py](../../Tools/Match-CardPreviewCorners.py) | 按现有专武底签右侧 Alpha 轮廓与实际 46×15 卡面尺寸，显式修整 3D 正反遮罩、本体及表面网格四角；保持拓扑、厚度、GUID 和预制体布局。默认预览，--install 检查备份／上次安装哈希后安装，记录在 outputs/card-corners。Rig 默认 Initial Angles 为 (0,0)，打开及回正均正对镜头，拖拽仍可旋转。 |
 | [JourneyCardPreview3DTools.cs](../Editor/JourneyCardPreview3DTools.cs) | Editor 显式菜单：打开展示 UI、打开模型、创建缺失展示并绑定图鉴。可为已有模型仅补充缺失的 HighlightSurface／材质／网格与绑定，已有几何、卡面和摄像机不重建；已有高光层不重复添加。新 UI 默认居中暗幕，旧 UI 仅在主动执行“应用居中暗幕展示样式（明确修改UI）”菜单时迁移。 |
-| [Test-CardPreview3D.ps1](../../Tools/Test-CardPreview3D.ps1) / [Validate-CardPreview3D.cs](../../Tools/Validate-CardPreview3D.cs) | 在隔离 Unity 工程制作与验证实际图鉴、渲染与操作、资源清理；`-InstallValidatedAssets` 显式安装验证后的首次制作资产；可选 `-RestyleAsLightbox` 仅用于明确迁移旧 UI，普通测试保留手工布局；报告在 outputs/card-preview-3d。 |
+| [Test-CardPreview3D.ps1](../../Tools/Test-CardPreview3D.ps1) / [Validate-CardPreview3D.cs](../../Tools/Validate-CardPreview3D.cs) | 在隔离 Unity 工程验证实际图鉴、渲染操作、资源清理与自适应清晰度；首次打开检查每时期仅一张基础卡预解锁，再在 QA 实例关闭测试开关检查锁定入口。核对六时期图片字、徽章、底签、道具、卡名及完整短描述，检查 TMP 无溢出并输出 Stage01～06、StageIndex01～06。`-InstallValidatedAssets` 显式安装首次制作资产；可选 `-RestyleAsLightbox` 仅用于明确迁移旧 UI，普通测试保留手工布局；报告在 outputs/card-preview-3d。 |
+| [Configure-CardStageThemes.py](../../Tools/Configure-CardStageThemes.py) | 显式从原卡面图片字和现有徽章准备六时期配色，保留 Alpha、白色外沿和徽章 GUID，同时准备皮肤目录。默认只输出预览，`--install` 安装前校验哈希保护新手工修改；备份及实际六卡合图在 outputs/card-stage-themes。 |
 
-`JourneyCollectionBookView.cardPreview3D` 绑定图鉴中的展示实例；`JourneyFlashcardPanel` 优先打开 3D 展示，未绑定时兼容原二维详情。关闭或 Esc 返回原页；未收录卡片只显示卡背，原条件数据仍保留在隐藏字段中。六时期复用页的基础卡时期、收录键和条件文案使用实际当前时期。
+`JourneyCollectionBookView.cardPreview3D` 绑定图鉴中的展示实例；`JourneyFlashcardPanel` 优先打开 3D 展示，未绑定时兼容原二维详情。关闭或 Esc 返回原页；未收录卡位禁用点击，直接回调与 Show(unlocked=false) 也不能打开 3D；原收录条件数据保持不变。六时期复用页的基础卡时期、收录键和条件文案使用实际当前时期。
 
-卡面按本次要求使用 `CardSurfaceHighlight.shader`、`CardSurfaceHighlight.mat` 和 `CardHighlightSurface.asset` 提供随旋转变化的轻微覆膜反光；材质可调高光集中程度、展开形状、淡彩色与色调。全屏背景和关闭按钮继续保持哑光。
+卡面按本次要求使用 `CardSurfaceHighlight.shader`、`CardSurfaceHighlight.mat` 和 `CardHighlightSurface.asset` 提供随旋转变化的彩虹覆膜反光；Shader 使用只提亮 RGB、保持目标 Alpha 的 Screen 混合，防止黑色背景透进卡面。材质可调高光集中程度、展开形状、彩虹饱和度与色调。全屏背景和关闭按钮继续保持哑光。
 
 ## 2026-12-02 UI 功能接入
 
@@ -83,7 +262,7 @@
 | 脚本或工具 | 职责与配置 |
 | --- | --- |
 | [JourneyLoadingView.cs](../Script/Runtime/UI/JourneyLoadingView.cs) | 挂 LoadingPanel 根节点；六个已有 Image 初始白色、每 0.2 秒单个暖赭金循环，真实时间播放、重开复位；Display Seconds 默认 2，由异步场景流程读取。 |
-| [JourneySettingsView.cs](../Script/Runtime/UI/JourneySettingsView.cs) | 挂 SettingsPanel；绑定音乐／音效滑块、手册／联系／语言／不存档说明、退出与说明弹窗。Contact Text 和 Manual Text 在 Inspector 编辑；不创建 UI 或存档。 |
+| [JourneySettingsView.cs](../Script/Runtime/UI/JourneySettingsView.cs) | 挂 SettingsPanel；绑定音乐／音效滑块、手册／联系／语言／不存档说明和弹窗；退出按钮在编辑器停止 Play、正式构建关闭游戏。Contact Text 和 Manual Text 在 Inspector 编辑；不创建 UI 或存档。 |
 | [JourneyStageProgressView.cs](../Script/Runtime/UI/JourneyStageProgressView.cs) | 挂 PausePanel 与 StageTransition；注入实际时期、百分比、当前／下一期、Filled Image 和六期角色图，不移动布局。 |
 | [JourneyAudioChannel.cs](../Script/Runtime/Audio/JourneyAudioChannel.cs) | 挂 AudioSource 所在对象，保留各源初始音量、分别乘音乐／音效系数；Auto 按 Loop 分类，可显式指定。场景载入和设置变化时刷新，支持同一对象多个 AudioSource。 |
 | [Bind-UIFunctions.cs](../../Tools/Bind-UIFunctions.cs) | 隔离工程显式接入现有预制体引用与 JourneyUIPrefabs 目录，只首次创建缺失的说明／详情层；不放正式 Editor 自动执行。 |
@@ -170,9 +349,9 @@
 | [JourneyScreenView.cs](../Script/Runtime/UI/JourneyScreenView.cs) | 声明界面类型、操作类型及 Canvas、文本、按钮、音量、HUD 等序列化控件引用。 | 挂在 13 个新增界面根节点，Action Binding 将按钮与游戏操作关联；节点可改名，替换控件后重新绑定。 |
 | [JourneyUIPrefabs.cs](../Script/Runtime/UI/JourneyUIPrefabs.cs) | 保存 13 个界面和闪卡列表项的资源目录。 | Assets/Resources/JourneyUIPrefabs.asset；换界面时替换对应引用，无需改运行时代码。 |
 | [JourneyFlashcardView.cs](../Script/Runtime/UI/JourneyFlashcardView.cs) | 图鉴视图入口，支持新书本绑定并保留旧列表详情字段。 | CollectionBook.prefab 根节点的 book 关联 JourneyCollectionBookView；旧 FlashcardCollection.prefab 继续使用原字段。 |
-| [JourneyCollectionBookView.cs](../Script/Runtime/UI/JourneyCollectionBookView.cs) | 保存双页签、书页、六时期与 Boss 卡位、基础卡、大卡详情、3D 展示和翻页引用。 | 挂在 CollectionBook.prefab 根节点；位置和样式直接编辑预制体，Groups/Slots 和 Spreads 对应预先摆放的节点；Card Preview 3D 绑定嵌套的立体展示实例。 |
-| [JourneyCollectionCardView.cs](../Script/Runtime/UI/JourneyCollectionCardView.cs) | CardSlot 分层绑定人物、卡名、时期、引语、颜色徽章与道具；ApplyStage 按时期加载皮肤，保留布局和用户文字样式。 | CardSlot.prefab 根节点；Preview Stage 与 Apply Skin On Enable 控制默认时期；文字统一 MiSansRegularSDF。 |
-| [JourneyCardSkinCatalog.cs](../Script/Runtime/UI/JourneyCardSkinCatalog.cs) | 六时期卡底、颜色徽章、道具图片的 Resources 路径和名称目录，按需加载并缓存 Sprite。 | Assets/Resources/JourneyCardSkinCatalog.asset 的 Skins；路径不带扩展名。 |
+| [JourneyCollectionBookView.cs](../Script/Runtime/UI/JourneyCollectionBookView.cs) | 保存双页签、六时期与 Boss 卡位、Base Cards 文案／立绘、详情及 3D 引用；Unlock All Stage Base Cards For Testing 控制开发环境每时期开放一张基础卡，保留旧婴儿单卡开关。 | CollectionBook.prefab 根节点；当前六卡预览开启、旧单卡开关关闭。关闭后重新 Play 恢复正常初始收录；位置和样式直接编辑预制体。 |
+| [JourneyCollectionCardView.cs](../Script/Runtime/UI/JourneyCollectionCardView.cs) | CardSlot 分层绑定人物、卡名、时期、短描述、brand 图片字、徽章及上下道具；ApplyStage 按时期加载素材与底签颜色，保留布局和文字样式。 | CardSlot.prefab 根节点；Preview Stage 与 Apply Skin On Enable 控制默认时期；文字统一 MiSansRegularSDF，3D Rig 同步 brand Sprite。 |
+| [JourneyCardSkinCatalog.cs](../Script/Runtime/UI/JourneyCardSkinCatalog.cs) | 六时期卡底、cardBrand 图片字、cardBack 背景、cardBackLettering 独立标题、徽章、道具图片的 Resources 路径，以及时期名、道具名、底签颜色目录，按需缓存 Sprite。 | Assets/Resources/JourneyCardSkinCatalog.asset 的 Skins；路径不带扩展名，原蓝卡背的 lettering 留空，其余五时期共用抠出的透明标题。 |
 | [JourneyCollectionCardViewEditor.cs](../Editor/JourneyCollectionCardViewEditor.cs) | 在卡面组件 Inspector 提供“应用所选时期素材预览”按钮，支持 Undo；不自动生成或覆盖预制体。 | CardSlot 根节点的 JourneyCollectionCardView 自定义 Inspector。 |
 | [Import-CardDeck.py](../../Tools/Import-CardDeck.py) | 原样导入卡组 PNG 与 PSD，建立无压缩 Sprite 元数据，保留已有文件和 GUID。 | PNG 到 Resources/JourneyUI/CardDeck，PSD 到 ArtSource/CardDeck；清单在 outputs/card-slot-upgrade。 |
 | [Use-CardBrandImage.py](../../Tools/Use-CardBrandImage.py) | 从用户原闪卡裁切透明“浮生六阶”图片字及两个箭头，将 CardSlot/Brand 改为标准 Image，并按原图相对位置及大小对齐；其余 TMP 不变。 | 显式运行；已有标题图片不覆盖，后续在 Brand 的 Source Image 调整。 |
@@ -194,7 +373,7 @@
 | 脚本 | 具体作用 | 挂载与配置 |
 | --- | --- | --- |
 | [JourneyFlashcardCollection.cs](../Script/Runtime/Routes/JourneyFlashcardCollection.cs) | 本次应用会话内记录走向闪卡 ID，去重；正式、测试、烟测分别用内存集合。 | 静态工具无需挂载。Clear 清当前集合，ResetSession 清所有集合；每次启动/进入 Play 自动清空，不使用 PlayerPrefs 或文件。 |
-| [JourneyFlashcardPanel.cs](../Script/Runtime/Routes/JourneyFlashcardPanel.cs) | 绑定双页签书本、翻页、锁定收录条件、3D 卡片展示、人物与 Boss 数量；兼容旧二维详情和列表视图。 | JourneyRouteRuntime 自动添加；资源由 JourneyUIPrefabs 绑定，人物来自 JourneyRouteSettings，Boss 来自 JourneyDemonSettings；进入时期和完成 Boss 的收录键与走向闪卡共用会话内存集合。关闭立体展示返回原页，Esc 优先关闭展示，打开期间不允许左右翻页；仅更新数据和可见性，不创建或重排书本节点。 |
+| [JourneyFlashcardPanel.cs](../Script/Runtime/Routes/JourneyFlashcardPanel.cs) | 绑定双页签书本、翻页、锁定收录条件、仅已收录卡片的 3D 展示、人物与 Boss 数量；兼容旧二维详情和列表视图。 | JourneyRouteRuntime 自动添加；进入时期和完成 Boss 的收录键共用会话内存集合。关闭展示返回原页；仅更新数据和可见性，不重排节点。编辑器／开发构建按 View 开关预解锁 Base Cards 对应 stage_0～5，或旧 stage_0 单卡；正式非开发构建不执行。 |
 | [JourneyRouteRuntime.cs](../Script/Runtime/Routes/JourneyRouteRuntime.cs) | 应用第二抉择角色替换与卡片解锁；管理本阶段保护次数、预警加时、恢复保护；阶段切换重置临时增益。 | 会话自动添加。CurrentRoute 只在当前阶段有效；ProtectionCharges、WarningBonusSeconds、RecoveryGraceSeconds 为运行状态，配置值来源于事件选项。增益不会恢复年龄已失去的动作。 |
 | [JourneyRouteSettings.cs](../Script/Runtime/Routes/JourneyRouteSettings.cs) | 定义走向ID、适用时期、标题描述、闪卡图片、角色图片/动画/纯视觉预制体与主题色，并校验重复ID。 | Assets/Resources/JourneyRouteSettings.asset；routeId 与第二抉择 option.routeId 一致。cardSprite 是整张卡面；characterSprite 是透明角色；样例复用时usesPreviewArt为true，正式替换后关闭；lockedSilhouette配置统一未解锁轮廓；characterVisualPrefab 只能有视觉，不能含刚体、碰撞器或玩家脚本。 |
 
@@ -359,7 +538,7 @@ Runtime/Items 下 Inventory、InventoryManager、Loot、ItemSO、LootSO、BuffSo
 | [Build-PauseReferenceUI.cs](../../Tools/Build-PauseReferenceUI.cs) | 明确修改现有 PausePanel 的可见样式，复用设置页底板，使用独立的纯色 MatteTitle 标题与 MatteButton 按钮图片，配置六个足球、中文时期名与退出/继续绑定；保留停用的旧控件引用。 | 仅由配套 PowerShell 复制到隔离 Unity 副本执行，存在 PauseArtwork 时不重建。验证保存重载、重复执行、目录绑定与四种横屏边界并渲染截图。 |
 | [Build-PauseReferenceUI.ps1](../../Tools/Build-PauseReferenceUI.ps1) | 在隔离副本制作、验证并安装 PausePanel；保留原资源 GUID，记录原版备份与截图。 | 显式运行；检查期间源预制体变化则停止，输出 outputs/pause-ui。后续调整直接编辑预制体，不需重跑工具。 |
 
-当前索引逐项覆盖 131 个自有 C# 文件（Assets/Script 与 Assets/Editor）。Unity 包、TextMesh Pro 示例和其他第三方资源不计入此表。
+当前索引逐项覆盖 143 个自有 C# 文件（Assets/Script 与 Assets/Editor）。Unity 包、TextMesh Pro 示例和其他第三方资源不计入此表。
 
 新增、重命名或删除脚本时同步更新该表，再运行 Tools/Audit-ProjectScripts.ps1。审计只检查元数据、GUID、装备残留引用和索引覆盖率，不会用文件列表覆盖这份人工说明。测试命令与交接记录格式见主测试手册。
 
@@ -375,3 +554,24 @@ Runtime/Items 下 Inventory、InventoryManager、Loot、ItemSO、LootSO、BuffSo
 | [BossPrefabTools.cs](../Editor/BossPrefabTools.cs) | 生成/选择通用 Boss 预制体和示例，验证形态切换，提供 BossActor Inspector。 | 菜单 浮生六阶 → Boss；仅编辑器工具。 |
 | [BossRuntimeValidation.cs](../Editor/BossRuntimeValidation.cs) | 验证通用 Boss 运行时形态和动作。 | 批处理 Run 入口，仅编辑器使用。 |
 | [GhostPounceWorkshop.cs](../Editor/GhostPounceWorkshop.cs) | 黑影怪扑袭动画制作与配置窗口。 | 菜单 浮生六阶 → 黑影怪扑袭动画。 |
+
+
+## 2026-12-04 卷轴与片尾取名衔接
+
+FirstJourneyIntroduction.prefab 已从删除前备份恢复，原 GUID、长卷画面、三段旁白、横移／白场曲线、拖动及暂停恢复保留。只删除 EndCard 标题及片尾进入按钮；Continue At End Card 在原 End Card At（13 秒）打开现有 NamingPanel，沿用旧标题 End Card Fade（1.2 秒）出场节奏。NamingPanel 根底色为实心 #FFFDF6，继续六字取名→原欢迎信→幼年关卡。Session 的首次观看标记与原重复播放设置恢复。
+
+JourneyUI 与 JourneyLevelHUDView 对已手动删除的旧 HUD 控件、路线头像等引用安全跳过，不重新创建控件，不覆盖用户关卡排版。Tools/Validate-BirthSequence.cs 的 -replaceTitleCard 仅显式迁移片尾；完整流程与卷轴采样输出至 outputs/scroll-introduction-restored。
+
+## 2026-12-05 音频脚本索引补充
+
+配置与使用详见 [音效接入与配置](音效接入与配置.md) 和 [音乐配置与使用指引](音乐配置与使用指引.md)。
+
+| 脚本 | 作用 | 使用方式 |
+| --- | --- | --- |
+| [JourneyAudioSettingsEditor.cs](../Editor/JourneyAudioSettingsEditor.cs) | 音效配置 Inspector、中文搜索与音效配置／试听菜单；不自动重建资产。 | 在 Unity 音频菜单打开配置，或选中 JourneyAudioSettings.asset。 |
+| [JourneyMusicSettingsEditor.cs](../Editor/JourneyMusicSettingsEditor.cs) | 音乐配置 Inspector 与配置／试听菜单。 | 在 Unity 音频菜单打开音乐配置或试听页。 |
+| [JourneyAudio.cs](../Script/Runtime/Audio/JourneyAudio.cs) | 持久音效池，控制并发、间隔、音量、暂停与切关清理。 | 旅程初始化唯一实例，读取 JourneyAudioSettings。 |
+| [JourneyAudioSettings.cs](../Script/Runtime/Audio/JourneyAudioSettings.cs) | 音效条目、混音参数与六时期脚步配置。 | 直接编辑 Assets/Audio/Resources/JourneyAudioSettings.asset。 |
+| [JourneyMusic.cs](../Script/Runtime/Audio/JourneyMusic.cs) | 两个固定音源按菜单、图鉴、时期及 Boss 状态交叉淡入淡出；结局静音。 | 旅程初始化，读取 JourneyMusicSettings 并按上下文自动切换。 |
+| [JourneyMusicSettings.cs](../Script/Runtime/Audio/JourneyMusicSettings.cs) | 曲目、场景编号、音量、循环和过渡参数。 | 直接编辑 Assets/Audio/Resources/JourneyMusicSettings.asset。 |
+| [JourneyPlayerFoley.cs](../Script/Runtime/Audio/JourneyPlayerFoley.cs) | 依据真实位移、着地和冲刺状态触发脚步与落地音效。 | 挂在玩家对象，依赖 PlayerController 和 Rigidbody2D。 |

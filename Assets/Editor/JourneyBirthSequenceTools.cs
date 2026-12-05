@@ -80,6 +80,21 @@ public static class JourneyBirthSequenceTools
         view.confirmButton=Button("ConfirmNameButton",content,new Vector2(0,-153),new Vector2(260,60),"确定名字");
         view.confirmButton.interactable=false;screen.body=view.validation;
         ApplyNamingStyle(screen);
+        ConfigureNamingEntrance(screen, new Color32(255,253,246,255), AnimationCurve.EaseInOut(0,1,1.2f,0), 1.2f);
+    }
+
+    // Explicit migration or first creation only. Existing input layout is preserved.
+    public static void ConfigureNamingEntrance(JourneyScreenView screen,Color paper,AnimationCurve opacity,float seconds)
+    {
+        paper.a=1;screen.GetComponent<Image>().color=paper;
+        var view=screen.GetComponent<JourneyNamingView>();
+        var veil=screen.transform.Find("EntranceVeil") as RectTransform;
+        if(veil==null)veil=Stretch("EntranceVeil",screen.transform);
+        var image=veil.GetComponent<Image>();if(image==null)image=veil.gameObject.AddComponent<Image>();image.color=paper;image.raycastTarget=true;
+        var group=veil.GetComponent<CanvasGroup>();if(group==null)group=veil.gameObject.AddComponent<CanvasGroup>();view.entranceVeil=group;
+        view.entranceVeil.alpha=0;view.entranceVeil.blocksRaycasts=false;
+        view.entranceOpacity=opacity;view.entranceSeconds=seconds;
+        veil.SetAsLastSibling();
     }
 
     // Initial creation or an explicit offline migration only; never called by a runtime view.
@@ -155,7 +170,7 @@ public static class JourneyBirthSequenceTools
         view.recipient=Text("Recipient",letter,new Vector2(0,124),new Vector2(450,40),22,"TO：你的名字",Bold);view.recipient.alignment=TextAlignmentOptions.Left;
         view.message=Text("WelcomeMessage",letter,new Vector2(0,3),new Vector2(450,210),22,"欢迎“你的名字”降世……\n\n从今天起，这世间多了一个独一无二的你。\n愿你勇敢奔跑，也能安心停下。\n愿每一次相遇，都成为值得珍藏的回忆。\n\n你的故事，就从这一刻开始。");
         view.message.enableAutoSizing=true;view.message.fontSizeMin=17;view.message.fontSizeMax=22;view.message.richText=false;
-        view.signature=Text("Signature",letter,new Vector2(0,-125),new Vector2(450,35),20,"——from.xxx");view.signature.alignment=TextAlignmentOptions.Right;view.signature.richText=false;
+        view.signature=Text("Signature",letter,new Vector2(0,-125),new Vector2(450,35),20,"——from.浮生六阶");view.signature.alignment=TextAlignmentOptions.Right;view.signature.richText=false;
         var front=Picture("EnvelopeFront",rig,Vector2.zero,new Vector2(580,350),"EnvelopeFront");front.gameObject.AddComponent<CanvasGroup>();
         var seal=Picture("GiftSeal",rig,new Vector2(0,-172),new Vector2(92,92),"GiftSeal");
         Text("LetterHeading",content,new Vector2(0,290),new Vector2(600,46),26,"",Bold).color=Paper;
@@ -174,6 +189,119 @@ public static class JourneyBirthSequenceTools
         }
         view.animator=screen.gameObject.AddComponent<Animator>();view.animator.runtimeAnimatorController=controller;view.animator.updateMode=AnimatorUpdateMode.UnscaledTime;
         view.animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+        ConfigureGiftSeal(view);
+        ConfigureLetterArrival(view);
+        ConfigureSealedPaper(view);
+    }
+
+    [MenuItem("浮生六阶/取名与欢迎信/修复封口时信纸露边")]
+    public static void RepairSealedPaper()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("请先退出播放模式。");
+        var root=PrefabUtility.LoadPrefabContents(LetterPath);
+        try {
+            ConfigureSealedPaper(root.GetComponent<JourneyWelcomeLetterView>());
+            PrefabUtility.SaveAsPrefabAsset(root,LetterPath);
+        } finally {PrefabUtility.UnloadPrefabContents(root);}
+        AssetDatabase.SaveAssets();
+    }
+
+    static void ConfigureSealedPaper(JourneyWelcomeLetterView view)
+    {
+        var letter=Find(view.transform,"LetterMotion");
+        var group=letter.GetComponent<CanvasGroup>();if(group==null)group=letter.gameObject.AddComponent<CanvasGroup>();
+        const string path="SafeArea/LetterContent/EnvelopeMotion/LetterMotion";
+        var binding=EditorCurveBinding.FloatCurve(path,typeof(CanvasGroup),"m_Alpha");
+        if(AnimationUtility.GetEditorCurve(view.openingClip,binding)==null) {
+            Curve(view.openingClip,path,typeof(CanvasGroup),"m_Alpha",0,0,.34f,0,.4f,1,view.openingClip.length,1);
+            EditorUtility.SetDirty(view.openingClip);
+        }
+        group.alpha=AnimationUtility.GetEditorCurve(view.openingClip,binding).Evaluate(view.closedPoseTime);
+        group.interactable=false;group.blocksRaycasts=false;
+    }
+
+    [MenuItem("浮生六阶/取名与欢迎信/添加信封甩入与待拆晃动")]
+    public static void EnableLetterArrival()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("请先退出播放模式。");
+        var root=PrefabUtility.LoadPrefabContents(LetterPath);
+        try {
+            var view=root.GetComponent<JourneyWelcomeLetterView>();
+            if(view.presentationRoot!=null && view.arrivalClip!=null && view.sealedIdleClip!=null && view.openedPoseClip!=null)return;
+            ConfigureLetterArrival(view);
+            PrefabUtility.SaveAsPrefabAsset(root,LetterPath);
+        } finally { PrefabUtility.UnloadPrefabContents(root); }
+        AssetDatabase.SaveAssets();
+    }
+
+    // Separate curves target LetterContent only. Existing EnvelopeOpening paths and keys stay intact.
+    static void ConfigureLetterArrival(JourneyWelcomeLetterView view)
+    {
+        var content=(RectTransform)Find(view.transform,"LetterContent");
+        var hint=content.Find("OpenHint");
+        if(hint==null) {
+            var rig=(RectTransform)Find(content,"EnvelopeMotion");
+            var text=Text("OpenHint",content,new Vector2(rig.anchoredPosition.x,rig.anchoredPosition.y+rig.rect.height*.5f+66),new Vector2(600,64),30,"拆开看看吧~");
+            text.color=Paper;hint=text.transform;
+        }
+        var hintGroup=hint.GetComponent<CanvasGroup>();if(hintGroup==null)hintGroup=hint.gameObject.AddComponent<CanvasGroup>();
+        hintGroup.alpha=0;hintGroup.interactable=false;hintGroup.blocksRaycasts=false;
+        var position=content.anchoredPosition;float angle=content.localEulerAngles.z;
+        view.presentationRoot=content;
+        view.arrivalClip=PresentationClip("EnvelopeArrival",false,clip=> {
+            Curve(clip,"",typeof(RectTransform),"m_AnchoredPosition.x",0,position.x-1100,.45f,position.x-220,.78f,position.x+26,.96f,position.x-7,1.1f,position.x);
+            Curve(clip,"",typeof(RectTransform),"m_AnchoredPosition.y",0,position.y-680,.45f,position.y-55,.78f,position.y+18,.96f,position.y-5,1.1f,position.y);
+            Curve(clip,"",typeof(RectTransform),"localEulerAnglesRaw.z",0,angle-32,.45f,angle+12,.78f,angle-5,.96f,angle+1.5f,1.1f,angle);
+            Curve(clip,"OpenHint",typeof(CanvasGroup),"m_Alpha",0,0,.85f,0,1.1f,1);
+        });
+        view.sealedIdleClip=PresentationClip("EnvelopeSealedIdle",true,clip=> {
+            Curve(clip,"",typeof(RectTransform),"m_AnchoredPosition.x",0,position.x,2.4f,position.x);
+            Curve(clip,"",typeof(RectTransform),"m_AnchoredPosition.y",0,position.y,.6f,position.y+2.5f,1.2f,position.y,1.8f,position.y-2.5f,2.4f,position.y);
+            Curve(clip,"",typeof(RectTransform),"localEulerAnglesRaw.z",0,angle,.6f,angle+1.35f,1.2f,angle,1.8f,angle-1.35f,2.4f,angle);
+            Curve(clip,"OpenHint",typeof(CanvasGroup),"m_Alpha",0,1,2.4f,1);
+        });
+        view.openedPoseClip=PresentationClip("EnvelopeOpenedPose",false,clip=> {
+            Curve(clip,"",typeof(RectTransform),"m_AnchoredPosition.x",0,position.x,.1f,position.x);
+            Curve(clip,"",typeof(RectTransform),"m_AnchoredPosition.y",0,position.y,.1f,position.y);
+            Curve(clip,"",typeof(RectTransform),"localEulerAnglesRaw.z",0,angle,.1f,angle);
+            Curve(clip,"OpenHint",typeof(CanvasGroup),"m_Alpha",0,0,.1f,0);
+        });
+    }
+
+    static AnimationClip PresentationClip(string name,bool loop,Action<AnimationClip> author)
+    {
+        string path=Art+name+".anim";
+        var existing=AssetDatabase.LoadAssetAtPath<AnimationClip>(path);if(existing!=null)return existing;
+        var clip=new AnimationClip{name=name,frameRate=60};author(clip);
+        var settings=AnimationUtility.GetAnimationClipSettings(clip);settings.loopTime=loop;AnimationUtility.SetAnimationClipSettings(clip,settings);
+        AssetDatabase.CreateAsset(clip,path);return clip;
+    }
+
+    [MenuItem("浮生六阶/取名与欢迎信/启用点击封印拆信")]
+    public static void EnableGiftSealOpening()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("请先退出播放模式。");
+        var root=PrefabUtility.LoadPrefabContents(LetterPath);
+        try
+        {
+            var view=root.GetComponent<JourneyWelcomeLetterView>();
+            if(view.giftSealButton!=null)return;
+            ConfigureGiftSeal(view);
+            view.openingClip.SampleAnimation(root,view.closedPoseTime);
+            PrefabUtility.SaveAsPrefabAsset(root,LetterPath);
+        }
+        finally{PrefabUtility.UnloadPrefabContents(root);}
+        AssetDatabase.SaveAssets();
+    }
+
+    static void ConfigureGiftSeal(JourneyWelcomeLetterView view)
+    {
+        var image=Find(view.transform,"GiftSeal").GetComponent<Image>();
+        image.raycastTarget=true;
+        var button=image.GetComponent<Button>();if(button==null)button=image.gameObject.AddComponent<Button>();
+        button.targetGraphic=image;button.transition=Selectable.Transition.None;
+        button.navigation=new Navigation{mode=Navigation.Mode.None};
+        view.giftSealButton=button;
     }
 
     static AnimationClip OpeningClip()
@@ -188,7 +316,7 @@ public static class JourneyBirthSequenceTools
         Curve(clip,rig,typeof(RectTransform),"localEulerAnglesRaw.z",0,0,.64f,0,.76f,-6,.88f,3,.99f,-1,1.10f,0,1.3f,0);
         Curve(clip,rig+"/LetterMotion",typeof(RectTransform),"localEulerAnglesRaw.z",0,0,.64f,0,.76f,-2,.88f,1.5f,1,0,1.3f,0);
         Curve(clip,rig+"/EnvelopeFront",typeof(CanvasGroup),"m_Alpha",0,1,.68f,1,.84f,0,1.3f,0);
-        foreach(string axis in new[]{"x","y"})Curve(clip,rig+"/GiftSeal",typeof(RectTransform),"m_LocalScale."+axis,0,0,.94f,0,1.08f,1.18f,1.22f,1,1.3f,1);
+        foreach(string axis in new[]{"x","y"})Curve(clip,rig+"/GiftSeal",typeof(RectTransform),"m_LocalScale."+axis,0,1,.12f,1,.3f,0,.94f,0,1.08f,1.18f,1.22f,1,1.3f,1);
         Curve(clip,"SafeArea/LetterContent/LetterHeading",typeof(CanvasGroup),"m_Alpha",0,0,1.08f,0,1.3f,1);
         var settings=AnimationUtility.GetAnimationClipSettings(clip);settings.loopTime=false;AnimationUtility.SetAnimationClipSettings(clip,settings);
         AssetDatabase.CreateAsset(clip,path);return clip;

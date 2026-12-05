@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Playback uses a serialized AnimationClip; runtime only inserts the name and starts the Animator.
+// Hold the authored closed pose, then resume the existing clip when the seal is clicked.
 [DisallowMultipleComponent]
 public sealed class JourneyWelcomeLetterView : MonoBehaviour
 {
@@ -12,33 +12,78 @@ public sealed class JourneyWelcomeLetterView : MonoBehaviour
     public string openingState = "EnvelopeOpening";
     public TextMeshProUGUI recipient, message, signature;
     [TextArea] public string messageTemplate = "欢迎“{name}”降世……\n\n从今天起，这世间多了一个独一无二的你。\n愿你勇敢奔跑，也能安心停下。\n愿每一次相遇，都成为值得珍藏的回忆。\n\n你的故事，就从这一刻开始。";
-    public string sender = "xxx";
     public Button continueButton;
     public CanvasGroup continueGroup;
+    [Header("Click seal to open")]
+    public Button giftSealButton;
+    [Min(0)] public float closedPoseTime = .1f;
+    [Header("Arrival and sealed idle (editable AnimationClips)")]
+    public RectTransform presentationRoot;
+    public AnimationClip arrivalClip, sealedIdleClip, openedPoseClip;
+    public bool IsEntering { get; private set; }
     public bool IsPresenting { get; private set; }
     public bool IsReady { get; private set; }
+    public bool IsWaitingForSeal { get; private set; }
     Action completed;
     int readyFrame;
+    float presentedAt;
 
-    void Awake() => continueButton.onClick.AddListener(ContinueJourney);
+    void Awake()
+    {
+        continueButton.onClick.AddListener(ContinueJourney);
+        if(giftSealButton!=null)giftSealButton.onClick.AddListener(OpenEnvelope);
+    }
     public void Present(string playerName, Action callback)
     {
         completed = callback; IsPresenting = true; IsReady = false;
         recipient.text = "TO：" + playerName;
         message.text = messageTemplate.Replace("{name}", playerName);
-        signature.text = "——from." + sender;
+        // Signature is authored directly on its TMP component, not runtime data.
         continueButton.interactable = false;
         if (continueGroup != null) { continueGroup.alpha = 0; continueGroup.blocksRaycasts = false; }
+        IsWaitingForSeal=giftSealButton!=null;
+        IsEntering = presentationRoot != null && arrivalClip != null;
+        presentedAt = Time.unscaledTime;
+        JourneyAudio.Play("Envelope_Arrive", this);
+        if(giftSealButton!=null)giftSealButton.interactable=!IsEntering;
         animator.updateMode = AnimatorUpdateMode.UnscaledTime;
-        animator.Play(openingState, 0, 0); animator.Update(0);
+        animator.speed=IsWaitingForSeal?0:1;
+        float position=IsWaitingForSeal && openingClip!=null?Mathf.Clamp(closedPoseTime,0,Mathf.Max(0,openingClip.length-.001f))/Mathf.Max(.001f,openingClip.length):0;
+        animator.Play(openingState, 0, position); animator.Update(0);
+        SamplePresentation(IsEntering ? arrivalClip : sealedIdleClip, 0);
+    }
+
+    public void OpenEnvelope()
+    {
+        if(!IsPresenting || !IsWaitingForSeal || IsEntering)return;
+        IsWaitingForSeal=false;
+        JourneyAudio.Play("GiftSeal_Break");
+        JourneyAudio.Play("Envelope_Open", this);
+        SamplePresentation(openedPoseClip, 0);
+        if(giftSealButton!=null)giftSealButton.interactable=false;
+        animator.speed=1;
     }
 
     void Update()
     {
-        if (!IsPresenting) return;
+        if (IsPresenting && IsWaitingForSeal)
+        {
+            float elapsed = Time.unscaledTime - presentedAt;
+            if (IsEntering && elapsed >= arrivalClip.length)
+            {
+                IsEntering = false;
+                JourneyAudio.Play("Envelope_Land");
+                if (giftSealButton != null) giftSealButton.interactable = true;
+            }
+            SamplePresentation(IsEntering ? arrivalClip : sealedIdleClip,
+                IsEntering ? elapsed : Mathf.Repeat(Mathf.Max(0, elapsed - (arrivalClip != null ? arrivalClip.length : 0)),
+                    sealedIdleClip != null ? Mathf.Max(.001f, sealedIdleClip.length) : 1));
+        }
+        if (!IsPresenting || IsWaitingForSeal) return;
         if (!IsReady && animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1)
         {
             IsReady = true; readyFrame = Time.frameCount; continueButton.interactable = true;
+            JourneyAudio.Play("Letter_Pull");
             if (continueGroup != null) { continueGroup.alpha = 1; continueGroup.blocksRaycasts = true; }
         }
         if (IsReady && Time.frameCount > readyFrame && Input.GetKeyDown(KeyCode.Return)) ContinueJourney();
@@ -49,5 +94,9 @@ public sealed class JourneyWelcomeLetterView : MonoBehaviour
         if (!IsPresenting || !IsReady) return;
         IsPresenting = false; var callback = completed; completed = null; callback?.Invoke();
     }
-    void OnDisable() { IsPresenting = IsReady = false; completed = null; }
+    void SamplePresentation(AnimationClip clip, float seconds)
+    {
+        if (presentationRoot != null && clip != null) clip.SampleAnimation(presentationRoot.gameObject, seconds);
+    }
+    void OnDisable() { IsPresenting = IsReady = IsWaitingForSeal = IsEntering = false; completed = null; if(animator!=null)animator.speed=1; }
 }

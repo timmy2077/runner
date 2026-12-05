@@ -13,10 +13,16 @@ public sealed class JourneyNamingView : MonoBehaviour
     public TextMeshProUGUI characterCount, validation;
     public Button confirmButton;
     [Range(1, 6)] public int maxCharacters = 6;
+    [Header("Opening white veil (unscaled seconds)")]
+    public CanvasGroup entranceVeil;
+    public AnimationCurve entranceOpacity = AnimationCurve.EaseInOut(0, 1, 1.2f, 0);
+    [Min(.01f)] public float entranceSeconds = 1.2f;
+    public bool IsEntering { get; private set; }
     public bool IsPresenting { get; private set; }
     Action<string> confirmed;
     bool changing;
     int lastCompositionFrame = -1000;
+    float entranceElapsed;
 
     void Awake()
     {
@@ -29,8 +35,18 @@ public sealed class JourneyNamingView : MonoBehaviour
     {
         confirmed = callback; IsPresenting = true; lastCompositionFrame = -1000;
         nameInput.SetTextWithoutNotify(""); Refresh();
-        nameInput.Select(); nameInput.ActivateInputField();
+        entranceElapsed = 0; IsEntering = entranceVeil != null;
+        if (IsEntering) { SampleEntrance(0); nameInput.interactable = false; confirmButton.interactable = false; }
+        else FocusInput();
     }
+
+    public void SampleEntrance(float seconds)
+    {
+        if (entranceVeil == null) return;
+        entranceVeil.alpha = Mathf.Clamp01(entranceOpacity.Evaluate(seconds));
+        entranceVeil.blocksRaycasts = seconds < entranceSeconds;
+    }
+    void FocusInput() { nameInput.interactable = true; nameInput.Select(); nameInput.ActivateInputField(); }
 
     void OnChanged(string value)
     {
@@ -57,13 +73,13 @@ public sealed class JourneyNamingView : MonoBehaviour
         string value = Limit(nameInput.text, Mathf.Clamp(maxCharacters, 1, 6));
         int count = StringInfo.ParseCombiningCharacters(value).Length;
         if (characterCount != null) characterCount.text = count + " / " + Mathf.Clamp(maxCharacters, 1, 6);
-        confirmButton.interactable = count > 0;
+        confirmButton.interactable = count > 0 && !IsEntering;
         if (validation != null) validation.text = count > 0 ? "这个名字，将陪你走过这一生。" : "请输入你的名字（最多六个字）";
     }
 
     public void Confirm()
     {
-        if (!IsPresenting || !string.IsNullOrEmpty(Input.compositionString) || Time.frameCount <= lastCompositionFrame + 1) return;
+        if (!IsPresenting || IsEntering || !string.IsNullOrEmpty(Input.compositionString) || Time.frameCount <= lastCompositionFrame + 1) return;
         string value = Limit(nameInput.text, Mathf.Clamp(maxCharacters, 1, 6));
         if (string.IsNullOrWhiteSpace(value)) { Refresh(); return; }
         nameInput.SetTextWithoutNotify(value);
@@ -72,9 +88,14 @@ public sealed class JourneyNamingView : MonoBehaviour
 
     void Update()
     {
+        if (IsPresenting && IsEntering) {
+            entranceElapsed += Time.unscaledDeltaTime; SampleEntrance(entranceElapsed);
+            if (entranceElapsed >= entranceSeconds) { IsEntering = false; Refresh(); FocusInput(); }
+            return;
+        }
         if (!string.IsNullOrEmpty(Input.compositionString)) { lastCompositionFrame = Time.frameCount; return; }
         if (IsPresenting && string.IsNullOrEmpty(Input.compositionString)
             && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))) Confirm();
     }
-    void OnDisable() { IsPresenting = false; confirmed = null; }
+    void OnDisable() { IsPresenting = IsEntering = false; confirmed = null; if (entranceVeil != null) { entranceVeil.alpha = 0; entranceVeil.blocksRaycasts = false; } }
 }

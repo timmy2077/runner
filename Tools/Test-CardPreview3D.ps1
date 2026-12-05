@@ -1,4 +1,4 @@
-param([switch]$InstallValidatedAssets, [switch]$RestyleAsLightbox)
+param([switch]$InstallValidatedAssets, [switch]$RestyleAsLightbox, [switch]$BookLayoutOnly)
 $ErrorActionPreference = 'Stop'
 $previewRoot = Split-Path -Parent $PSScriptRoot
 $previewQa = Join-Path $previewRoot 'Logs/JourneyValidation/CardPreview3DQA'
@@ -20,6 +20,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Validate-CardPreview3D.cs') -De
 $previewLog = Join-Path $previewOutput 'unity-validation.log'
 $previewArgs = @('-batchmode','-job-worker-count','2','-projectPath',('"'+$previewQa+'"'),'-executeMethod','CardPreview3DValidation.Run','-cardPreviewOutput',('"'+$previewOutput+'"'),'-logFile',('"'+$previewLog+'"'))
 if ($RestyleAsLightbox) { $previewArgs += '-cardPreviewLightbox' }
+if ($BookLayoutOnly) { $previewArgs += '-collectionBookLayoutOnly' }
 $previewProcess = Start-Process -FilePath 'C:/Program Files/Unity 2022.3.62f1/Editor/Unity.exe' -ArgumentList $previewArgs -WindowStyle Hidden -PassThru
 Write-Output "3D card isolated QA started (PID $($previewProcess.Id))."
 $previewDeadline = [DateTime]::UtcNow.AddMinutes(10)

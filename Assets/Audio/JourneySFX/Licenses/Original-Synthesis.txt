@@ -1,0 +1,4 @@
+Original procedural sound designs made for this project on 2026-12-05.
+No sampled third-party recording is used unless listed in manifest.json.
+Original synthesized audio is provided under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Kenney-derived clips retain the source CC0 license; see the adjacent license files.

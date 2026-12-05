@@ -25,6 +25,7 @@ public sealed class JourneyCardPreview3DView : MonoBehaviour
     bool shown;
     bool bound;
     Action closed;
+    readonly Vector3[] renderCorners = new Vector3[4];
 
     void Awake() => Bind();
 
@@ -40,6 +41,7 @@ public sealed class JourneyCardPreview3DView : MonoBehaviour
     public void Show(JourneyCollectionCardView source, bool unlocked, string cardTitle,
         string cardDescription, string lockedHint, Action onClose)
     {
+        if (!unlocked) { IsUnlocked = false; Hide(); return; }
         Bind();
         closed = onClose;
         IsUnlocked = unlocked;
@@ -66,6 +68,7 @@ public sealed class JourneyCardPreview3DView : MonoBehaviour
         }
         Rig.gameObject.SetActive(true);
         Rig.SetCard(source, unlocked);
+        JourneyAudio.Play("Card_Expand3D");
         // Older Boss thumbnails contain a portrait only. Fill their absent text
         // from the selected entry instead of retaining the previous character.
         if (unlocked && Rig.frontCard != null)
@@ -107,16 +110,27 @@ public sealed class JourneyCardPreview3DView : MonoBehaviour
     void UpdateRenderTarget()
     {
         if (renderView == null || Rig == null) return;
-        Rect bounds = renderView.rectTransform.rect;
-        if (bounds.width <= 0 || bounds.height <= 0) return;
-        renderView.texture = Rig.EnsureTarget(bounds.width / bounds.height);
+        var rect = renderView.rectTransform;
+        if (rect.rect.width <= 0 || rect.rect.height <= 0) return;
+        var canvas = renderView.canvas;
+        var camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        rect.GetWorldCorners(renderCorners);
+        Vector2 bottomLeft = RectTransformUtility.WorldToScreenPoint(camera, renderCorners[0]);
+        Vector2 topLeft = RectTransformUtility.WorldToScreenPoint(camera, renderCorners[1]);
+        Vector2 bottomRight = RectTransformUtility.WorldToScreenPoint(camera, renderCorners[3]);
+        // RectTransform units omit CanvasScaler, ancestor scaling and camera viewport size.
+        var pixels = new Vector2(Mathf.Round(Vector2.Distance(bottomLeft, bottomRight)),
+            Mathf.Round(Vector2.Distance(bottomLeft, topLeft)));
+        if (pixels.x < 1 || pixels.y < 1) return;
+        renderView.texture = Rig.EnsureTarget(pixels);
     }
 
-    public void Flip() { if (IsOpen && Rig != null) Rig.Flip(); }
+    public void Flip() { if (IsOpen && Rig != null) { JourneyAudio.Play("Card_Flip"); Rig.Flip(); } }
     public void ResetView() { if (IsOpen && Rig != null) Rig.ResetView(); }
 
     public void Close()
     {
+        if (IsOpen) JourneyAudio.Play("Card_Put");
         var callback = closed;
         closed = null;
         Hide();

@@ -16,6 +16,8 @@ public class JourneyUI : MonoBehaviour
     LifeJourneySession journey;
     Action onBack;
     Action settingsReturn;
+    CanvasGroup settingsBackdrop;
+    bool backdropInteractable, backdropBlocksRaycasts;
     int memoryStage, historyIndex;
     float messageUntil, hazardUntil;
     bool countingDown;
@@ -49,15 +51,30 @@ public class JourneyUI : MonoBehaviour
 
     public JourneyScreenView GetView(JourneyScreenId id) => views.TryGetValue(id, out var view) ? view : null;
 
-    JourneyScreenView Open(JourneyScreenId id)
+    JourneyScreenView Open(JourneyScreenId id, JourneyScreenView backdrop = null)
     {
         ClearHeldInput();
         EnsureEventSystem();
-        foreach (var view in views.Values) view.gameObject.SetActive(false);
+        ReleaseSettingsBackdrop();
+        foreach (var view in views.Values)
+            if (view != backdrop) view.gameObject.SetActive(false);
+        if (backdrop != null)
+        {
+            settingsBackdrop = backdrop.GetComponent<CanvasGroup>();
+            if (settingsBackdrop != null)
+            {
+                backdropInteractable = settingsBackdrop.interactable;
+                backdropBlocksRaycasts = settingsBackdrop.blocksRaycasts;
+                settingsBackdrop.interactable = false;
+                settingsBackdrop.blocksRaycasts = false;
+            }
+        }
         CurrentView = GetView(id);
         countingDown = id == JourneyScreenId.ResumeCountdown;
         if (CurrentView == null) throw new InvalidOperationException("UI prefab is not configured: " + id);
         CurrentView.gameObject.SetActive(true);
+        if (id == JourneyScreenId.SettingsPanel || id == JourneyScreenId.MemoryPanel || id == JourneyScreenId.ChoiceHistoryPanel)
+            JourneyAudio.Play("UI_Open");
         if (CurrentView.aboutPanel != null) CurrentView.aboutPanel.SetActive(false);
         RefreshSoundIcon();
         if (CurrentView.volume != null) CurrentView.volume.SetValueWithoutNotify(Volume);
@@ -73,18 +90,18 @@ public class JourneyUI : MonoBehaviour
     {
         var hud = HUDView;
         if (journey == null || hud == null || !hud.gameObject.activeSelf) return;
-        if (journey.Profile != null)
+        if (journey.Profile != null && hud.stage != null)
             hud.stage.text = journey.Profile.title + (journey.IsTestRun ? "    测试人生" : "") + "    "
                 + (PlayerController.Instance != null && PlayerController.Instance.LaneIndex == 1 ? "远道" : "近道")
                 + (PlayerController.Instance != null && PlayerController.Instance.DebugAllSkillsUnlocked ? "    全技能测试" : "");
         string distance = journey.Course != null ? "   " + journey.Course.TravelledDistance.ToString("0.#") + " / " + journey.Course.TotalDistance.ToString("0.#") + " 米" : "";
-        hud.progress.text = Mathf.FloorToInt(journey.Progress * 100) + "%" + distance + "   ·   回忆 " + (journey.Run != null ? journey.Run.MemoryCount : 0) + "/18";
-        hud.progressFill.fillAmount = journey.Progress;
-        hud.notification.gameObject.SetActive(Time.unscaledTime < messageUntil);
-        hud.hazard.gameObject.SetActive(Time.unscaledTime < hazardUntil && journey.IsPlaying);
-        hud.demon.text = journey.EncounterActive && journey.Boss != null ? "心魔 · " + journey.Boss.Definition.title + "    " + journey.Boss.Status : "";
+        if (hud.progress != null) hud.progress.text = Mathf.FloorToInt(journey.Progress * 100) + "%" + distance + "   ·   回忆 " + (journey.Run != null ? journey.Run.MemoryCount : 0) + "/18";
+        if (hud.progressFill != null) hud.progressFill.fillAmount = journey.Progress;
+        if (hud.notification != null) hud.notification.gameObject.SetActive(Time.unscaledTime < messageUntil);
+        if (hud.hazard != null) hud.hazard.gameObject.SetActive(Time.unscaledTime < hazardUntil && journey.IsPlaying);
+        if (hud.demon != null) hud.demon.text = journey.EncounterActive && journey.Boss != null ? "心魔 · " + journey.Boss.Definition.title + "    " + journey.Boss.Status : "";
         bool fear = journey.EncounterActive && (journey.Profile.demon == MindDemon.Fear || journey.Profile.demon == MindDemon.Confusion);
-        hud.fearShade.gameObject.SetActive(fear);
+        if (hud.fearShade != null) hud.fearShade.gameObject.SetActive(fear);
         hud.GetComponent<JourneyLevelHUDView>()?.Refresh(journey);
     }
 
@@ -92,6 +109,8 @@ public class JourneyUI : MonoBehaviour
     public void ConfirmNewJourney(bool ignored = false) => journey.NewJourney();
     public void ShowSettings()
     {
+        if (CurrentView != null && CurrentView.screen == JourneyScreenId.SettingsPanel) return;
+        var backdrop = CurrentView != null && CurrentView.screen == JourneyScreenId.MainMenu ? CurrentView : null;
         if (journey != null && journey.State == JourneyState.Playing)
         {
             journey.TogglePause();
@@ -99,10 +118,19 @@ public class JourneyUI : MonoBehaviour
         }
         else if (CurrentView != null && CurrentView.screen == JourneyScreenId.PausePanel) settingsReturn = ShowPause;
         else settingsReturn = ShowMenu;
-        Open(JourneyScreenId.SettingsPanel);
+        Open(JourneyScreenId.SettingsPanel, backdrop);
+    }
+    void ReleaseSettingsBackdrop()
+    {
+        if (settingsBackdrop == null) return;
+        settingsBackdrop.interactable = backdropInteractable;
+        settingsBackdrop.blocksRaycasts = backdropBlocksRaycasts;
+        settingsBackdrop.gameObject.SetActive(false);
+        settingsBackdrop = null;
     }
     void CloseSettings()
     {
+        JourneyAudio.Play("UI_Close");
         var callback = settingsReturn ?? ShowMenu;
         settingsReturn = null;
         callback();
@@ -122,7 +150,6 @@ public class JourneyUI : MonoBehaviour
     public bool IsOpeningIntroduction => CurrentView != null
         && CurrentView.screen == JourneyScreenId.FirstJourneyIntroduction
         && CurrentView.GetComponent<JourneyFirstIntroductionView>()?.IsPresenting == true;
-
     public bool RepeatFirstIntroduction => GetView(JourneyScreenId.FirstJourneyIntroduction)
         ?.GetComponent<JourneyFirstIntroductionView>()?.playOnEveryNewLife == true;
 
@@ -163,12 +190,12 @@ public class JourneyUI : MonoBehaviour
     public void ShowHUD()
     {
         var view = Open(JourneyScreenId.GameHUD);
-        view.fearShade.gameObject.SetActive(false);
+        if (view.fearShade != null) view.fearShade.gameObject.SetActive(false);
         var player = PlayerController.Instance;
         SetActionVisible(view, JourneyUIAction.Jump, player != null ? player.CanJump : journey.Profile.CanJump);
         SetActionVisible(view, JourneyUIAction.Sprint, player != null ? player.CanSprint : journey.Profile.canSprint);
         SetActionVisible(view, JourneyUIAction.Slide, player != null ? player.CanSlide : journey.Profile.canSlide);
-        view.touchControls.SetActive(Application.isMobilePlatform || journey.Settings.showTouchControls);
+        if (view.touchControls != null) view.touchControls.SetActive(Application.isMobilePlatform || journey.Settings.showTouchControls);
         view.GetComponent<JourneyLevelHUDView>()?.Refresh(journey);
     }
 
@@ -194,6 +221,7 @@ public class JourneyUI : MonoBehaviour
 
     public void SetCountdown(int value)
     {
+        JourneyAudio.Play("Countdown_Tick");
         var view = GetView(JourneyScreenId.ResumeCountdown);
         if (view != null) view.countdown.text = value.ToString();
     }
@@ -266,6 +294,7 @@ public class JourneyUI : MonoBehaviour
 
     public void HideModal()
     {
+        ReleaseSettingsBackdrop();
         countingDown = false;
         if (CurrentView != null && CurrentView.screen != JourneyScreenId.GameHUD)
         {
@@ -276,6 +305,7 @@ public class JourneyUI : MonoBehaviour
 
     public void HideForEvent()
     {
+        ReleaseSettingsBackdrop();
         countingDown = false;
         foreach (var view in views.Values) view.gameObject.SetActive(false);
         CurrentView = null;
@@ -284,13 +314,13 @@ public class JourneyUI : MonoBehaviour
 
     public void Notify(string text, float seconds)
     {
-        if (HUDView != null) HUDView.notification.text = text;
+        if (HUDView != null && HUDView.notification != null) HUDView.notification.text = text;
         messageUntil = Time.unscaledTime + seconds;
     }
 
     public void SetHazardHint(string text, float seconds)
     {
-        if (HUDView != null) HUDView.hazard.text = text;
+        if (HUDView != null && HUDView.hazard != null) HUDView.hazard.text = text;
         hazardUntil = Time.unscaledTime + seconds;
     }
 
@@ -298,6 +328,12 @@ public class JourneyUI : MonoBehaviour
 
     void Invoke(JourneyUIAction action)
     {
+        if (action == JourneyUIAction.Back || action == JourneyUIAction.ReturnToMenu) JourneyAudio.Play("UI_Back");
+        else if (action == JourneyUIAction.About) JourneyAudio.Play("UI_Open");
+        else if (action == JourneyUIAction.CloseAbout) JourneyAudio.Play("UI_Close");
+        else if (action == JourneyUIAction.Previous || action == JourneyUIAction.Next) JourneyAudio.Play("Book_Page_01");
+        else if (action != JourneyUIAction.Jump && action != JourneyUIAction.SwitchLane
+            && action != JourneyUIAction.Pause && action != JourneyUIAction.Resume) JourneyAudio.Play("UI_Click");
         switch (action)
         {
             case JourneyUIAction.StartJourney: journey.NewJourney(); break;
@@ -349,7 +385,7 @@ public class JourneyUI : MonoBehaviour
     }
 
     public void SetMusicVolume(float value) { MusicVolume = Mathf.Clamp01(value); JourneyAudioChannel.RefreshSources(); }
-    public void SetEffectsVolume(float value) { EffectsVolume = Mathf.Clamp01(value); JourneyAudioChannel.RefreshSources(); }
+    public void SetEffectsVolume(float value) { EffectsVolume = Mathf.Clamp01(value); JourneyAudioChannel.RefreshSources(); JourneyAudio.Play("UI_Slider"); }
 
     void RefreshSoundIcon()
     {
@@ -361,7 +397,7 @@ public class JourneyUI : MonoBehaviour
     static void SetActionVisible(JourneyScreenView view, JourneyUIAction action, bool visible)
     {
         var binding = view.Find(action);
-        if (binding != null) binding.button.gameObject.SetActive(visible);
+        if (binding != null && binding.button != null) binding.button.gameObject.SetActive(visible);
     }
 
     static void EnsureEventSystem()

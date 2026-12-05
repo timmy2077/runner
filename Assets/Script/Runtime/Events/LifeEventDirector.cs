@@ -92,6 +92,7 @@ public class LifeEventDirector : MonoBehaviour
 
     void OpenPending()
     {
+        JourneyAudio.Play(Pending.committed ? "Choice_Result" : "Choice_Open");
         journey.SetEventState(Pending.committed ? JourneyState.EventResult : JourneyState.EventChoice);
         panel.Show();
     }
@@ -100,6 +101,7 @@ public class LifeEventDirector : MonoBehaviour
     {
         if (!focused || journey.State != JourneyState.EventChoice || Pending == null || Pending.committed || index < 0 || index > 2) return;
         Pending.selectedIndex = index;
+        JourneyAudio.Play("Choice_Select");
         panel.RefreshSelection();
     }
 
@@ -123,6 +125,7 @@ public class LifeEventDirector : MonoBehaviour
             Routes.Apply(option, Pending.snapshot.stage);
         }
         journey.SetEventState(JourneyState.EventResult);
+        JourneyAudio.Play("Choice_Confirm");
         panel.Show();
         LastStatus = "已选择 " + Pending.snapshot.options[SelectedIndex].optionId + (IsPreview ? "（预览，不改变人生与图鉴）" : "（本期效果已应用）");
         if (Settings != null && Settings.verboseLogging) Debug.Log(LastStatus);
@@ -131,6 +134,7 @@ public class LifeEventDirector : MonoBehaviour
     public void Continue()
     {
         if (!focused || journey.State != JourneyState.EventResult || Pending == null) return;
+        JourneyAudio.Play("UI_Close");
         if (IsPreview) { ClosePreview(); return; }
         journey.Run.lifeEvents.pending = null;
         panel.Hide();

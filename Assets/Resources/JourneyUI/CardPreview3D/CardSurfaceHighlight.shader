@@ -2,10 +2,10 @@ Shader "LifeJourney/Card Surface Highlight"
 {
     Properties
     {
-        _Strength ("Highlight Strength", Range(0, 1)) = 0.16
-        _Sharpness ("Highlight Sharpness", Range(12, 200)) = 72
+        _Strength ("Highlight Strength", Range(0, 1)) = 0.32
+        _Sharpness ("Highlight Sharpness", Range(12, 200)) = 40
         _Curvature ("Highlight Spread", Range(0.2, 2)) = 0.9
-        _Iridescence ("Subtle Color", Range(0, 1)) = 0.18
+        _Iridescence ("Rainbow Saturation", Range(0, 1)) = 1
         _Tint ("Highlight Tint", Color) = (1, 1, 1, 1)
     }
     SubShader
@@ -15,7 +15,9 @@ Shader "LifeJourney/Card Surface Highlight"
         {
             Name "CardHighlight"
             Tags { "LightMode"="SRPDefaultUnlit" }
-            Blend SrcAlpha OneMinusSrcAlpha
+            // Screen-blend light into RGB, preserving the render target's alpha.
+            // Ordinary alpha blending also faded the opaque card into the dark UI.
+            Blend One OneMinusSrcColor, Zero One
             ZWrite Off
             ZTest LEqual
             Cull Back
@@ -59,10 +61,12 @@ Shader "LifeJourney/Card Surface Highlight"
                 float3 light = normalize(float3(-.42, .24, -1));
                 float3 halfway = normalize(light + view);
                 float specular = pow(saturate(dot(normal,halfway)),_Sharpness);
-                float phase = input.uv.y * .55 + dot(view,input.horizontalWS) * .3 + .52;
-                float3 spectrum = .5 + .5*cos(6.2831853*(phase+float3(0,.333333,.666667)));
+                float phase = input.uv.y * .85 + input.uv.x * .25
+                    + dot(view,input.horizontalWS) * .6 + dot(view,input.verticalWS) * .2 + .08;
+                float3 spectrum = saturate(abs(frac(phase + float3(0, .666667, .333333)) * 6 - 3) - 1);
                 float3 tint = lerp(float3(1,1,1),spectrum,saturate(_Iridescence))*_Tint.rgb;
-                return half4(tint, saturate(specular * _Strength * _Tint.a));
+                float intensity = saturate(specular * _Strength * _Tint.a);
+                return half4(saturate(tint * intensity), 0);
             }
             ENDHLSL
         }

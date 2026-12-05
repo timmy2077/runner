@@ -13,6 +13,11 @@ public sealed class JourneyCardSkinCatalog : ScriptableObject
         public string displayName;
         [Tooltip("相对于 Resources 的路径，不带扩展名。")]
         public string cardBackground;
+        public string cardBrand;
+        [Tooltip("时期卡背的无字背景；可使用含字的旧卡背兼容资源。")]
+        public string cardBack;
+        [Tooltip("叠在卡背上的独立透明图片字；含字卡背留空。")]
+        public string cardBackLettering;
         public string stageBadge;
         public string itemIcon;
         public string itemName;

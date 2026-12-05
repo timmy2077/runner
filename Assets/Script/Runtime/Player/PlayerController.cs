@@ -132,6 +132,7 @@ public class PlayerController : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        if (GetComponent<JourneyPlayerFoley>() == null) gameObject.AddComponent<JourneyPlayerFoley>();
         body = GetComponent<Rigidbody2D>();
         capsule = GetComponent<CapsuleCollider2D>();
         animator = GetComponentInChildren<Animator>();
@@ -258,6 +259,7 @@ public class PlayerController : MonoBehaviour
                 SetSlide(false);
                 UpdateActionAnimator();
                 body.velocity = new Vector2(CurrentSpeed, EffectiveJumpForce);
+                JourneyAudio.Play("Jump");
                 jumpedSinceGrounded = true;
                 groundedAt = -100;
                 jumpRequestedAt = -100;
@@ -269,6 +271,7 @@ public class PlayerController : MonoBehaviour
                 SetSlide(false);
                 UpdateActionAnimator();
                 body.velocity = new Vector2(CurrentSpeed, EffectiveDoubleJumpForce);
+                JourneyAudio.Play("DoubleJump");
                 canDoubleJump = false;
                 jumpRequestedAt = -100;
                 BeginArtworkJump();
@@ -334,6 +337,7 @@ public class PlayerController : MonoBehaviour
             slideRequestedAt = -100;
             slideElapsed = 0;
             activeSlideDuration = Mathf.Max(0.3f, slideDuration);
+            JourneyAudio.Play("Slide");
             artworkLandedAt = -100;
         }
         if (IsSlideActionActive)
@@ -433,11 +437,13 @@ public class PlayerController : MonoBehaviour
             return;
         if (Journey != null && Journey.Events.Routes.TryProtect())
         {
+            JourneyAudio.Play("Player_Hit");
             invulnerableUntil = Time.time + 1.5f;
             return;
         }
         if (protectedOnce)
         {
+            JourneyAudio.Play("Player_Hit");
             protectedOnce = false;
             invulnerableUntil = Time.time + 1.5f;
             if (healthText != null)
@@ -539,6 +545,7 @@ public class PlayerController : MonoBehaviour
         laneElapsed = 0;
         laneDuration = Mathf.Max(0.2f, laneChangeSeconds);
         IsChangingLane = true;
+        JourneyAudio.Play(lane == 0 ? "Lane_Near" : "Lane_Far");
         UpdateActionAnimator();
     }
 

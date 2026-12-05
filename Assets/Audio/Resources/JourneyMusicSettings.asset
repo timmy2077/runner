@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d94548c6e74946a08013b9b18a973e0a, type: 3}
+  m_Name: JourneyMusicSettings
+  m_EditorClassIdentifier: 
+  musicEnabled: 1
+  masterVolume: 0.65
+  crossfadeSeconds: 1.4
+  pauseMultiplier: 0.55
+  bossMultiplier: 0.7
+  deathMultiplier: 0.18
+  tracks:
+  - context: 0
+    label: "主界面 · 纸鸢与晨光（独立旋律）"
+    clip: {fileID: 8300000, guid: a1ba6994121141adadbbc73a6fd2ff5e, type: 3}
+    enabled: 1
+    volume: 0.72
+    loop: 1
+  - context: 1
+    label: "幼年期 · 卧室 · 窗边的小小世界"
+    clip: {fileID: 8300000, guid: 0649d40f5131402dba1048d9025b43a3, type: 3}
+    enabled: 1
+    volume: 0.32
+    loop: 1
+  - context: 2
+    label: "童年期 · 幼儿园 · 向阳的小脚步"
+    clip: {fileID: 8300000, guid: d76002231c9f45448010a0ce11cd2179, type: 3}
+    enabled: 1
+    volume: 0.34
+    loop: 1
+  - context: 3
+    label: "少年期 · 操场 · 跑道上的风"
+    clip: {fileID: 8300000, guid: be7bb930876a4839b169ae5224b53935, type: 3}
+    enabled: 1
+    volume: 0.34
+    loop: 1
+  - context: 4
+    label: "青年期 · 车站 · 开往明天"
+    clip: {fileID: 8300000, guid: f4717e078f40436c809f1a6643e868ba, type: 3}
+    enabled: 1
+    volume: 0.33
+    loop: 1
+  - context: 5
+    label: "中年期 · 城市 · 城中负重前行"
+    clip: {fileID: 8300000, guid: 578f690bb6ff4e66885dc12f1c83b0ef, type: 3}
+    enabled: 1
+    volume: 0.32
+    loop: 1
+  - context: 6
+    label: "老年期 · 河边公园 · 河边的余温"
+    clip: {fileID: 8300000, guid: 26eb5f105c054a7db775abe132dafe40, type: 3}
+    enabled: 1
+    volume: 0.325
+    loop: 1
+  - context: 7
+    label: "图鉴 · 纸页间的微光（独立旋律）"
+    clip: {fileID: 8300000, guid: e7831425592f4fd5a2c196b65b3d5ab2, type: 3}
+    enabled: 1
+    volume: 0.57
+    loop: 1
+  - context: 8
+    label: "结局（无背景音乐）"
+    clip: {fileID: 0}
+    enabled: 0
+    volume: 0
+    loop: 0
+  - context: 9
+    label: "Boss战 · 心魔·迎面而来"
+    clip: {fileID: 8300000, guid: ced83302f2bc4d22a0fa8ad0e3ec014c, type: 3}
+    enabled: 1
+    volume: 0.34
+    loop: 1

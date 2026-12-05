@@ -1,5 +1,36 @@
 # UI 预制体编辑说明
 
+## 2026-12-05 路线终点旗与六时期配色（当前）
+
+实际 `GameHUD.prefab` 已配置终点 `LevelRoute/RouteEnd/FinishFlag`：暖赭金哑光旗面、米色旗杆和白色外沿。旗子是独立 Image，RectTransform 可直接编辑，固定在终点，不随进度小人移动。
+
+`RoutePlate` 使用白色外形遮罩，子节点 `RouteFill` 是可染色内底；`Skyline` 使用白色城市遮罩。根节点 `JourneyLevelHUDView` 的 **Route Background / Route Scenery / Route Themes** 绑定两层 Image 和六组深浅纯色（按幼年、童年、少年、青年、中年、老年顺序）：
+
+| 时期 | 深色底 | 浅色城市 |
+| --- | --- | --- |
+| 幼年 | #C7808D | #EDB9C1 |
+| 童年 | #D9B15B | #F1D48A |
+| 少年 | #6F9DBB | #B4D3E5 |
+| 青年 | #45654B | #78977D |
+| 中年 | #79503D | #A7775D |
+| 老年 | #76685F | #A09387 |
+
+2026-12-05 黄色预览确认：童年期采用用户确认的奶油黄底 **#D9B15B** 与浅麦黄色城市 **#F1D48A**，同时更新 Inspector 编辑预览的 RouteFill／Skyline 颜色。使用已有可编辑 Image 分层实现，保持米色小人、白色外沿、终点旗和原布局。批准效果图留在 `outputs/route-stage-color-preview/butter-yellow-flat-preview.png`。
+
+2026-12-05 粉／蓝预览确认：幼年（幼儿）期采用豆沙粉底 **#C7808D** 与浅粉城市 **#EDB9C1**；少年期采用柔和蓝底 **#6F9DBB** 与浅雾蓝城市 **#B4D3E5**。更新实际 GameHUD 的 Route Themes[0]／[2]，进入对应关卡时自动应用；童年黄色与其余时期保留。使用原可编辑 Image 与项目时期人物剪影，保留白色外沿、米色小人、旗子、进度线与布局。已确认效果图为 `outputs/route-stage-color-preview/rose-pink-flat-preview.png` 和 `adolescence-blue-flat-preview.png`。
+
+`PlayerMarker/StageSilhouette` 绑定实际 Route Portrait，Stage Portraits 为六张 `LevelHUD/RouteInfancy～RouteOldAge.png`。它们复用项目 LoadingReference 的六时期人物轮廓，统一透明画布与落脚线；Image Color 为 **米色 #FFF2D1**，Preserve Aspect 开启。切换时期时换剪影，不影响左下角色头像。
+
+配色和路线剪影只在时期改变时按数据更新；同一时期的重复 Refresh 不重置 Image Color 或精灵，方便运行中 Inspector 调试。小人仍只更新进度 X，保留原 Y、Z、尺寸与锚点；未增加运行时生成或重排逻辑。
+
+`Tools/Prepare-RouteStageArt.py` 只首次创建缺失的遮罩、六张小剪影与简单旗子，不覆盖已有 PNG／meta；`Tools/Configure-RouteStageThemes.py` 是本次显式一次迁移，仅给当前预制体添加 RouteFill／FinishFlag、配色和图片绑定，已有配色时停止。`Tools/Validate-RouteStageThemes.cs` 在隔离工程验证真实六关启动、六组颜色和米色角色、终点旗、0/37/100% 与重置、小人高度／深度保留，以及普通／宽屏／小画幅。备份、配色清单和截图在 `outputs/route-stage-themes/`。
+
+## 顶部进度条小人高度
+
+`GameHUD.prefab → SafeArea/LevelHUDArtwork/LevelRoute/PlayerMarker` 的 RectTransform 控制小人高度、尺寸与锚点，子节点 `StageSilhouette` 控制剪影图片及其偏移。运行时 `JourneyLevelHUDView.Refresh` 只根据 RouteStart / RouteEnd 与关卡进度更新小人在父节点坐标中的 X，保留 Inspector 设置的 Y 和 Z。
+
+此前直接写入端点插值的完整世界坐标：端点位于路线顶部，小人中心在更下方，开局第一次刷新就把小人拉高。现只更新横向进度；修改小人高度直接调整 PlayerMarker 的 Pos Y，无需修改端点高度。此次不修改预制体布局、字体或图片。`Tools/Test-RouteMarker.ps1` 验证实际进入关卡时高度、0%／37%／100% 及重置、再次编辑高度与深度，以及三种画幅；预览位于 `outputs/route-marker`。
+
 ## 统一视觉约定
 
 后续新增或修改的 UI 统一使用纯色哑光风格。标题条、按钮及其他控件不使用光泽、渐变高光、反光或高光带；允许保留清晰描边和纯色内沿。该规则同步保存在项目根目录 AGENTS.md。
@@ -200,3 +231,57 @@ powershell -ExecutionPolicy Bypass -File outputs/character-clarity/run-qa.ps1 -U
 现有 LoadingPanel、SettingsPanel、PausePanel、StageTransition、EventChoicePanel、CollectionBook 已按当前节点接入功能；主菜单与阶段介绍的流程问题同步修复。新增可编辑说明与卡片详情层，运行时不重建布局。具体功能、2 秒加载与 0.2 秒人物轮播、尚未配置的翻译／联系方式，以及 Inspector 字段见 [UI功能接入与加载动画](UI功能接入与加载动画.md)。
 
 2026-12-03 圆角与护盾细修：底板外沿／米色内底及名称底签均为圆角矩形，玩家和 Boss 的水滴替换为单色护盾；预览与本次备份位于 outputs/level-hud-rounded-cards。
+
+
+## 2026-12-04 仅替换卷轴后的标题页
+
+前段 FirstJourneyIntroduction 卷轴介绍已恢复：原 GUID、插画、三段旁白、横移／白场及拖动交互保留。仅删除片尾 EndCard“浮生六阶”标题与片尾进入按钮；JourneyFirstIntroductionView 的 Continue At End Card 在原 End Card At（13 秒）自动打开 NamingPanel。NamingPanel 背景为实心米白 #FFFDF6，出场沿用原片尾标题的 1.2 秒淡入节奏；六字取名、欢迎信、幼年关卡顺序保留。可在预制体编辑颜色、布局、Entrance Opacity／Seconds 与衔接时间。
+
+完整流程：新游戏加载→卷轴介绍→片尾位置取名→现有欢迎信→关卡；同人生重开保留名字，后续新人生与 Repeat First Introduction 设置沿用原规则。脚本仅驱动数据与透明度，不重排／重建控件；允许已删旧 HUD 控件和路线头像为空。验证截图及备份在 outputs/scroll-introduction-restored。
+
+## 2026-12-05 关于我们正文
+
+实际 `Assets/Prefabs/UI/MainMenu.prefab` 中 `AboutPanel/Paper/Description` 的正文已替换为游戏介绍与玩法说明，共 84 字（含标点），与原占位正文一致：
+
+> 《浮生六阶》是一款人生跑酷游戏，陪你从幼年走向老年，经历六个阶段。通过跳跃、下滑与冲刺躲避障碍，在关键时刻作出选择，面对成长中的心魔，收集人生闪卡，走出属于自己的旅程。
+
+日常文案直接编辑该正文 TextMeshProUGUI 的 Text；保留原字号、字体、文本框尺寸和自动换行。此次仅修改序列化正文，不新增运行时脚本。
+
+## 2026-12-05 设置透明背景可透出主菜单
+
+### 设置界面的退出游戏
+
+`SettingsPanel.prefab` 的 ExitGameButton 已绑定根节点 `JourneySettingsView.exitGame`。初始化时绑定真实退出回调：Unity 编辑器下设置 `EditorApplication.isPlaying=false`，直接停止 Play；非编辑器构建调用 `Application.Quit()` 关闭游戏。按钮不再打开“请手动停止 Play”的说明弹窗。编辑器 API 包在 `#if UNITY_EDITOR` 中，不进入正式构建。保留原按钮、样式和其他说明弹窗，不需要在 Inspector 的 OnClick 中重复添加监听。
+
+已在隔离 Unity 工程从实际 GameStart 进入设置并触发 ExitGameButton，确认停止 Play、返回 Edit Mode，旧退出说明弹窗保持隐藏。验证记录在 `outputs/settings-quit/validation.txt`；本次未重新打包验证独立程序，非编辑器分支沿用原 Application.Quit。
+
+### 设置按钮共用弹窗的圆角
+
+设置里的语言、联系我们、游戏手册、清空／手动存档等反馈共用 `SettingsPanel.prefab` 的 `SafeArea/SettingsInfoPanel`。其背景 Image 已从无 Sprite 的直角矩形改为现有 `JourneyUI/SettingsMatte/Panel.png`，使用 Sliced 九宫格，Pixels Per Unit Multiplier=2，米色纯色底与暖赭金细边，四角保持明显圆润；Image Color 为白色以保留素材配色。
+
+可直接在该 Image 调整 Source Image、Color 和 Pixels Per Unit Multiplier；倍率越小，显示圆角越大。尺寸、文字、滚动区域与返回按钮保留原配置，`JourneySettingsView.ShowInfo` 继续只更新文案和显示状态，不覆盖圆角或重建节点。实际 Unity 渲染预览在 `outputs/settings-popup-rounded/SettingsPopup.png`。
+
+### 主菜单背景与输入
+
+原 `JourneyUI.Open` 打开设置时会隐藏全部其他界面，因此 SettingsPanel 根节点 Image 的 Alpha 调到 0 也只能看到相机清屏色。现在从主菜单打开设置时，保留同一个 MainMenu 实例在后方显示；设置仍是当前交互界面。MainMenu 根节点新增标准 CanvasGroup（Alpha=1），显示设置期间临时关闭 Interactable 与 Blocks Raycasts，防止后方按钮响应鼠标、触屏或键盘导航；关闭设置或切换其他页面时恢复原值并清理背景状态。
+
+SettingsPanel 根 Canvas 的 Sort Order 配置为 2001，高于 MainMenu 的 2000，确保设置稳定画在主菜单之上。此值直接在预制体编辑，代码不反复改写层级或外观。
+
+透明度继续直接在实际 `Assets/Prefabs/UI/SettingsPanel.prefab` 根节点 **Image → Color → A** 调整，运行时代码不覆盖该值。A=0 完全透出，介于 0～1 为半透明遮罩。中央纸张底图是另一个 Image，需要改变纸张本身透明度时编辑对应节点。Play 中的临时调整停止后不会自动保存，请在预制体编辑并重新运行。不要删除 MainMenu 根节点的 CanvasGroup，也不要关闭 SettingsPanel 全屏 Image 的 Raycast Target。
+
+从游戏内进入设置仍暂停，关闭后倒计时恢复；从暂停页进入则返回暂停页，不显示主菜单背景。隔离验证工具为 `Tools/Test-SettingsOverlay.ps1` / `Validate-SettingsOverlay.cs`，不安装或重建 UI；实际主菜单透明叠加、三次开关、背景输入禁用、重复打开、切换页面清理与游戏内返回验证已通过，报告和实际叠加截图在 `outputs/settings-overlay`。
+
+## 2026-12-04 关于我们关闭按钮
+
+MainMenu 根节点 `JourneyScreenView → Actions → CloseAbout → Button` 必须绑定 `AboutPanel/Paper/CloseAboutButton`。该字段为空时，右上角叉号会显示但无法关闭；已补回引用。关闭行为由 JourneyUI 初始化时绑定，不需要给 Button 额外添加持久化 OnClick。更新后退出当前 Play 再重新运行，以加载修复后的预制体。
+
+
+## 2026-12-04 六时期纯头像素材
+
+LevelHUD/HeadInfancy、HeadChildhood、HeadAdolescence、HeadYouth、HeadMiddleAge、HeadOldAge 六张 PNG 统一为 150×150 透明头像、纯白外沿，去掉脖子与衣领，并补齐下颌轮廓。HeadChildhood 使用本次确认的头像版本；其余沿原角色头部修整。只原位替换图片内容，保留六张 Sprite 的 meta／GUID 和已接入预制体引用，不改 RectTransform 或主菜单原角色图片。
+
+Tools/Prepare-HeadOnlyAvatars.py 默认只输出预览；--install 为本次显式安装，检查原始备份或上次安装的图片哈希并保留 meta。预览不会改变 installed-hashes.json 中的安装记录；后续手工编辑头像后重跑会因源校验停止，避免覆盖。原图备份、六张成品、合图、ZIP 和校验报告在 outputs/head-avatar-update。
+
+下颌细修：HeadInfancy 原脖子接头留下的凸角和双重轮廓已去掉，从耳下到右脸颊重新补成连续弧线，纯白外沿随新轮廓生成。此次只更改幼年头像内容，其余五张保持原成品；修正前版本保存在 outputs/head-avatar-update/before-chin-fix。
+
+最新五张头像采用用户提供的 image-0 (33)、(36)、(39)、(35)、(40)，分别对应 Infancy、Adolescence、Youth、MiddleAge、OldAge。移除多余透明留白和游离杂点，保留原画与白色外沿，按图一 HeadChildhood 的占比等比缩放、居中放入 150×150 透明画布，并原位替换五张 Sprite；HeadChildhood 完全保留，meta／GUID 不变。本次成品、ZIP、预览和替换前备份在 outputs/provided-heads-150x150。使用 Tools/Resize-ProvidedHeadAvatars.py 生成预览，显式 --install 才安装；旧 Prepare-HeadOnlyAvatars.py 是上一版下颌修整工具，不用于生成当前五张新原画。

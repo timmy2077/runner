@@ -55,6 +55,20 @@ public sealed class JourneyEventPanelView : MonoBehaviour
     public bool useRouteArtwork = true;
     [Tooltip("默认关闭：字体、字号、底色在预制体中直接编辑。开启后沿用 LifeEventSettings 的全局字体、效果字号和暗幕透明度。")]
     public bool useSettingsAppearance;
+    [Header("时期卡框（仅顶部配色不同）")]
+    public Sprite childhoodFrame, adolescenceFrame, youngAdultFrame, middleAgeFrame;
+
+    public Sprite FrameForStage(LifeStage stage)
+    {
+        switch(stage)
+        {
+            case LifeStage.Childhood: return childhoodFrame;
+            case LifeStage.Adolescence: return adolescenceFrame;
+            case LifeStage.YoungAdult: return youngAdultFrame;
+            case LifeStage.MiddleAge: return middleAgeFrame;
+            default: return null;
+        }
+    }
 
     public bool HasBindings => canvas != null && backdrop != null && safeArea != null && content != null
         && choicePage != null && prompt != null && choices != null && choices.Length == 3

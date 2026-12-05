@@ -147,7 +147,8 @@ public static class FirstIntroductionValidation
             else if(step==7 && s.UI.IsOpeningIntroduction && s.StageIndex==0 && s.Course!=null)
             {
                 view=s.UI.CurrentView.GetComponent<JourneyFirstIntroductionView>();Require(view.BrowseProgress<.001f,"Replay kept old position.");
-                view.skipButton.onClick.Invoke();Require(s.UI.CurrentView.screen==JourneyScreenId.NamingPanel && !s.IsTestRun,"Skip did not open naming.");step=70;
+                Require(view.skipButton==null && view.GetComponentsInChildren<Transform>(true).All(t=>t.name!="SkipButton"),"Removed skip button returned.");
+                view.SetBrowseProgress(1);Require(s.UI.CurrentView.screen==JourneyScreenId.NamingPanel && !s.IsTestRun,"Original end cue did not open naming.");step=70;
             }
             else if(step==70 && CompleteBirth(s))
             {
@@ -175,7 +176,7 @@ public static class FirstIntroductionValidation
             var naming=session.UI.CurrentView.GetComponent<JourneyNamingView>();naming.nameInput.text="开场测试";naming.Confirm();
         }
         if(session.UI.CurrentView.screen==JourneyScreenId.WelcomeLetterPanel) {
-            var letter=session.UI.CurrentView.GetComponent<JourneyWelcomeLetterView>();if(!letter.IsReady)return false;letter.ContinueJourney();
+            var letter=session.UI.CurrentView.GetComponent<JourneyWelcomeLetterView>();if(letter.IsWaitingForSeal)letter.OpenEnvelope();if(!letter.IsReady)return false;letter.ContinueJourney();
         }
         return session.IsPlaying;
     }

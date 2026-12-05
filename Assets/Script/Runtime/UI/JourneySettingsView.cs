@@ -28,12 +28,12 @@ public sealed class JourneySettingsView : MonoBehaviour
         Bind(manualSave, () => ShowInfo("手动存档", "当前版本不支持存档或续玩。请在本次运行中完成这一程人生。"));
         Bind(exitGame, () => {
 #if UNITY_EDITOR
-            ShowInfo("退出游戏", "在 Unity 编辑器中，请点击上方 Play 按钮停止运行。正式构建中此按钮会退出游戏。");
+            UnityEditor.EditorApplication.isPlaying = false;
 #else
             Application.Quit();
 #endif
         });
-        Bind(closeInfo, () => infoPanel.SetActive(false));
+        Bind(closeInfo, () => { JourneyAudio.Play("UI_Close"); infoPanel.SetActive(false); });
         Refresh();
     }
 
@@ -48,6 +48,7 @@ public sealed class JourneySettingsView : MonoBehaviour
     public void ShowInfo(string title, string text)
     {
         if (infoPanel == null) return;
+        JourneyAudio.Play("UI_Open");
         infoTitle.text = title; infoText.text = text; infoPanel.SetActive(true);
         if (infoScroll != null) { infoScroll.StopMovement(); infoScroll.verticalNormalizedPosition = 1; }
     }

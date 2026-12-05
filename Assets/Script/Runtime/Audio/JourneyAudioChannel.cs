@@ -25,9 +25,13 @@ public sealed class JourneyAudioChannel : MonoBehaviour
     {
         foreach (var source in Object.FindObjectsOfType<AudioSource>(true))
         {
+            // The pooled service applies its own per-clip levels and the effects slider once.
+            if (source.GetComponentInParent<JourneyAudio>() != null) continue;
             var binding = source.GetComponent<JourneyAudioChannel>();
             if (binding == null) binding = source.gameObject.AddComponent<JourneyAudioChannel>();
             binding.Apply();
         }
+        JourneyAudio.Instance?.RefreshVolumes();
+        JourneyMusic.Instance?.RefreshVolumes();
     }
 }

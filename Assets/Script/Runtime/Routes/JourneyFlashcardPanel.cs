@@ -74,6 +74,13 @@ public class JourneyFlashcardPanel : MonoBehaviour
         if (View.book != null)
         {
             if (!View.book.HasBindings) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (View.book.unlockAllStageBaseCardsForTesting)
+                foreach (var card in View.book.baseCards ?? new JourneyCollectionBookView.BaseCard[0])
+                    if (card != null) JourneyFlashcardCollection.Unlock("stage_" + (int)card.stage);
+            if (View.book.unlockInfancyCardForTesting)
+                JourneyFlashcardCollection.Unlock("stage_0");
+#endif
             SelectBookTab(0);
             return;
         }
@@ -102,6 +109,8 @@ public class JourneyFlashcardPanel : MonoBehaviour
         if (selected == null || !entries.Contains(selected)) selected = entries.Count > 0 ? entries[0] : null;
         ShowDetail(selected);
     }
+
+    public bool IsShowing => View != null && View.gameObject.activeInHierarchy;
 
     void ShowDetail(JourneyRouteDefinition route)
     {
@@ -183,10 +192,14 @@ public class JourneyFlashcardPanel : MonoBehaviour
                 slot.button.gameObject.SetActive(i < data.Count);
                 if (i >= data.Count) continue;
                 var entry = data[i]; bookEntries.Add(slot, entry);
+                slot.button.interactable = entry.unlocked;
                 if (slot.unlockedContent != null) slot.unlockedContent.SetActive(entry.unlocked);
                 else if (slot.card.gameObject != slot.button.gameObject) slot.card.gameObject.SetActive(entry.unlocked);
                 slot.locked.SetActive(!entry.unlocked);
                 slot.lockedCaption.text = "尚未收录";
+                if (slot.collectionLabel != null) slot.collectionLabel.text = (group.boss ? (int)groupStage : i + 1).ToString("00") + " · " + (entry.unlocked ? entry.title : "待收录");
+                if (slot.collectionStatus != null) slot.collectionStatus.text = entry.unlocked ? "已收录 · 点击翻看" : "尚未收录";
+                if (slot.lockedHint != null) slot.lockedHint.text = entry.hint;
                 SetBookCard(slot.card, entry);
             }
             if (data.Count > group.slots.Length)
@@ -201,6 +214,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
 
     void TurnBookPage(int direction)
     {
+        JourneyAudio.Play("Book_Page_" + UnityEngine.Random.Range(1, 4).ToString("00"));
         bookPage = Mathf.Clamp(bookPage + direction, 0, BookPageCount - 1);
         PopulateBook();
         ShowBookIndex();
@@ -224,15 +238,18 @@ public class JourneyFlashcardPanel : MonoBehaviour
         book.previous.interactable = bookPage > 0; book.next.interactable = bookPage < pageCount - 1;
         int total = 0, count = 0;
         foreach (var group in book.groups)
-            if (group.boss == (bookTab == 1))
+            if (group.boss == (bookTab == 1) && (bookTab != 0 || book.characterStagePages || (int)group.stage == bookPage))
                 foreach (var slot in group.slots)
                     if (bookEntries.TryGetValue(slot, out var entry)) { total++; if (entry.unlocked) count++; }
-        if (book.collectionCount != null) book.collectionCount.text = (bookTab == 0 ? "人物图鉴" : "Boss 图鉴") + "   本页已收录 " + count + " / " + total;
+        if (book.collectionCount != null)
+            book.collectionCount.text = string.Format(string.IsNullOrEmpty(book.collectionCountFormat)
+                ? "{0}   本页已收录 {2} / {3}" : book.collectionCountFormat,
+                bookTab == 0 ? "人物图鉴" : "Boss 图鉴", bookPage + 1, count, total);
     }
 
     void ShowBookDetail(JourneyCollectionBookView.Slot slot)
     {
-        if (!bookEntries.TryGetValue(slot, out var entry)) return;
+        if (!bookEntries.TryGetValue(slot, out var entry) || !entry.unlocked) return;
         var book = View.book;
         if (book.cardPreview3D != null)
         {
@@ -273,7 +290,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
         return StageTitle(stage) + "期";
     }
 
-    void Close() { Hide(); onClose?.Invoke(); }
+    void Close() { JourneyAudio.Play("Book_Close"); Hide(); onClose?.Invoke(); }
     public void Hide()
     {
         if (View == null) return;

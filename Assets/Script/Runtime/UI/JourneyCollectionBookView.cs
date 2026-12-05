@@ -16,6 +16,9 @@ public sealed class JourneyCollectionBookView : MonoBehaviour
         public GameObject unlockedContent;
         public GameObject locked;
         public Text lockedCaption;
+        public Text collectionLabel;
+        public Text collectionStatus;
+        public Text lockedHint;
     }
 
     [Serializable]
@@ -54,6 +57,8 @@ public sealed class JourneyCollectionBookView : MonoBehaviour
     public Button next;
     public Text pageNumber;
     public Text collectionCount;
+    [Tooltip("收录统计格式：{0} 为图鉴类型，{1} 为章节，{2} 为已收录数量，{3} 为本章总数。")]
+    public string collectionCountFormat = "{0}   本页已收录 {2} / {3}";
     public GameObject navigation;
     public GameObject detail;
     public Button detailBack;
@@ -66,6 +71,12 @@ public sealed class JourneyCollectionBookView : MonoBehaviour
     [Header("立体卡片展示")]
     [Tooltip("点击卡位时优先使用这个已制作的展示预制体；未绑定时保留原来的详情页。")]
     public JourneyCardPreview3DView cardPreview3D;
+
+    [Header("测试预解锁")]
+    [Tooltip("仅编辑器和开发构建生效：打开图鉴时解锁婴儿基础卡，方便测试点击及立体展示。测试结束后关闭此项并重新进入 Play。")]
+    public bool unlockInfancyCardForTesting;
+    [Tooltip("仅编辑器和开发构建生效：每个时期开放一张基础人物卡，方便翻页预览卡面；其他人物和 Boss 继续正常收录。关闭后重新进入 Play 恢复正常初始收藏。")]
+    public bool unlockAllStageBaseCardsForTesting;
 
     public bool HasBindings => screen != null && characterTab != null && bossTab != null
         && characterTabSelected != null && bossTabSelected != null

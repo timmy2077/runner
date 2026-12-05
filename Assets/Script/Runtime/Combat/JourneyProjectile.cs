@@ -18,6 +18,7 @@ public class JourneyProjectile : MonoBehaviour
         journey = session;
         owner = attack;
         LaneIndex = lane;
+        JourneyAudio.Play("Water_Shot");
         speed = Mathf.Max(1, travelSpeed);
         body = gameObject.AddComponent<Rigidbody2D>();
         body.bodyType = RigidbodyType2D.Kinematic;
@@ -58,6 +59,8 @@ public class JourneyProjectile : MonoBehaviour
     {
         var player = other.GetComponentInParent<PlayerController>();
         if (owner == null || player == null || player.LaneIndex != LaneIndex || journey == null || !journey.IsPlaying) return;
+        if (!isActiveAndEnabled) return;
+        JourneyAudio.Play("Water_HitPlayer");
         owner.Touch(other);
         Dispose();
     }

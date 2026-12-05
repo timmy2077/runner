@@ -7,7 +7,7 @@ public sealed class JourneyCollectionCardViewEditor : Editor
     public override void OnInspectorGUI()
     {
         DrawDefaultInspector();
-        EditorGUILayout.HelpBox("修改 Preview Stage 后点下方按钮预览。仅替换图片与时期/道具文案，位置、字号、颜色仍直接编辑各个 UI 子节点。运行时通过 ApplyStage 切换时期。", MessageType.Info);
+        EditorGUILayout.HelpBox("修改 Preview Stage 后点下方按钮预览。按目录切换卡底、图片字、多角形角标、物品及底签颜色；位置和字体仍在 UI 子节点编辑，时期颜色在 JourneyCardSkinCatalog 的 Item Background 配置。运行时通过 ApplyStage 切换时期。", MessageType.Info);
         if (GUILayout.Button("应用所选时期素材预览"))
             foreach (var selected in targets)
             {

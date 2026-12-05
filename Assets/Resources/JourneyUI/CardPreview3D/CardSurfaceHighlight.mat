@@ -26,9 +26,9 @@ Material:
     m_Ints: []
     m_Floats:
     - _Curvature: 0.9
-    - _Iridescence: 0.18
-    - _Sharpness: 72
-    - _Strength: 0.16
+    - _Iridescence: 1
+    - _Sharpness: 40
+    - _Strength: 0.32
     m_Colors:
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

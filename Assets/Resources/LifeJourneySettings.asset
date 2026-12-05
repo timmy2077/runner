@@ -16,7 +16,7 @@ MonoBehaviour:
   - stage: 0
     sceneName: Start
     title: "幼年期"
-    backgroundPrefab: {fileID: 6078105737564326606, guid: 67f838a77f087784fad3143c7e31a382, type: 3}
+    backgroundPrefab: {fileID: 4536335674977065830, guid: b2b44ddb6e2f13b4cae0a92306d34843, type: 3}
     groundSprite: {fileID: 21300000, guid: 78d82ff435234a343a0f7c9b6412eb92, type: 3}
     obstacleSprite: {fileID: 21300000, guid: b4d0b2687bb73854987047640f2c3b50, type: 3}
     introduction: "\u4E16\u754C\u5F88\u5927\uFF0C\u4F60\u8FD8\u5F88\u5C0F\u3002\u5411\u7740\u90A3\u675F\u5149\uFF0C\u6162\u6162\u722C\u3002\n\u9047\u5230\u5C01\u4F4F\u7684\u8DEF\uFF0C\u53EF\u4EE5\u505C\u4E0B\uFF0C\u7B49\u4E00\u4E2A\u95F4\u9699\u3002"
@@ -39,7 +39,7 @@ MonoBehaviour:
   - stage: 1
     sceneName: Start 2
     title: "\u7AE5\u5E74\u671F"
-    backgroundPrefab: {fileID: 4719031492499573503, guid: f6b70a7191dc1414daa9f0710372256e, type: 3}
+    backgroundPrefab: {fileID: 2670385736491195197, guid: 6679ce7ecec24d643975f2b1b0f2ae87, type: 3}
     groundSprite: {fileID: 21300000, guid: 78d82ff435234a343a0f7c9b6412eb92, type: 3}
     obstacleSprite: {fileID: 21300000, guid: b4d0b2687bb73854987047640f2c3b50, type: 3}
     introduction: "\u4F60\u5B66\u4F1A\u4E86\u8DF3\u8DC3\uFF0C\u4E5F\u5B66\u4F1A\u4E86\u5954\u8DD1\u3002\n\u6709\u65F6\u8DEF\u4F1A\u6697\u4E0B\u6765\uFF0C\u5148\u770B\u6E05\u811A\u4E0B\uFF0C\u518D\u5411\u524D\u3002"
@@ -62,7 +62,7 @@ MonoBehaviour:
   - stage: 2
     sceneName: Start 3
     title: "\u5C11\u5E74\u671F"
-    backgroundPrefab: {fileID: 8462536129879381235, guid: d826c5fc2267c9a4583b44413a1f0b9f, type: 3}
+    backgroundPrefab: {fileID: 5649481390138206888, guid: 0e71ee1e701202f40867c01479296c8d, type: 3}
     groundSprite: {fileID: 21300000, guid: 78d82ff435234a343a0f7c9b6412eb92, type: 3}
     obstacleSprite: {fileID: 21300000, guid: b4d0b2687bb73854987047640f2c3b50, type: 3}
     introduction: "\u8FD9\u662F\u4F60\u8DD1\u5F97\u6700\u5FEB\u7684\u5E74\u7EAA\u3002\n\u518D\u6309\u4E00\u6B21\u8DF3\u8DC3\uFF0C\u53EF\u4EE5\u5728\u7A7A\u4E2D\u501F\u4E00\u6B21\u529B\u3002\u98D8\u843D\u7684\u8BD5\u5377\uFF0C\u4E5F\u6709\u95F4\u9699\u3002"
@@ -85,7 +85,7 @@ MonoBehaviour:
   - stage: 3
     sceneName: Start 4
     title: "\u9752\u5E74\u671F"
-    backgroundPrefab: {fileID: 8462536129879381235, guid: 7ee4763597f7c1a4d86f4bbaede95c90, type: 3}
+    backgroundPrefab: {fileID: 4348487323019989064, guid: 41886787cb6b09e4f8b3b75d738b049f, type: 3}
     groundSprite: {fileID: 21300000, guid: 78d82ff435234a343a0f7c9b6412eb92, type: 3}
     obstacleSprite: {fileID: 21300000, guid: b4d0b2687bb73854987047640f2c3b50, type: 3}
     introduction: "\u57CE\u5E02\u4E00\u76F4\u5411\u524D\u3002\u4F60\u53D1\u73B0\uFF0C\u6709\u4E9B\u8F66\uFF0C\u5DF2\u7ECF\u8D76\u4E0D\u4E0A\u4E86\u3002\n\u770B\u6E05\u8DEF\u6807\uFF0C\u7B49\u5F85\u4E00\u4E2A\u80FD\u901A\u8FC7\u7684\u65F6\u523B\u3002"
@@ -108,7 +108,7 @@ MonoBehaviour:
   - stage: 4
     sceneName: Start 5
     title: "\u4E2D\u5E74\u671F"
-    backgroundPrefab: {fileID: 8462536129879381235, guid: b18f8942207b7504298d20d1d47295e8, type: 3}
+    backgroundPrefab: {fileID: 437038583027628821, guid: 9d817d219824e17468f7e0be22f2d9f8, type: 3}
     groundSprite: {fileID: 21300000, guid: 78d82ff435234a343a0f7c9b6412eb92, type: 3}
     obstacleSprite: {fileID: 21300000, guid: b4d0b2687bb73854987047640f2c3b50, type: 3}
     introduction: "\u5934\u9876\u7684\u91CD\u91CF\u8D8A\u6765\u8D8A\u8FD1\u3002\n\u7B49\u5B83\u62AC\u8D77\uFF0C\u518D\u8FC8\u4E00\u6B65\u3002\u6BCF\u4E00\u6B21\u843D\u7A33\uFF0C\u90FD\u7B97\u6570\u3002"
@@ -131,7 +131,7 @@ MonoBehaviour:
   - stage: 5
     sceneName: Start 6
     title: "\u8001\u5E74\u671F"
-    backgroundPrefab: {fileID: 6078105737564326606, guid: 67f838a77f087784fad3143c7e31a382, type: 3}
+    backgroundPrefab: {fileID: 2000662071089652150, guid: 2af6c38f6a1076e4f9ab5f478ea87570, type: 3}
     groundSprite: {fileID: 21300000, guid: 78d82ff435234a343a0f7c9b6412eb92, type: 3}
     obstacleSprite: {fileID: 21300000, guid: b4d0b2687bb73854987047640f2c3b50, type: 3}
     introduction: "\u98CE\u6162\u4E86\uFF0C\u811A\u6B65\u4E5F\u6162\u4E86\u3002\n\u524D\u65B9\u6CA1\u6709\u9700\u8981\u8D76\u4E0A\u7684\u4EBA\u3002\u6CBF\u7740\u8FD9\u6BB5\u8DEF\uFF0C\u8D70\u5230\u53EF\u4EE5\u6B47\u811A\u7684\u5730\u65B9\u3002"

@@ -7,6 +7,7 @@ import uuid
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--repair-front-fold', action='store_true', help='Explicitly replace only EnvelopeFront, retaining its metadata and backing up the old image.')
+parser.add_argument('--repair-front-bottom', action='store_true', help='Remove the duplicate front bottom outline; preserve the back plate border, metadata and a backup.')
 args = parser.parse_args()
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,8 +19,8 @@ GOLD, DARK, PAPER, WHITE = '#B9854B', '#76522F', '#FFF3D3', '#FFFFFF'
 def layer(name, size, draw):
     path = OUT / (name + '.png')
     if path.exists():
-        if not (args.repair_front_fold and name == 'EnvelopeFront'): return
-        backup = ROOT / 'outputs/naming-system/EnvelopeFront.before-fold-fix.png'
+        if not ((args.repair_front_fold or args.repair_front_bottom) and name == 'EnvelopeFront'): return
+        backup = ROOT / ('outputs/naming-system/EnvelopeFront.before-bottom-fix.png' if args.repair_front_bottom else 'outputs/naming-system/EnvelopeFront.before-fold-fix.png')
         backup.parent.mkdir(parents=True, exist_ok=True)
         if not backup.exists(): shutil.copy2(path, backup)
     im = Image.new('RGBA', (size[0]*S, size[1]*S))
@@ -100,7 +101,10 @@ def front(p,l,r,d):
     # The lower flap seam must meet below the V-shaped opening (tip y=198).
     # Keep a gap so its stroke never adds opaque pixels to the transparent mouth.
     l([(15,331),(290,207),(565,331)],DARK,3)
-    l([(13,15),(13,337),(567,337),(567,15)],WHITE,6)
+    # EnvelopeBack already owns the bottom outer outline. An inset horizontal
+    # white stroke here exposed the back plate's gold/dark pixels below it.
+    l([(13,15),(13,337)],WHITE,6)
+    l([(567,337),(567,15)],WHITE,6)
 layer('EnvelopeFront',(580,350),front)
 
 def paper(p,l,r,d):

@@ -11,19 +11,26 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
     public Canvas backCanvas;
     public JourneyCollectionCardView frontCard;
     public Image lockedFront;
+    [Header("卡背分层素材")]
+    public Image backArtwork;
+    public Image backLettering;
 
-    [Header("卡片表面流光")]
+    [Header("卡片彩虹反光")]
     public MeshRenderer highlightSurface;
     public bool enableHighlight = true;
-    [Range(0, 1)] public float highlightStrength = .16f;
+    [Range(0, 1)] public float highlightStrength = .32f;
 
     [Header("渲染清晰度")]
-    [Range(512, 2048)] public int renderWidth = 1024;
-    [Range(512, 2048)] public int maximumRenderHeight = 1536;
+    [Tooltip("预览贴图最小宽度；实际尺寸还会随屏幕显示像素提高。")]
+    [Range(512, 4096)] public int renderWidth = 1024;
+    [Range(512, 4096)] public int maximumRenderWidth = 4096;
+    [Range(512, 4096)] public int maximumRenderHeight = 3072;
+    [Tooltip("按显示区域实际像素超采样，1.5 可改善文字、斜边和放大后的清晰度。")]
+    [Range(1, 2)] public float renderScale = 1.5f;
     [Header("拖拽、缩放与移动")]
     [Min(.01f)] public float degreesPerPixel = .35f;
     [Range(0, 80)] public float pitchLimit = 35;
-    public Vector2 initialAngles = new Vector2(-5, -12);
+    public Vector2 initialAngles = Vector2.zero;
     [Range(.25f, 1)] public float zoomMin = .7f;
     [Range(1, 3)] public float zoomMax = 1.6f;
     public Vector2 panLimit = new Vector2(1.1f, .8f);
@@ -38,6 +45,7 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
     RenderTexture target;
     bool unlocked;
     bool initialized;
+    Sprite defaultBack;
     Vector3 restPosition, restScale;
     Vector2 angles, currentAngles, pan, currentPan;
     float zoom = 1, currentZoom = 1;
@@ -51,6 +59,7 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
     {
         if (initialized || cardPivot == null) return;
         initialized = true;
+        if (backArtwork != null) defaultBack = backArtwork.sprite;
         restPosition = cardPivot.localPosition;
         restScale = cardPivot.localScale;
         RefreshHighlight();
@@ -70,6 +79,7 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
                 frontCard.skinCatalog = source.skinCatalog;
                 frontCard.ApplyStage(source.previewStage);
                 CopyImage(source.cardBackground, frontCard.cardBackground);
+                CopyImage(source.brand, frontCard.brand);
                 CopyImage(source.stageBadge, frontCard.stageBadge);
                 CopyImage(source.stageIcon, frontCard.stageIcon);
                 CopyImage(source.itemBackground, frontCard.itemBackground);
@@ -84,7 +94,22 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
             }
         }
         if (lockedFront != null) lockedFront.gameObject.SetActive(!unlocked);
+        ApplyBack(source, unlocked);
         UpdateFacing();
+    }
+
+    void ApplyBack(JourneyCollectionCardView source, bool isUnlocked)
+    {
+        var catalog = source != null && source.skinCatalog != null ? source.skinCatalog : JourneyCardSkinCatalog.Load();
+        var skin = isUnlocked && source != null && catalog != null ? catalog.Find(source.previewStage) : null;
+        var background = skin != null ? catalog.LoadSprite(skin.cardBack) : null;
+        var lettering = skin != null ? catalog.LoadSprite(skin.cardBackLettering) : null;
+        if (backArtwork != null) backArtwork.sprite = background != null ? background : defaultBack;
+        if (backLettering != null)
+        {
+            backLettering.sprite = lettering;
+            backLettering.enabled = lettering != null;
+        }
     }
 
     static void CopyImage(Image from, Image to)
@@ -103,15 +128,33 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
     public RenderTexture EnsureTarget(float aspect)
     {
         if (previewCamera == null || aspect <= 0 || float.IsNaN(aspect) || float.IsInfinity(aspect)) return null;
-        int width = Mathf.Clamp(renderWidth, 512, 2048);
-        int height = Mathf.Clamp(Mathf.RoundToInt(width / aspect), 256, maximumRenderHeight);
-        width = Mathf.Clamp(Mathf.RoundToInt(height * aspect), 256, 2048);
-        if (target != null && target.width == width && target.height == height) return target;
+        return EnsureTarget(new Vector2(renderWidth, renderWidth / aspect));
+    }
+
+    public RenderTexture EnsureTarget(Vector2 displayPixels)
+    {
+        if (previewCamera == null || displayPixels.x <= 0 || displayPixels.y <= 0
+            || float.IsNaN(displayPixels.x) || float.IsNaN(displayPixels.y)
+            || float.IsInfinity(displayPixels.x) || float.IsInfinity(displayPixels.y)) return null;
+        float aspect = displayPixels.x / displayPixels.y;
+        if (aspect <= 0 || float.IsNaN(aspect) || float.IsInfinity(aspect)) return null;
+        int deviceLimit = Mathf.Max(1, SystemInfo.maxTextureSize);
+        int widthLimit = Mathf.Min(Mathf.Clamp(maximumRenderWidth, 512, 4096), deviceLimit);
+        int heightLimit = Mathf.Min(Mathf.Clamp(maximumRenderHeight, 512, 4096), deviceLimit);
+        float scale = float.IsNaN(renderScale) ? 1.5f : Mathf.Clamp(renderScale, 1, 2);
+        float desiredWidth = Mathf.Max(Mathf.Clamp(renderWidth, Mathf.Min(512, widthLimit), widthLimit), displayPixels.x * scale);
+        float desiredHeight = desiredWidth / aspect;
+        // Reduce both axes together so a resolution cap never stretches the card.
+        float fit = Mathf.Min(1, Mathf.Min(widthLimit / desiredWidth, heightLimit / desiredHeight));
+        int width = Mathf.Clamp(Mathf.RoundToInt(desiredWidth * fit), 1, widthLimit);
+        int height = Mathf.Clamp(Mathf.RoundToInt(desiredHeight * fit), 1, heightLimit);
+        previewCamera.aspect = aspect;
+        if (target != null && target.IsCreated() && target.width == width && target.height == height) return target;
         ReleaseTarget();
         target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32)
         {
             name = "CardPreview3DRenderTexture", antiAliasing = 4,
-            filterMode = FilterMode.Bilinear, useMipMap = false,
+            filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, useMipMap = false,
             hideFlags = HideFlags.DontSave
         };
         target.Create();

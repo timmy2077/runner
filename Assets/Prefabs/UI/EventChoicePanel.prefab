@@ -628,6 +628,10 @@ MonoBehaviour:
   numberColor: {r: 0.157, g: 0.482, b: 0.169, a: 1}
   useRouteArtwork: 1
   useSettingsAppearance: 0
+  childhoodFrame: {fileID: 21300000, guid: 2a549cbe138943b0a822da24c5d755ca, type: 3}
+  adolescenceFrame: {fileID: 21300000, guid: e8ad162ad27c49029f8792bc2b4830f1, type: 3}
+  youngAdultFrame: {fileID: 21300000, guid: 1280b4bd3282430a90da09dce8532597, type: 3}
+  middleAgeFrame: {fileID: 21300000, guid: a0a03662b928430a912f46f171660568, type: 3}
 --- !u!223 &7947683618994437083
 Canvas:
   m_ObjectHideFlags: 0

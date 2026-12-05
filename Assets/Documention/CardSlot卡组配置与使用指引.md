@@ -2,6 +2,14 @@
 
 ## 资源位置
 
+### 2026-12-05 六个道具图标分辨率优化
+
+`奶瓶.png`、`风车.png`、`足球.png`、`电脑.png`、`公文包.png`、`拐杖.png` 六个独立图标由 1024×1024 缩为 **256×256**；Unity 默认与平台 Max Size 同步设为 256，保留无压缩、双线性过滤、关闭 Mipmap 和透明外沿。保留原方形画布／比例、GUID 和 Sprite 引用，普通卡位与 3D 卡片的 StageIcon、ItemIcon 自动共用新版。
+
+该尺寸为普通卡位和现有可缩放 3D 预览留出采样余量；卡底、卡背、徽章底、标题和人物资源继续使用各自原有分辨率。六图 PNG 文件合计由 2,259,766 降到 210,121 字节；按无 Mipmap 的 RGBA32 理论纹理容量，由 24 MiB 降到 1.5 MiB（减少 93.75%，未计驱动开销）。
+
+制作工具 `Tools/Optimize-CardItemIcons.py --install` 确定性缩图并保留透明边缘，备份原图与 meta 到 `outputs/card-item-icon-optimization/originals/`；检测尺寸或备份不匹配时拒绝覆盖。默认不加 `--install` 只导出候选图。报告和六图合图在同一输出目录；`Tools/Test-CardPreview3D.ps1 -BookLayoutOnly` 验证六时期实际卡面、图鉴点击与 3D 放大／旋转等交互，输出 `outputs/card-preview-3d/`。
+
 - `Assets/Prefabs/UI/CardSlot.prefab`：已升级的实际卡位预制体。保留原有 Button、121 × 186 根节点尺寸与 GUID，现有书本中的嵌套实例直接继承。
 - `Assets/Resources/JourneyUI/CardDeck`：从下载目录“卡组”导入的全部 21 张原始 PNG，保留原文件名和透明通道。按 Sprite、无压缩、关闭 Mipmap 导入。
 - `Assets/ArtSource/CardDeck/闪卡.psd`：原始 PSD，放在 Resources 外，不作为游戏运行时素材加载。
@@ -17,7 +25,7 @@
 | 节点 | 用途 |
 | --- | --- |
 | CardArtwork | 各时期的完整卡底，运行时按时期切换 |
-| Brand | “浮生六阶”及两个粉色箭头，独立 Image，使用 CardDeck/CardBrandWithArrows.png；直接从用户指定原闪卡裁切并去除底色，保留原图字形和描边 |
+| Brand | “浮生六阶”及两个箭头，独立 Image；按时期切换 CardDeck/CardBrandInfancy～CardBrandOldAge，沿用原图字形、透明轮廓与白色外沿 |
 | PortraitFrame | “人像底.png”，Inspector 的 Image Color 为纯色浅桃色 |
 | Portrait | 角色立绘，Image 保持比例 |
 | CardTitle | 卡名，独立 TMP |
@@ -51,7 +59,7 @@ Brand 标题按最新要求使用图片字，通过 Image 的 Source Image 更�
 
 ## 运行时动态加载
 
-`JourneyCollectionCardView.ApplyStage(LifeStage.YoungAdult)` 会通过目录中的 Resources 路径加载相应卡底、徽章、道具图，并同步时期和道具名。目录仅存路径字符串，图片请求后缓存复用；启用卡片时默认应用 Preview Stage。已经显示的 Image／编辑器预览 Sprite 仍会持有引用，不承诺打开图鉴时逐张卸载图片。
+`JourneyCollectionCardView.ApplyStage(LifeStage.YoungAdult)` 会通过目录中的 Resources 路径加载相应卡底、图片字、徽章、道具图，并同步时期、道具名与底签颜色。目录仅存路径字符串，图片请求后缓存复用；启用卡片时默认应用 Preview Stage。已经显示的 Image／编辑器预览 Sprite 仍会持有引用，不承诺打开图鉴时逐张卸载图片。
 
 书本的数据填充入口 `JourneyFlashcardPanel.SetBookCard` 已调用 ApplyStage，正式数据到达卡位时会切换对应时期皮肤。卡名、立绘和引语仍由原来的收藏数据填充。运行时不生成、重排节点，也不覆盖 Inspector 中的字体、字号或位置。
 
@@ -66,3 +74,11 @@ Brand 标题按最新要求使用图片字，通过 Image 的 Source Image 更�
 - `Tools/Upgrade-CardSlot.cs`：仅由上述脚本临时放入 QA 工程编译；检测到已有分层卡面后跳过制作，保留之后的手工修改。原项目的书本预制体、字库均不安装覆盖。
 
 这是一次明确授权的旧卡面分层升级。日常调卡面直接编辑预制体，不要运行旧的 CollectionFlashcard 初始生成工具重建卡片。
+
+## 2026-12-04 六时期配色和卡面文案
+
+六时期图片字、右上多角徽章及右下底签已按用户色板配置；上下两处使用相同时期道具。具体颜色、卡名和完整短描述见 [书本图鉴预制体说明](书本图鉴预制体说明.md) 的六时期表。图片字由原 `CardBrandWithArrows.png` 确定性换色，保留白色外沿和原始 Alpha；已有徽章保留轮廓、透明度与资源 GUID。`JourneyCollectionCardView.brand` 引用现有 Brand Image，3D 模型同步同一图片字。
+
+`Tools/Configure-CardStageThemes.py` 默认只准备预览，带 `--install` 才安装本次配色；安装前比对原文件／上次生成的哈希，遇到新手工改动会停止，避免覆盖。备份和记录在 `outputs/card-stage-themes/originals`、`installed-hashes.json`。不要用此工具替代日常 Inspector 编辑。
+
+六张基础卡的文案位于 CollectionBook 的 Base Cards，卡面 Quote 沿用最多 18 字的短文显示规则，本次配置均完整显示。ItemName 自动字号范围为 7～10，适配“公文包”；CardTitle、Quote 仍可直接修改 TMP。隔离验证已检查实际 3D 卡面三处文字无溢出，结果在 `outputs/card-stage-themes/SixStageCards.png`。

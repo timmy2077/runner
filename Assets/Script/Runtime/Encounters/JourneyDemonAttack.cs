@@ -99,6 +99,11 @@ public class JourneyDemonAttack : MonoBehaviour
         if (visual != null)
             visual.color = new Color(definition.tint.r, definition.tint.g, definition.tint.b, active ? 0.92f : 0.15f);
         marker.color = new Color(1, 0.52f, 0.22f, active ? 0.85f : 0.35f + 0.45f * Mathf.PingPong(elapsed * 2, 1));
+        if (active && !strike.projectile && !fired)
+        {
+            fired = true;
+            JourneyAudio.Play("Shadow_Stretch");
+        }
         if (active && strike.projectile && !fired)
         {
             fired = true;

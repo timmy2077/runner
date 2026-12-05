@@ -310,13 +310,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   difficultyLevels:
   - chunks:
-    - {fileID: 782461751613219550, guid: cfcd506f1ffb920438efa358ecd70586, type: 3}
+    - {fileID: 1736438674082999232, guid: c84ffe4715fa04c4a816dc1bc59472f0, type: 3}
     appearanceCount: 1
   - chunks:
-    - {fileID: 7642240860949689286, guid: e0a8e263308174c439f6687d0c01d087, type: 3}
+    - {fileID: 5004429515597448378, guid: fca21c060fcbe59499db6204c7bafcbf, type: 3}
     appearanceCount: 1
   - chunks:
-    - {fileID: 7051629171251639821, guid: 04f81e9c57da11142859b6af1f9c56a6, type: 3}
+    - {fileID: 5786453959209584062, guid: b7b547b3eade1d04eabadfe6cc77c1e4, type: 3}
     appearanceCount: 1
   connectByEdges: 1
   spawnDistance: 36
@@ -1188,7 +1188,7 @@ Transform:
   m_GameObject: {fileID: 800000000000000201}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.5, y: -3.46, z: 0}
+  m_LocalPosition: {x: -7.5, y: -3.825, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1219,7 +1219,7 @@ Transform:
   m_GameObject: {fileID: 800000000000000301}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.5, y: -2.21, z: 0}
+  m_LocalPosition: {x: -7.5, y: -2.835, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

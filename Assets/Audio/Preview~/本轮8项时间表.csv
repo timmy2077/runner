@@ -1,0 +1,9 @@
+﻿start_seconds,label,key
+0.0,死亡短提示,Death
+1.35,起跳咻声,Jump
+2.26,能力解锁,Skill_Unlock
+3.79,Boss攻击预警·连续蓄力前2秒,Attack_Warning
+6.44,Boss击败·悲鸣,Ghost_Defeat
+9.06,返回,UI_Back
+9.83,界面打开,UI_Open
+10.71,界面关闭,UI_Close

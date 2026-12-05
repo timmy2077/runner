@@ -146,6 +146,10 @@ public static class JourneyCardPreview3DTools
             backClip.gameObject.AddComponent<Mask>().showMaskGraphic = false;
             var back = Region("CardBack", backClip.transform, 0,0,1,1).gameObject.AddComponent<Image>();
             back.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(BackPath); back.raycastTarget = false;
+            rig.backArtwork = back;
+            rig.backLettering = Region("BackLettering", back.transform, 0,0,1,1).gameObject.AddComponent<Image>();
+            rig.backLettering.raycastTarget = false;
+            rig.backLettering.enabled = false;
             foreach (var node in root.GetComponentsInChildren<Transform>(true)) node.gameObject.layer = layer;
             PrefabUtility.SaveAsPrefabAsset(root, RigPath);
         }
@@ -184,7 +188,8 @@ public static class JourneyCardPreview3DTools
                 var shader=Shader.Find("LifeJourney/Card Surface Highlight");
                 if(shader==null)throw new InvalidOperationException("缺少 CardSurfaceHighlight.shader。");
                 material=new Material(shader){name="CardSurfaceHighlight"};
-                material.SetFloat("_Strength",.16f);material.SetFloat("_Iridescence",.18f);
+                material.SetFloat("_Strength",.32f);material.SetFloat("_Iridescence",1);
+                material.SetFloat("_Sharpness",40);
                 AssetDatabase.CreateAsset(material,materialPath);
             }
             var surface=new GameObject("HighlightSurface",typeof(MeshFilter),typeof(MeshRenderer));

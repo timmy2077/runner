@@ -17,6 +17,7 @@ public sealed class JourneyCollectionCardView : MonoBehaviour
     public LifeStage previewStage = LifeStage.Adolescence;
     public bool applySkinOnEnable = true;
     public Image cardBackground;
+    public Image brand;
     public Image stageBadge;
     public Image stageIcon;
     public Image itemBackground;
@@ -37,6 +38,8 @@ public sealed class JourneyCollectionCardView : MonoBehaviour
         var skin = catalog.Find(value);
         if (skin == null) return;
         SetSprite(cardBackground, catalog.LoadSprite(skin.cardBackground));
+        var lettering = catalog.LoadSprite(skin.cardBrand);
+        if (lettering != null) SetSprite(brand, lettering);
         SetSprite(stageBadge, catalog.LoadSprite(skin.stageBadge));
         var icon = catalog.LoadSprite(skin.itemIcon);
         SetSprite(stageIcon, icon);
