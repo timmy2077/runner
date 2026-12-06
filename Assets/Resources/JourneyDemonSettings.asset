@@ -11,11 +11,12 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6ab99bc6500638b47aa34d591fb280e8, type: 3}
   m_Name: JourneyDemonSettings
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   demons:
   - demon: 1
-    title: 黑影怪
-    sprite: {fileID: 21300000, guid: aec146989bac4390b62ae418005be107, type: 3}
+    title: "\u9ED1\u5F71\u602A"
+    sprite: {fileID: 21300000, guid: 98b7a6cdc154d984184c1041c830a2e0, type: 3}
+    boss: {fileID: 11400000, guid: aea4e809dd92431499ea04eac4f9fa79, type: 2}
     projectileSprite: {fileID: 21300000, guid: e09cef311f1c431dbb31bffb52ae6abf, type: 3}
     tint: {r: 1, g: 1, b: 1, a: 1}
     startProgress: 0.72
@@ -25,29 +26,39 @@ MonoBehaviour:
     visualHeight: 2.2
     warningSeconds: 2.2
     activeSeconds: 1.6
-    recoverySeconds: 3.0
-    introduction: 先看叹号所在的跑道。水弹可以跳过，也可以换道避开。
-    resolution: 你跑进了阳光，黑影缩回树荫。恐惧暂时让出了道路。
+    recoverySeconds: 3
+    secondPhaseRecovery: 2
+    introduction: "\u5148\u770B\u53F9\u53F7\u6240\u5728\u7684\u8DD1\u9053\u3002\u6C34\u5F39\u53EF\u4EE5\u8DF3\u8FC7\uFF0C\u4E5F\u53EF\u4EE5\u6362\u9053\u907F\u5F00\u3002"
+    resolution: "\u4F60\u6218\u80DC\u4E86\u9ED1\u5F71\u602A\uFF0C\u53EF\u4EE5\u7EE7\u7EED\u5411\u524D\u4E86\u3002"
+    viewportMinX: 0.73
+    viewportMaxX: 0.88
+    horizontalSway: 0.6
   - demon: 2
-    title: 焦虑的黑影
-    sprite: {fileID: 21300000, guid: aec146989bac4390b62ae418005be107, type: 3}
+    title: "\u8BD5\u5377\u957F\u9F99"
+    sprite: {fileID: 21300000, guid: 0ec8a9d89e5a01a498fc4ef5219bdc11, type: 3}
+    boss: {fileID: 11400000, guid: 493974180abbaa848ba1161a2517eb52, type: 2}
     projectileSprite: {fileID: 21300000, guid: e09cef311f1c431dbb31bffb52ae6abf, type: 3}
-    tint: {r: 0.9, g: 0.95, b: 1, a: 1}
+    tint: {r: 1, g: 1, b: 1, a: 1}
     startProgress: 0.72
     arenaEndProgress: 0.94
     arrivalSeconds: 2.6
     departureSeconds: 2.4
     visualHeight: 2.2
-    warningSeconds: 2.0
+    warningSeconds: 2
     activeSeconds: 1.6
     recoverySeconds: 2.7
-    introduction: 焦虑有些急，但危险总会先给你提示。另一条跑道始终开放。
-    resolution: 呼吸慢了下来。你走出了焦虑留下的阴影。
+    secondPhaseRecovery: 2
+    introduction: "\u7126\u8651\u6709\u4E9B\u6025\uFF0C\u4F46\u5371\u9669\u603B\u4F1A\u5148\u7ED9\u4F60\u63D0\u793A\u3002\u53E6\u4E00\u6761\u8DD1\u9053\u59CB\u7EC8\u5F00\u653E\u3002"
+    resolution: "\u4F60\u6218\u80DC\u4E86\u8BD5\u5377\u957F\u9F99\uFF0C\u53EF\u4EE5\u7EE7\u7EED\u5411\u524D\u4E86\u3002"
+    viewportMinX: 0.73
+    viewportMaxX: 0.88
+    horizontalSway: 0.6
   - demon: 3
-    title: 迷茫的黑影
-    sprite: {fileID: 21300000, guid: aec146989bac4390b62ae418005be107, type: 3}
+    title: "\u8DEF\u724C\u5DE8\u4EBA"
+    sprite: {fileID: 21300000, guid: 1f8fa6ca77f7f9147bbb05b82c2848c8, type: 3}
+    boss: {fileID: 11400000, guid: 034833ac46846cd4ea9d46a4fb733eba, type: 2}
     projectileSprite: {fileID: 21300000, guid: e09cef311f1c431dbb31bffb52ae6abf, type: 3}
-    tint: {r: 0.86, g: 1, b: 0.96, a: 1}
+    tint: {r: 1, g: 1, b: 1, a: 1}
     startProgress: 0.72
     arenaEndProgress: 0.94
     arrivalSeconds: 2.6
@@ -56,13 +67,18 @@ MonoBehaviour:
     warningSeconds: 2.4
     activeSeconds: 1.7
     recoverySeconds: 3.3
-    introduction: 失去了冲刺，也仍有路可走。看清水弹来向，再选择跑道。
-    resolution: 答案还未齐全，你已经沿着自己的路离开。
+    secondPhaseRecovery: 2
+    introduction: "\u5931\u53BB\u4E86\u51B2\u523A\uFF0C\u4E5F\u4ECD\u6709\u8DEF\u53EF\u8D70\u3002\u770B\u6E05\u6C34\u5F39\u6765\u5411\uFF0C\u518D\u9009\u62E9\u8DD1\u9053\u3002"
+    resolution: "\u4F60\u6218\u80DC\u4E86\u8DEF\u724C\u5DE8\u4EBA\uFF0C\u53EF\u4EE5\u7EE7\u7EED\u5411\u524D\u4E86\u3002"
+    viewportMinX: 0.73
+    viewportMaxX: 0.88
+    horizontalSway: 0.6
   - demon: 4
-    title: 负重的黑影
-    sprite: {fileID: 21300000, guid: aec146989bac4390b62ae418005be107, type: 3}
+    title: "\u65F6\u95F4\u65CB\u98CE"
+    sprite: {fileID: 21300000, guid: c949e9e43280a4040aed7053ecbe8a52, type: 3}
+    boss: {fileID: 11400000, guid: f6874036c29a4fb4c8047fa5cefd1b5d, type: 2}
     projectileSprite: {fileID: 21300000, guid: e09cef311f1c431dbb31bffb52ae6abf, type: 3}
-    tint: {r: 1, g: 0.94, b: 0.88, a: 1}
+    tint: {r: 1, g: 1, b: 1, a: 1}
     startProgress: 0.72
     arenaEndProgress: 0.94
     arrivalSeconds: 2.6
@@ -71,5 +87,9 @@ MonoBehaviour:
     warningSeconds: 2.6
     activeSeconds: 1.8
     recoverySeconds: 3.8
-    introduction: 只需单跳与换道。留意预告，在安全间隙继续向前。
-    resolution: 你走出了长街，风势变轻，海边的道路出现了。
+    secondPhaseRecovery: 2
+    introduction: "\u53EA\u9700\u5355\u8DF3\u4E0E\u6362\u9053\u3002\u7559\u610F\u9884\u544A\uFF0C\u5728\u5B89\u5168\u95F4\u9699\u7EE7\u7EED\u5411\u524D\u3002"
+    resolution: "\u4F60\u6218\u80DC\u4E86\u65F6\u95F4\u65CB\u98CE\uFF0C\u53EF\u4EE5\u7EE7\u7EED\u5411\u524D\u4E86\u3002"
+    viewportMinX: 0.73
+    viewportMaxX: 0.88
+    horizontalSway: 0.6

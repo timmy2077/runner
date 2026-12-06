@@ -9,6 +9,7 @@ public class JourneyChunkSpawnerEditor : Editor
     {
         var source = (ChunkSpawner)target;
         EditorGUILayout.HelpBox("本时期按目录走完一次。开启按边缘拼接后，上一块右边自动接下一块左边，宽度可以不同，总米数按实际拼接长度计算。", MessageType.Info);
+        EditorGUILayout.HelpBox("Boss Chunk 单独配置：普通目录结束后触发预警并无限循环该片段，击败后镜头停止跟随、角色跑出右侧才进入过场。BossChunk 不要同时放进普通目录。", MessageType.Info);
         serializedObject.Update();
         EditorGUILayout.PropertyField(serializedObject.FindProperty("connectByEdges"), new GUIContent("按边缘自动拼接"));
         DrawPropertiesExcluding(serializedObject, "m_Script", "connectByEdges", "spawnDistance", "chunkStartLocalX");

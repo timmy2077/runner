@@ -43,6 +43,11 @@ public class ChunkSpawner : MonoBehaviour
     [Header("关卡来源")]
     [Tooltip("启用：使用上方原始 Chunk 预制体；关闭：使用程序生成地形。")]
     public bool usePrefabChunks = true;
+    [Header("Boss 专属循环关卡")]
+    [Tooltip("普通片段走完后进入此片段，触发心魔预警；击败 Boss 前无限拼接同一预制体。幼年与老年留空。不要放进上方普通目录。")]
+    public GameObject bossChunk;
+    [Min(.1f), Tooltip("进入 BossChunk 后预警图片显示的游戏秒数，暂停时不计时。")]
+    public float bossWarningSeconds = 2;
     void Start()
     {
         var session = LifeJourneySession.Instance;

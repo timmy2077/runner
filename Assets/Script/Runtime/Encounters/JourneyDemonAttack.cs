@@ -62,7 +62,9 @@ public class JourneyDemonAttack : MonoBehaviour
             art.transform.SetParent(body, false);
             art.transform.localPosition = new Vector3(0, laneY, 0);
             visual = art.AddComponent<SpriteRenderer>();
-            visual.sprite = settings.sprite != null ? settings.sprite : Resources.Load<Sprite>("JourneyArt/BossGhost");
+            visual.sprite = session.Boss != null && session.Boss.Actor != null && session.Boss.Actor.CurrentForm != null
+                ? session.Boss.Actor.CurrentForm.sprite : settings.sprite;
+            if (visual.sprite == null) visual.sprite = Resources.Load<Sprite>("JourneyArt/BossGhost");
             visual.sortingLayerID = SortingLayer.NameToID("item");
         visual.sortingOrder = 11;
             Size(art.transform, visual.sprite, hitbox.size);

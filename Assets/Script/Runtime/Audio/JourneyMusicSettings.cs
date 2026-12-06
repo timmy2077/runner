@@ -24,6 +24,8 @@ public sealed class JourneyMusicSettings : ScriptableObject
 
     [Header("背景音乐（与设置中的音乐音量相乘）")]
     public bool musicEnabled = true;
+    [Tooltip("加载页展示期间停止背景音乐；场景激活后按目标场景重新选曲。")]
+    public bool muteDuringLoading = true;
     [Range(0, 1)] public float masterVolume = .65f;
     [Min(.05f)] public float crossfadeSeconds = 1.4f;
     [Header("自动降低音乐，让提示与音效更清楚")]

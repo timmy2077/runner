@@ -12,6 +12,7 @@ public static class UIFunctionAuthoring
 {
     static readonly Color Gold = new Color(185f/255,133f/255,75f/255);
     static readonly string[] Portraits = {"Infancy","Childhood","Adolescence","Youth","MiddleAge","OldAge"};
+    static readonly string[] StageItems = {"奶瓶","风车","足球","电脑","公文包","拐杖"};
     public static readonly string[] Prefabs = {"LoadingPanel","PausePanel","StageTransition","SettingsPanel","EventChoicePanel","CollectionBook","MainMenu"};
     public static void Run()
     {
@@ -65,6 +66,9 @@ public static class UIFunctionAuthoring
         view.progressFill=Get<Image>(art,"TrackHighlight"); view.progressFill.type=Image.Type.Filled;
         view.progressFill.fillMethod=Image.FillMethod.Horizontal; view.progressFill.fillOrigin=0;
         view.player=Get<Image>(art,"Player");view.stagePortraits=Enumerable.Range(0,6).Select(Portrait).ToArray();
+        view.currentStageIcon=(art.Find("StageTimeline/Stage01/StageItemIcon") ?? art.Find("StageTimeline/Stage01/Football")).GetComponent<Image>();
+        view.nextStageIcon=(art.Find("StageTimeline/Stage02/StageItemIcon") ?? art.Find("StageTimeline/Stage02/Football")).GetComponent<Image>();
+        view.stageItems=StageItems.Select(n=>AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/JourneyUI/CardDeck/"+n+".png")).ToArray();
         screen.actions=new[]{Action(art,"ExitButton",JourneyUIAction.ReturnToMenu),Action(art,"ResumeButton",transition ? JourneyUIAction.NextStage : JourneyUIAction.Resume)};
         if(transition) {screen.title=view.stageLabel;screen.safeArea=art.parent as RectTransform;screen.content=art as RectTransform;}
     }

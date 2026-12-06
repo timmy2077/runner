@@ -30,3 +30,4 @@ MonoBehaviour:
   - {fileID: 3588930855078178534, guid: bdedba4b437ee124586cabbcc0029ea6, type: 3}
   - {fileID: 5506077578939756063, guid: 547a54a808b637e4484d4260dccf9d4a, type: 3}
   flashcardItem: {fileID: 4011130952398401337, guid: 4d2bd4a9c81790b4dbe9206ff0062c1b, type: 3}
+  bossWarning: {fileID: 705227950877465053, guid: bd88e30df8c75ab4ab8d3b02eb0bdd5d, type: 3}

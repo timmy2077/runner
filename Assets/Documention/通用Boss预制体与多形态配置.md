@@ -177,6 +177,10 @@ void RefreshHealth(BossActor boss)
 // UI 销毁、换绑或回收时，执行 boss.HealthChanged -= RefreshHealth。
 ```
 
+## 专属关卡的实际接入（2026-12-06）
+
+四关已分别配置真实形态：黑影怪 1、试卷长龙 2、路牌巨人 2、旋风 3。配置位于 `Assets/Resources/Boss/Campaign/`，由 JourneyDemonSettings 引用；X 攻击、BossChunk 无限循环、最后形态胜利退场与自动过场已经接通。中旋风采用用户提供的静态图，尚缺独立动画。完整说明与新专项回归入口见 [Boss专属关卡与过场流程](Boss专属关卡与过场流程.md)。旧“通过终点进度自动解决心魔”的测试假设不再适用于已配置 BossDefinition 的关卡。
+
 ## 配置验证与测试
 
 1. 执行 Unity 菜单 **浮生六阶 → Boss → 验证形态切换**，自动验证单、双、三形态的血量、动画覆盖、变身无敌、暂停、重置和根节点隔离。

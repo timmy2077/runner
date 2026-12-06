@@ -1554,10 +1554,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: a4bd5d0cf4f54f218859938c60bf8ed6, type: 3}
   bossPortraits:
   - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 21300000, guid: 98b7a6cdc154d984184c1041c830a2e0, type: 3}
+  - {fileID: 21300000, guid: 0ec8a9d89e5a01a498fc4ef5219bdc11, type: 3}
+  - {fileID: 21300000, guid: 1f8fa6ca77f7f9147bbb05b82c2848c8, type: 3}
+  - {fileID: 21300000, guid: c949e9e43280a4040aed7053ecbe8a52, type: 3}
   - {fileID: 0}
   fallbackBoss: {fileID: 21300000, guid: aec146989bac4390b62ae418005be107, type: 3}
   playerLevel: {fileID: 0}

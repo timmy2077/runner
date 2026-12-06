@@ -275,7 +275,7 @@ public static class JourneyValidation
             Capture("02-chunk-" + slot + "-" + firstStageChunks[slot]);
         }
         Check(journey.Course.SeekProgress(0), "Could not return to start after chunk inspection.");
-        journey.ResumeAfterEvent(0);
+        journey.ResumeAfterEvent();
         yield return (Func<bool>)(() => journey.IsPlaying);
         journey.Remember(0);
         journey.Die();
@@ -284,8 +284,6 @@ public static class JourneyValidation
         journey.NewJourney();
         yield return (Func<bool>)(() => journey.State == JourneyState.Introduction && journey.Course != null);
         Check(journey.StageIndex == 0 && journey.Run.MemoryCount == 0 && journey.Run.deaths == 0, "Rebirth restored a checkpoint or old run.");
-        int oldCountdown = journey.Events.Settings.resumeCountdownSeconds;
-        journey.Events.Settings.resumeCountdownSeconds = 0;
         JourneyFlashcardCollection.Clear();
         for (int stage = 1; stage <= 4; stage++)
         {
@@ -373,7 +371,7 @@ public static class JourneyValidation
             yield return Seconds(0.2);
             Check(projectile != null && Mathf.Abs(projectile.transform.position.x - shotX) < 0.001f, "Paused Boss projectile kept moving.");
             Capture("05-stage-" + stage + "-boss");
-            journey.ResumeAfterEvent(0);
+            journey.ResumeAfterEvent();
             yield return (Func<bool>)(() => journey.IsPlaying);
             journey.Course.SeekProgress(definition.arenaEndProgress + 0.005f);
             yield return (Func<bool>)(() => journey.EncounterResolved);
@@ -483,7 +481,6 @@ public static class JourneyValidation
         journey.Events.Routes.ShowCollection(journey.UI.ShowMenu);
         yield return Seconds(0.2);
         Capture("07-flashcard-collection");
-        journey.Events.Settings.resumeCountdownSeconds = oldCountdown;
         JourneyFlashcardCollection.Clear();
         Debug.Log("JOURNEY SMOKE PASSED: no campaign save; rebirth from infancy; all six stages; twelve decisions; four route cards; moving water; pause; four progress-based Boss exits; peaceful old age; collection retained across runs.");
     }

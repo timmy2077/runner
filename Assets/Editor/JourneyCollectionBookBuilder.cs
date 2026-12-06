@@ -116,8 +116,8 @@ public static class JourneyCollectionBookBuilder
             groups.Add(Group("YoungAdultBossGroup",bosses,LifeStage.YoungAdult,true,716,127,1));
             groups.Add(Group("MiddleAgeBossGroup",bosses,LifeStage.MiddleAge,true,716,369,1));
             view.bossSpreads = new[] { bosses.gameObject }; bosses.gameObject.SetActive(false); view.groups = groups.ToArray();
-            view.baseCards = new[] { Base(LifeStage.Infancy,"小小的开始","第一次抬头，第一次向着光爬行。", "Assets/Sprite/婴儿动画/预制体/婴儿角色.prefab"),
-                Base(LifeStage.OldAge,"慢慢走到这里","走过热闹与忙碌，终于可以慢慢看看沿途的风景。","Assets/Sprite/老年动画/预制体/老年角色.prefab") };
+            view.baseCards = new[] { Base(LifeStage.Infancy,"小小的开始","第一次抬头，第一次向着光爬行。", "Assets/Sprite/角色动画/婴儿动画/预制体/普通形态/婴儿角色.prefab"),
+                Base(LifeStage.OldAge,"慢慢走到这里","走过热闹与忙碌，终于可以慢慢看看沿途的风景。","Assets/Sprite/角色动画/老年动画/预制体/普通形态/老年角色.prefab") };
             var nav = Area("PageNavigation",content,0,0,1,1); view.navigation = nav.gameObject;
             view.previous = ImageButton(Region("PreviousPage",nav,216,587,54,54),Art("PageArrow"));
             view.next = ImageButton(Region("NextPage",nav,1136,587,54,54),Art("PageArrow"));

@@ -66,8 +66,9 @@ public sealed class JourneyMusic : MonoBehaviour
     {
         if (journey == null || Settings == null) return;
         if (!Settings.musicEnabled) { StopMusic(); return; }
-        // Keep the previous cue over the loading screen; destination is chosen after activation.
-        var context = journey.State == JourneyState.Loading && hasContext ? CurrentContext : ResolveContext();
+        // Loading screen is silent; destination cue starts once the scene is activated.
+        if (Settings.muteDuringLoading && journey.State == JourneyState.Loading) { StopMusic(); return; }
+        var context = ResolveContext();
         var track = Settings.Find(context);
         var wanted = track != null && track.enabled ? track.clip : null;
         if (!hasContext || context != CurrentContext || wanted != CurrentClip)
@@ -116,7 +117,7 @@ public sealed class JourneyMusic : MonoBehaviour
 
     public void StopMusic()
     {
-        active = -1; hasContext = false;
+        active = -1; hasContext = false; duck = 1;
         for (int i = 0; i < sources.Length; i++)
         {
             if (sources[i] != null) { sources[i].Stop(); sources[i].clip = null; }

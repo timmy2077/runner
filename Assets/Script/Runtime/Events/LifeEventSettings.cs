@@ -61,8 +61,6 @@ public class LifeEventSettings : ScriptableObject
     [Header("UI 预制体（双击资源可编辑界面）")]
     public JourneyEventPanelView panelPrefab;
     [Header("界面与调试参数")]
-    [Range(0, 5), Tooltip("确认后继续前行时的恢复倒计时。")]
-    public int resumeCountdownSeconds = 3;
     public bool keyboardShortcuts = true;
     [Tooltip("只控制日志，不改变触发规则。")]
     public bool verboseLogging;

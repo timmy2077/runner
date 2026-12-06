@@ -139,7 +139,7 @@ public class LifeEventDirector : MonoBehaviour
         journey.Run.lifeEvents.pending = null;
         panel.Hide();
         Routes.GrantRecoveryGrace();
-        journey.ResumeAfterEvent(Settings != null ? Settings.resumeCountdownSeconds : 3);
+        journey.ResumeAfterEvent();
     }
 
     public void ReturnToMenu()
@@ -172,7 +172,7 @@ public class LifeEventDirector : MonoBehaviour
         preview = null;
         panel.Hide();
         if (previewReturnState == JourneyState.Paused) journey.PauseAfterEventPreview();
-        else journey.ResumeAfterEvent(Settings != null ? Settings.resumeCountdownSeconds : 3);
+        else journey.ResumeAfterEvent();
     }
 
     public void ClearRuntime()

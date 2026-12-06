@@ -1,0 +1,29 @@
+{
+  "model": "gpt-image-2.5-sunburst",
+  "forms": [
+    {
+      "id": "middle-age-worker",
+      "stage": "中年动画",
+      "form": "工人形态",
+      "prefix": "MiddleAgeWorker",
+      "source": "C:/Users/chensiman/Downloads/image-0 (99).png",
+      "costume": "The SAME middle-aged man in image 2: swept brown hair with gray temples, two small wrinkles beside the eye, gentle smile. Dark navy blue worker jacket with a white undershirt, TWO flap chest pockets and a pale gray horizontal reflective stripe across the chest, matching navy cargo trousers with a side pocket, sturdy dark work boots with gray tread soles. No helmet, tools or props. Keep this middle-aged face, age and hairstyle in every frame, never use the younger face from the pose sheet."
+    },
+    {
+      "id": "childhood-frog",
+      "stage": "童年动画",
+      "form": "青蛙形态",
+      "prefix": "ChildFrog",
+      "source": "C:/Users/chensiman/Downloads/image-0 (87).png",
+      "costume": "The SAME child in image 2 wearing a bright soft grass-green FROG ONESIE: large frog hood framing the child's visible face, two round raised frog eyes with cream rings and dark pupils on top of the hood, tiny smiling frog mouth above forehead; brown child hair visible inside hood; cream oval belly patch; green mitten hands with subtle finger lines and rounded green three-toed slipper feet. The child face stays human and smiles; NEVER turn him into a literal frog. No yellow shirt, exposed legs, red shoes or tail. Same frog suit and child face in EVERY frame. Total character height INCLUDING hood eyes must equal the pose reference height, so it fits exactly the same player size."
+    },
+    {
+      "id": "young-adult-suit",
+      "stage": "青年动画",
+      "form": "西装形态",
+      "prefix": "YoungAdultSuit",
+      "source": "C:/Users/chensiman/Downloads/image-0 (94).png",
+      "costume": "The SAME young adult man from image 2: swept brown hair, clean-shaven young face, warm skin and gentle smile. Dark navy suit jacket with notched lapels, open front showing a cream-white collared shirt and a dark burgundy RED NECKTIE, matching navy LONG TROUSERS and dark brown leather shoes. Keep the red tie visible and attached consistently through all poses. White shirt cuffs may show at wrists. No briefcase, props or hat. Never use the casual outfit from image 1."
+    }
+  ]
+}

@@ -219,7 +219,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 22
   m_fontSizeMax: 34
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -3430,8 +3430,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 195.5, y: -237.5}
-  m_SizeDelta: {x: 35.3453, y: 65.5682}
+  m_AnchoredPosition: {x: 635.48, y: -238}
+  m_SizeDelta: {x: 60.6, y: 65.5682}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &1188297941906497937
 CanvasRenderer:
@@ -3454,14 +3454,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.7254902, g: 0.52156866, b: 0.2901961, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d1b06152a39843348db152e1d66dad34, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9027811abe965f849ba15b427b9473a8, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -3574,7 +3574,7 @@ GameObject:
   - component: {fileID: 4443237099602466004}
   - component: {fileID: 5511058109126009273}
   m_Layer: 0
-  m_Name: Football
+  m_Name: StageItemIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3627,7 +3627,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: cd210605e8c445a44866e47c22c64f9c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 21b736a4a96741ab90fd88215440464f, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -3698,6 +3698,7 @@ GameObject:
   - component: {fileID: 7205204677183794766}
   - component: {fileID: 7002557152434111772}
   - component: {fileID: 4428003793752622630}
+  - component: {fileID: 2784976813008578510}
   m_Layer: 0
   m_Name: StageTransition
   m_TagString: Untagged
@@ -3894,6 +3895,70 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 23e3d5b704eff5443b91d01d2bdc2ed8, type: 3}
   - {fileID: 21300000, guid: 34b28ad615a4e6142b7d6d853ec4b13b, type: 3}
   - {fileID: 21300000, guid: 2c9e3c20c06e0c841b1b2bc70f0ccb39, type: 3}
+  currentStageIcon: {fileID: 7323581265341935055}
+  nextStageIcon: {fileID: 5511058109126009273}
+  stageItems:
+  - {fileID: 21300000, guid: 1a47914cadde44cba97cf280c1a510cc, type: 3}
+  - {fileID: 21300000, guid: 21b736a4a96741ab90fd88215440464f, type: 3}
+  - {fileID: 21300000, guid: 48289a8b1aba4152ae75a2dd91168c0a, type: 3}
+  - {fileID: 21300000, guid: cdbae5f0bf2c4d6cb69da2cb28deec21, type: 3}
+  - {fileID: 21300000, guid: d0bca551280b435c952b6ce369e969db, type: 3}
+  - {fileID: 21300000, guid: a13eab8d0e1b47f5ade801e7f2ff81bd, type: 3}
+--- !u!114 &2784976813008578510
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5753086463474759280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb08677ae6434510b63831eebfbdfc4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animator: {fileID: 0}
+  entranceState: StageTransition
+  entranceClip: {fileID: 0}
+  presentationRoot: {fileID: 0}
+  popText: 0
+  popSeconds: 0.5
+  popScaleCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.7
+      value: 1.12
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  titleTransform: {fileID: 0}
+  bodyTransform: {fileID: 0}
+  displaySeconds: 4
+  useUnscaledTime: 1
 --- !u!1 &5769014529530904949
 GameObject:
   m_ObjectHideFlags: 0
@@ -4356,7 +4421,7 @@ GameObject:
   - component: {fileID: 3430322491851373137}
   - component: {fileID: 7323581265341935055}
   m_Layer: 0
-  m_Name: Football
+  m_Name: StageItemIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4409,7 +4474,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: cd210605e8c445a44866e47c22c64f9c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1a47914cadde44cba97cf280c1a510cc, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

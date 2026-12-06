@@ -28,6 +28,21 @@ public static class StageMapValidation
             Require(Application.isBatchMode, "Use isolated QA project.");
             var args = Environment.GetCommandLineArgs();
             SessionState.SetString(Key + ".Output", args[Array.IndexOf(args, "-stageMapOutput") + 1]);
+            if (args.Contains("-requireIndependentStageMaps") || Directory.GetParent(Application.dataPath).Name == "StageMapCleanupQA")
+            {
+                foreach (string folder in Enumerable.Range(1, 6).Select(i => "Assets/Prefabs/Level" + i))
+                    Require(!AssetDatabase.IsValidFolder(folder), "Old map folder still present: " + folder);
+                foreach (string scene in new[] { "Assets/Scenes/0.unity", "Assets/Scenes/1.unity" })
+                    Require(!File.Exists(scene), "Legacy map scene still present: " + scene);
+                foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs/StageMaps" }))
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                    Require(PrefabUtility.GetPrefabAssetType(prefab) == PrefabAssetType.Regular, "New map still depends on a variant: " + path);
+                    Require(prefab.GetComponentsInChildren<Component>(true).All(c => c != null), "Missing component in " + path);
+                    Require(!AssetDatabase.GetDependencies(path, true).Any(p => Enumerable.Range(1, 6).Any(i => p.StartsWith("Assets/Prefabs/Level" + i + "/"))), "Old dependency in " + path);
+                }
+            }
             SessionState.SetBool(Key, true);
             EditorSceneManager.OpenScene("Assets/Scenes/GameStart.unity");
             EditorApplication.EnterPlaymode();

@@ -39,7 +39,7 @@ public class PlayerController : MonoBehaviour
     bool defeated;
     public bool IsSliding { get; private set; }
     public LifeStageProfile Profile { get; private set; }
-    public float CurrentSpeed => stopped || WaitingForBoss ? 0 : (sprinting ? EffectiveSprintSpeed : moveSpeed);
+    public float CurrentSpeed => Journey != null && Journey.IsStageExiting ? moveSpeed : stopped || WaitingForBoss ? 0 : (sprinting ? EffectiveSprintSpeed : moveSpeed);
     public bool DebugAllSkillsUnlocked { get; private set; }
     public bool CanSprint => DebugAllSkillsUnlocked || Profile == null || Profile.canSprint;
     public bool CanDoubleJump => DebugAllSkillsUnlocked || Profile == null || Profile.canDoubleJump;
@@ -118,6 +118,9 @@ public class PlayerController : MonoBehaviour
     float laneElapsed, laneDuration, slideElapsed = -1, activeSlideDuration;
     float slideRequestedAt = -100;
     bool touchSlidePressed;
+    float nextAttackAt;
+    bool exitRun, beforeExitTrigger;
+    float beforeExitGravity;
     static readonly int ActionPhaseId = Animator.StringToHash("ActionPhase");
     static readonly int ActionProgressId = Animator.StringToHash("ActionProgress");
     bool supportsArtworkActions, supportsArtworkSlide;
@@ -206,7 +209,14 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        if (Journey != null && Journey.IsStageExiting)
+        {
+            stopped = sprinting = false;
+            if (animator != null) animator.SetBool("IsRun", true);
+            return;
+        }
         stopped = touchStop || Input.GetKey(KeyCode.Z) || Time.time < readyAt;
+        if (Input.GetKeyDown(KeyCode.X) || touchAttack) { touchAttack = false; TryAttack(); }
         sprinting = CanSprint && !stopped && (touchSprint || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
         if (Input.GetKeyDown(KeyCode.Space) || touchJump)
         {
@@ -230,6 +240,7 @@ public class PlayerController : MonoBehaviour
     {
         if (!Active)
             return;
+        if (Journey != null && Journey.IsStageExiting) { body.velocity = new Vector2(moveSpeed, 0); return; }
         JourneyLaneHazard.RefreshPlayerCollisions(this);
         var filter = new ContactFilter2D();
         filter.SetLayerMask(groundLayer.value | (1 << 8));
@@ -433,6 +444,7 @@ public class PlayerController : MonoBehaviour
 
     public void HitHazard()
     {
+        if (Journey != null && Journey.IsStageExiting) return;
         if (!Active || DebugInvulnerable || Time.time < invulnerableUntil)
             return;
         if (Journey != null && Journey.Events.Routes.TryProtect())
@@ -485,8 +497,39 @@ public class PlayerController : MonoBehaviour
             touchJump = true;
     }
 
-    // Legacy button compatibility; the player no longer attacks.
-    public void TryAttack() { }
+    public void TryAttack()
+    {
+        var boss = Journey != null ? Journey.Boss : null;
+        if (!Active || Journey == null || Journey.IsStageExiting || boss == null || !boss.CanTakeHit || Time.time < nextAttackAt) return;
+        nextAttackAt = Time.time + Mathf.Max(.1f, Journey.Settings.attackCooldown);
+        boss.TakeHit(Mathf.Max(1, damage));
+    }
+
+    public void BeginStageExitRun()
+    {
+        if (exitRun) return;
+        ClearInput();
+        slideElapsed = -1;
+        SetSlide(false);
+        IsChangingLane = false;
+        exitRun = true;
+        beforeExitGravity = body.gravityScale;
+        beforeExitTrigger = capsule.isTrigger;
+        float feet = transform.position.y-capsule.bounds.min.y;
+        if (Journey != null && Journey.Course != null)
+            transform.position = new Vector3(transform.position.x, Journey.Course.GroundTop+feet+.02f, transform.position.z);
+        capsule.isTrigger = true;
+        body.gravityScale = 0;
+        body.velocity = new Vector2(moveSpeed, 0);
+    }
+
+    public void CancelStageExitRun()
+    {
+        if (!exitRun) return;
+        exitRun = false;
+        capsule.isTrigger = beforeExitTrigger;
+        body.gravityScale = beforeExitGravity;
+    }
 
     public void ClearInput()
     {

@@ -37,7 +37,7 @@ public static class BoyJumpValidation
     public static void CheckAssets()
     {
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab");
-        var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>("Assets/Sprite/少年动画/动画控制器/Resources/JourneyArt/BoyLocomotion.controller");
+        var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>("Assets/Sprite/角色动画/少年动画/动画控制器/普通形态/Resources/JourneyArt/BoyLocomotion.controller");
         Require(prefab != null && controller != null && prefab.GetComponent<PlayerController>().defaultArtworkAnimator == controller, "Missing player/controller binding.");
         Require(Array.Exists(controller.parameters, p => p.name == "JumpPhase" && p.type == AnimatorControllerParameterType.Int), "Missing JumpPhase parameter.");
         var expected = new[] { "JumpStart", "JumpRise", "JumpApex", "JumpFall", "JumpLand" };
@@ -46,7 +46,7 @@ public static class BoyJumpValidation
         var bound = new HashSet<Sprite>();
         foreach (string clipName in new[] { "跳跃起跳", "跳跃上升", "跳跃最高点", "跳跃下落", "跳跃落地" })
         {
-            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Sprite/少年动画/动画片段/" + clipName + ".anim");
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Sprite/角色动画/少年动画/动画片段/普通形态/" + clipName + ".anim");
             Require(clip != null && !clip.isLooping, "Missing clip or unexpected looping: " + clipName);
             var curve = AnimationUtility.GetObjectReferenceCurve(clip, EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite"));
             Require(curve != null && curve.Length > 0, "Missing sprite curve: " + clipName);
@@ -55,7 +55,7 @@ public static class BoyJumpValidation
         Require(bound.Count == 8, "All eight jump poses must be bound.");
         for (int i = 1; i <= 8; i++)
         {
-            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprite/少年动画/跳跃/BoyJump_" + i.ToString("00") + ".png");
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprite/角色动画/少年动画/跳跃/普通形态/BoyJump_" + i.ToString("00") + ".png");
             Require(sprite != null && bound.Contains(sprite), "Unbound sprite " + i);
             Require(sprite.rect.size == new Vector2(512, 512) && Mathf.Abs(sprite.pixelsPerUnit - 150) < .001f, "Inconsistent jump sprite scale.");
             Require((sprite.pivot - new Vector2(256, 32)).sqrMagnitude < .001f, "Inconsistent foot pivot.");

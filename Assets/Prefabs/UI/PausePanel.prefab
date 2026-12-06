@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8931813576072619599}
   - component: {fileID: 1989432705108796496}
   m_Layer: 0
-  m_Name: Football
+  m_Name: StageItemIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: cd210605e8c445a44866e47c22c64f9c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 21b736a4a96741ab90fd88215440464f, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -408,7 +408,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d1b06152a39843348db152e1d66dad34, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9027811abe965f849ba15b427b9473a8, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -2352,7 +2352,7 @@ GameObject:
   - component: {fileID: 5637600144130117930}
   - component: {fileID: 7135050234673743348}
   m_Layer: 0
-  m_Name: Football
+  m_Name: StageItemIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2405,7 +2405,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: cd210605e8c445a44866e47c22c64f9c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1a47914cadde44cba97cf280c1a510cc, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -3429,6 +3429,15 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 23e3d5b704eff5443b91d01d2bdc2ed8, type: 3}
   - {fileID: 21300000, guid: 34b28ad615a4e6142b7d6d853ec4b13b, type: 3}
   - {fileID: 21300000, guid: 2c9e3c20c06e0c841b1b2bc70f0ccb39, type: 3}
+  currentStageIcon: {fileID: 7135050234673743348}
+  nextStageIcon: {fileID: 1989432705108796496}
+  stageItems:
+  - {fileID: 21300000, guid: 1a47914cadde44cba97cf280c1a510cc, type: 3}
+  - {fileID: 21300000, guid: 21b736a4a96741ab90fd88215440464f, type: 3}
+  - {fileID: 21300000, guid: 48289a8b1aba4152ae75a2dd91168c0a, type: 3}
+  - {fileID: 21300000, guid: cdbae5f0bf2c4d6cb69da2cb28deec21, type: 3}
+  - {fileID: 21300000, guid: d0bca551280b435c952b6ce369e969db, type: 3}
+  - {fileID: 21300000, guid: a13eab8d0e1b47f5ade801e7f2ff81bd, type: 3}
 --- !u!1 &7207524154708055154
 GameObject:
   m_ObjectHideFlags: 0

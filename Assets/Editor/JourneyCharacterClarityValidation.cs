@@ -14,7 +14,7 @@ public static class JourneyCharacterClarityValidation
     const string Active = "JourneyCharacterClarityValidation.Active";
     const string OutputKey = "JourneyCharacterClarityValidation.Output";
     const string ArtworkPath = "Assets/Resources/JourneyArt/RouteCharacterPreview.png";
-    const string CompactPath = "Assets/Sprite/少年动画/待机/少年小尺寸.png";
+    const string CompactPath = "Assets/Sprite/角色动画/少年动画/待机/普通形态/少年小尺寸.png";
     const string CompactKey = "JourneyCharacterClarityValidation.Compact";
     static int step;
     static double started, laneStarted, prepareStarted;

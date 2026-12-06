@@ -10,7 +10,7 @@ using UnityEngine;
 public static class JourneyObstacleLaneValidation
 {
     const string Key = "JourneyObstacleLaneValidation";
-    const string PrefabPath = "Assets/Prefabs/Level2/Chunk01.prefab";
+    const string PrefabPath = "Assets/Prefabs/StageMaps/Childhood/Chunk01.prefab";
     static readonly string[] Names = {
         "TopDownHouse_DoorsAndWindows_1 (1)", "TopDownHouse_FloorsAndWalls_0 (3)",
         "TopDownHouse_DoorsAndWindows_1", "TopDownHouse_FloorsAndWalls_0 (1)",

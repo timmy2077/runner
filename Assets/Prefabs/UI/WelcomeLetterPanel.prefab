@@ -784,6 +784,9 @@ MonoBehaviour:
   arrivalClip: {fileID: 7400000, guid: 6fceca43d3f248748869de459e7a8ab8, type: 2}
   sealedIdleClip: {fileID: 7400000, guid: cd7e4a9ef28cf974db36924f5b56e6d6, type: 2}
   openedPoseClip: {fileID: 7400000, guid: 04975014919af5641a8323ca13190e9c, type: 2}
+  exitSeconds: 1
+  exitRisePixels: 900
+  buttonFadePortion: 0.4
 --- !u!95 &2922378359263368914
 Animator:
   serializedVersion: 5

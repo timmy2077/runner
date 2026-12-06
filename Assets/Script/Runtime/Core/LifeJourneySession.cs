@@ -24,6 +24,8 @@ public class LifeJourneySession : MonoBehaviour
     public bool EncounterResolved => !IsStageScene || Profile.demon == MindDemon.None || (Run != null && (Run.demonMask & (1 << StageIndex)) != 0);
     // Compatibility entry point for the original player and validation code.
     public bool BossDefeated => EncounterResolved;
+    public bool IsStageExiting { get; private set; }
+    public bool HasPlayerExitedScreen { get; private set; }
 
     float debugProgress;
     int restartStageToBegin = -1;
@@ -98,6 +100,7 @@ public class LifeJourneySession : MonoBehaviour
         Course = null;
         Encounter = null;
         Progress = 0;
+        IsStageExiting = HasPlayerExitedScreen = false;
         Profile = IsValidStage(StageIndex) ? Settings.stages[StageIndex] : null;
         HideLegacyInterface(scene);
         JourneyLegacyIsolation.Apply(scene);
@@ -164,7 +167,8 @@ public class LifeJourneySession : MonoBehaviour
         // its start controls removed also proceeds here, instead of trapping the run.
         bool introductionHasNoEntry = UI.CurrentView != null && UI.CurrentView.screen == JourneyScreenId.StageIntroduction
             && !UI.HasStageIntroductionStartButton;
-        if ((restartStageToBegin == StageIndex || introductionHasNoEntry) && State == JourneyState.Introduction && loading == null
+        if ((restartStageToBegin == StageIndex || introductionHasNoEntry) && !UI.IsStageIntroductionPresenting
+            && State == JourneyState.Introduction && loading == null
             && Course != null && PlayerController.Instance != null && PlayerController.Instance.Profile == Profile)
         {
             restartStageToBegin = -1;
@@ -177,12 +181,14 @@ public class LifeJourneySession : MonoBehaviour
             Run.elapsedSeconds += Time.deltaTime;
             if (Course != null)
             {
-                Progress = Course.Progress;
-                if (Progress >= 1)
-                    CompleteStage();
+                Progress = IsStageExiting ? 1 : Course.Progress;
+                if (Progress >= 1 && BossDefeated && !IsStageExiting) BeginStageExit();
+                if (IsStageExiting) UpdateStageExit();
             }
 
         }
+
+        if (State == JourneyState.Ending && Input.GetKeyDown(KeyCode.Escape)) ReturnToMenu();
 
         if (State == JourneyState.Dying)
         {
@@ -296,8 +302,14 @@ public class LifeJourneySession : MonoBehaviour
             if (State != JourneyState.Introduction || Run == null) return;
             Run.playerName = name;
             JourneyAudio.Play("Name_Confirm");
-            UI.ShowWelcomeLetter(name, BeginStage);
+            UI.ShowWelcomeLetter(name, BeginBirthIntroduction);
         });
+    }
+
+    void BeginBirthIntroduction()
+    {
+        if (State != JourneyState.Introduction || Run == null || Profile == null) return;
+        UI.ShowIntroduction(Profile, BeginStage);
     }
 
     public bool DebugEnterStage(int stage, float progress = 0)
@@ -372,12 +384,13 @@ public class LifeJourneySession : MonoBehaviour
         UI.ClearHeldInput();
     }
 
-    public void ResumeAfterEvent(int seconds)
+    public void ResumeAfterEvent()
     {
-        SetState(JourneyState.Paused);
-        resuming = true;
-        UI.ShowResumeCountdown();
-        resumeCountdown = StartCoroutine(ResumeCountdown(Mathf.Clamp(seconds, 0, 5)));
+        if (State != JourneyState.EventChoice && State != JourneyState.EventResult && State != JourneyState.Paused) return;
+        CancelResumeCountdown();
+        UI.ClearHeldInput();
+        SetState(JourneyState.Playing);
+        UI.ShowHUD();
     }
 
     public void PauseAfterEventPreview()
@@ -398,7 +411,7 @@ public class LifeJourneySession : MonoBehaviour
 
     public void CompleteStage()
     {
-        if (!IsPlaying || !BossDefeated || (Course != null && Course.Progress < 1))
+        if (!IsPlaying || !BossDefeated || !HasPlayerExitedScreen)
             return;
         Run.completedStages |= 1 << StageIndex;
         JourneyAudio.Play("Stage_Complete");
@@ -414,6 +427,44 @@ public class LifeJourneySession : MonoBehaviour
             SetState(JourneyState.Transition);
             UI.ShowTransition(Profile, Settings.stages[StageIndex + 1]);
         }
+    }
+
+    public void BeginStageExit()
+    {
+        if (!IsPlaying || IsStageExiting || !BossDefeated) return;
+        IsStageExiting = true;
+        Progress = 1;
+        Encounter?.CancelAttacks();
+        UI.ShowBossWarning(false);
+        PlayerController.Instance?.BeginStageExitRun();
+        if (Camera.main != null) Camera.main.GetComponent<CameraFollow>()?.LockForStageExit();
+    }
+
+    void UpdateStageExit()
+    {
+        var player = PlayerController.Instance;
+        var camera = Camera.main;
+        if (player == null || camera == null) return;
+        // Wait until the entire drawn character has left the frozen camera.
+        var bounds = player.GetComponent<Collider2D>().bounds;
+        float left = bounds.min.x;
+        foreach (var renderer in player.GetComponentsInChildren<SpriteRenderer>())
+            if (renderer.enabled && renderer.gameObject.activeInHierarchy) left = Mathf.Min(left, renderer.bounds.min.x);
+        if (camera.WorldToViewportPoint(new Vector3(left, player.transform.position.y, 0)).x <= 1.02f) return;
+        HasPlayerExitedScreen = true;
+        player.FreezeBody();
+        // Once offscreen, do not expose the departed character under a translucent
+        // ending panel or after a window aspect change.
+        player.gameObject.SetActive(false);
+        CompleteStage();
+    }
+
+    public void CancelStageExitForTesting()
+    {
+        if (!Application.isEditor && !Debug.isDebugBuild) return;
+        IsStageExiting = HasPlayerExitedScreen = false;
+        PlayerController.Instance?.CancelStageExitRun();
+        if (Camera.main != null) Camera.main.GetComponent<CameraFollow>()?.ReleaseStageExit();
     }
 
     public void DefeatBoss()

@@ -1,5 +1,72 @@
 ﻿# 浮生六阶脚本功能与配置索引
 
+## 2026-12-06 Boss 专属循环与胜利退场
+
+实际配置和资源缺项见 [Boss专属关卡与过场流程](Boss专属关卡与过场流程.md)。四关分别绑定黑影怪、大小试卷龙、正常／暴走路牌巨人、小中大旋风，X 攻击扣血，最后形态击败后才通关。
+
+| 脚本／工具 | 功能与配置 |
+| --- | --- |
+| [JourneyBossWarningView.cs](../Script/Runtime/UI/JourneyBossWarningView.cs) | 新增预警控制器；显示已有 BossWarningPanel，暂停／非游戏状态隐藏 Canvas，不生成布局或覆盖图片属性。JourneyUIPrefabs 增加 Boss Warning 资产引用。 |
+| `ChunkSpawner.cs` / `JourneyChunkSpawnerEditor.cs` | 增加独立 Boss Chunk 与 Boss Warning Seconds；从普通目录分离终区，Inspector 说明配置方式。 |
+| `LifeCourseGenerator.cs` | 在普通终点后按专属片段实际边缘无限拼接并回收；Boss 存活期间进度最多 99%，支持专属片段名称与调试跳转，不重建源预制体。 |
+| `JourneyEncounterDirector.cs` / `JourneyBossController.cs` / `JourneyDemonSettings.cs` | 进入 BossChunk 才预警，计时后屏幕右侧外入场、右侧视口范围摆动；BossDefinition 绑定分形态血量与动作，最终死亡清理攻击并触发退场。旧无 BossDefinition 的普通跑图挑战保留兼容。 |
+| `BossPresentation.cs` | 使用 Sprite 紧密网格边界补偿透明留白，使各 Boss 的显示高度和中心一致；原动画、玩法根节点保持独立。 |
+| `PlayerController.cs` / `LifeStage.cs` | 恢复 X／TryAttack 伤害接口与冷却；入场、暂停、变身保护；胜利自动退场，临时禁用重力与实体阻挡，按原速度跑出右侧。Controls 文案加入 X。 |
+| `CameraFollow.cs` / `LifeJourneySession.cs` | 胜利时锁镜头、等待完整人物离屏再 CompleteStage；普通时期进入自动过场，老年完成进入 Ending；调试回跳恢复镜头和角色物理状态。 |
+| `JourneyUI.cs` / `JourneyUIPrefabs.cs` / `LifeJourneySettings.cs` | 绑定可编辑预警、StageTransition 自动继续；老年复用 StageIntroduction 播放结局，Ending Title／Text 在配置资产编辑。 |
+| `JourneyDemonPatterns.cs` / `JourneyDemonAttack.cs` | 保留单跑道危险预告；仅黑影怪喷水，其他时期危险外观采用当前 Boss 形态。 |
+| `JourneyDebugTools.cs` | “进入 Boss 区域”依据专属 BossChunk 起点传送。 |
+| `Tools/Configure-BossArena.cs` | 仅显式隔离配置四关形态／动画、三份缺失 BossChunk、现有童年 BossChunk 缺失地面、预警预制体、过场控制器及引用；现有战斗定义和预警不重建。 |
+| `Tools/Validate-BossArena.cs` / `Tools/Test-BossArena.ps1` | 隔离 Unity Play Mode 验证四关预警、入场、循环、X／暂停／变身、多形态胜利、离屏门槛、自动切关和老年结局实际文字显示；输出 outputs/boss-arena。 |
+| `Tools/Apply-BossArena.py` | 检查验证标记、源哈希、GUID，备份并安装指定资产；场景只改 ChunkSpawner，HUD 只改 BossPortraits；不覆盖其他手动编辑。 |
+
+中旋风采用用户提供中龙.png 的静态图，尚缺独立序列；小／大旋风攻击复用旋转循环。原始素材与动画均保留。
+
+## 2026-12-06 童年九种障碍图片
+
+`Tools/Prepare-ChildhoodObstacleSet.py` 将用户选择 gpt-image-2.5-flare 生成的九宫格按实际尺寸拆为书包、课桌、跳绳、足球、秋千、低单杠、水洼、小猫和树根九张独立透明 Sprite，裁边、清理 Alpha 并新增独立导入设置；已有同名资产则停止，不覆盖现有关卡和预制体。原图、提示词、处理记录、预览和 ZIP 位于 outputs/childhood-obstacle-set。使用说明见 [童年障碍九件套素材说明](童年障碍九件套素材说明.md)。
+
+
+## 2026-12-06 中年工人、童年青蛙与青年西装动画
+
+在 `Assets/Sprite/角色动画` 对应时期的各动作下新增“工人形态”“青蛙形态”“西装形态”，分别 48／54／58 张透明 PNG，9／10／10 个动画片段及各自独立控制器。复用普通形态的可见外框、画布、脚底、PPU、Pivot、关键帧时间、状态与参数；工人沿用中年原有动作种类，无滑铲。新增纯视觉预览预制体；原 Player、走向与普通形态绑定保持用户配置。
+
+新增 `CharacterFormDefinitions.json`、`Prepare-CharacterForms.py`、`Generate-CharacterForms.ps1`、`Build-CharacterForms.py`、`Test-CharacterForms.ps1`／`Validate-CharacterForms.cs`、`Install-ValidatedCharacterForms.py`；复用 `Image-PngMime.mjs`。作用及配置见 [角色换装动画使用指引](角色换装动画使用指引.md)。Unity 验收通过：160 张 PNG 导入与透明抗锯齿、29 段动画的 189 个区间采样、控制器和预制体引用；安装后 390 个原资产／meta 哈希一致。生成原图、GIF、尺寸／GUID 对照、原文件基线和验收记录在 `outputs/character-forms`，工具均显式运行，不自动覆盖已有资产。
+
+## 2026-12-06 少年学生形态与角色动画目录
+
+六时期 `Assets/Sprite/角色动画` 按“动作／普通形态”分类，保留所有原文件与 meta 的内容及 GUID；少年新增各动作的“学生形态”，共 57 张透明帧、10 个 AnimationClip 与 `BoyStudentLocomotion.controller`，匹配每张原帧的画布、角色外框、PPU 与 Pivot，沿用原时序与参数。纯视觉预览预制体为 `少年动画/预制体/学生形态/BoyStudentVisual.prefab`。普通游戏绑定保留，学生形态可独立配置。
+
+目录变动同步 `BoyActionsValidation`、`BoyJumpValidation`、`JourneyCharacterClarityValidation`、`JourneyCollectionBookBuilder` 与 `Build-EventChoiceArt.py` 中的显式路径；默认 `Resources/JourneyArt/BoyLocomotion` 入口保持可用。一次性整理、生成、抠图对齐与隔离验证工具分别为 `Organize-CharacterForms.py`、`Generate-StudentAnimations.ps1`、`Image-PngMime.mjs`、`Build-StudentAnimations.py`、`Test-StudentAnimations.ps1`／`Validate-StudentAnimations.cs`。Unity 验收通过：57 张帧导入、65 个关键帧区间采样及控制器／默认 Resources 加载，安装后再次核对 10 段时序与 686 个原文件哈希。使用说明见 [学生形态动画与目录使用指引](学生形态动画与目录使用指引.md)，GIF、尺寸对照和检查记录在 `outputs/student-form-animation`。
+
+## 2026-12-06 抉择结束取消倒计时
+
+`LifeJourneySession.ResumeAfterEvent()` 清除旧倒计时和按住输入，立即进入 Playing 并显示 HUD，不触发倒计时界面与音效；普通暂停的 `Resume()` 仍保留三秒倒计时。`LifeEventDirector.Continue/ClosePreview` 调用无参数入口，正式抉择保留选择记录、走向效果及恢复保护；暂停中预览结束仍返回暂停。`LifeEventSettings`、配置资产和 `LifeEventTools` 移除过时的 `resumeCountdownSeconds` 字段；`JourneyDebugTools`、`JourneyValidation`、`BossRuntimeValidation` 同步接口。无需修改 UI 预制体。
+
+`Tools/Test-EventResume.ps1` / `Validate-EventResume.cs` 在隔离 Unity Play Mode 中覆盖四时期的 12 个正式事件、真实卡片与确认／继续按钮、立即恢复与保护、两种预览返回以及普通暂停倒计时。报告：`outputs/event-resume/validation.txt`。用法见 [横屏三选一卡片界面说明](横屏三选一卡片界面说明.md)。
+
+## 2026-12-06 仅保留当前六时期地图
+
+`Assets/Prefabs/StageMaps/` 的 16 个关卡片段已从变体转为独立预制体，保留原 GUID、组件序列化参数、地形／障碍碰撞、片段边界、难度目录、关卡总距离与两条跑道高度；清除 42 个已关闭的旧背景 SpriteRenderer。删除 `Assets/Prefabs/Level1～Level6` 与不在构建列表中的旧测试场景 `Assets/Scenes/0.unity`、`1.unity`，六个正式 Start 场景继续使用当前新地图。
+
+新增 `Tools/Consolidate-StageMaps.cs/.ps1`：显式在隔离工程解除继承并逐字段比对组件、目录及距离，修正必要的对象引用后删除旧资产，再执行六时期开局与 36% 片段接缝验证。`Tools/Apply-StageMapCleanup.py` 仅在验证通过且主项目源文件与基线一致时安装指定文件，先把所有删除／覆盖项备份到 `outputs/stage-map-cleanup/Before/`，重复应用拒绝覆盖。`Tools/Validate-StageMaps.cs` 新增独立预制体／无旧目录／无缺失脚本验证；`Assets/Editor/JourneyObstacleLaneValidation.cs` 改用当前童年期 Chunk01。日常编辑入口见 [六时期地图配置指引](六时期地图配置指引.md)。历史首次安装脚本依赖已删除的旧资源，不再作为日常入口。
+
+## 2026-12-06 心魔预警素材
+
+新增 `Assets/Resources/JourneyUI/BossWarning/BossWarning.png` 及独立 meta：透明底单行“心魔来袭！”预警图，可直接绑定 UI Image；1577×447、Single Sprite、Full Rect、无压缩、保留 Alpha、关闭 Mip Maps。只导入素材，未新增／修改脚本或接入 Boss 预警触发。设置详见 [UI预制体编辑说明](UI预制体编辑说明.md)。
+
+## 2026-12-06 加载页静音
+
+加载页（LoadingPanel，切关／重开／返回菜单的约 2 秒展示期）不再播放背景音乐。`JourneyMusicSettings` 新增可编辑 `Mute During Loading`（默认开，已写入 `Assets/Audio/Resources/JourneyMusicSettings.asset`）；`JourneyMusic.Update` 在该开关开启且 `State == Loading` 时调用 `StopMusic()` 并提前返回，移除原“冻结上一首曲子”逻辑，场景激活后由 `ResolveContext()` 按目标场景选曲并交叉淡入。`StopMusic()` 同时把 `duck` 复位为 1，避免下一首曲子继承上一段的压低音量。`JourneyMusicSettingsEditor` 的 Inspector 说明同步；配置用法见 [音乐配置与使用指引](音乐配置与使用指引.md)。
+
+## 2026-12-06 欢迎信退场、文字弹出与显示时长可调
+
+承接上一节：点“开启这一生”后不再立刻跳界面。`JourneyWelcomeLetterView` 新增 `Exit Seconds`（默认 1）、`Exit Rise Pixels`（900）、`Button Fade Portion`（0.4），`ContinueJourney` 改为进入退场状态：按钮先淡出、信封用 SmoothStep 上移出屏，真实时间 1 秒结束才回调；退场期间忽略重复点击，禁用按钮射线。`JourneyUI.ShowIntroduction` 的正文删掉 `profile.Controls`（图二里那行操作说明是代码拼接的计算属性，预制体里没有；暂停页与开局 HUD 提示保留）。`JourneyStageIntroductionView` 新增 `Pop Text` / `Pop Seconds`（0.5）/`Pop Scale Curve`（0→1.12→1）对标题和正文做弹出；字段名 `Delay Seconds` 改为 `Display Seconds`（默认 3.5，含入场动画），可直接在 Inspector 调整图二停留时长，脚本不覆盖用户配置。`IsStageIntroductionPresenting` 继续防止会话提前闯关。未改动用户正在编辑的预制体。详见 [UI功能接入与加载动画](UI功能接入与加载动画.md)。
+
+## 2026-12-06 阶段介绍入场动画后再闯关
+
+降世流程改为：取名 → 欢迎信 → 点“开启这一生” → StageIntroduction 播放入场动画 → 真实时间 2 秒 → `BeginStage()`。`LifeJourneySession.BeginBirthSequence` 的欢迎信回调改为 `BeginBirthIntroduction`，先 `UI.ShowIntroduction(Profile, BeginStage)`；Update 的“无开始按钮自动进入”加 `!UI.IsStageIntroductionPresenting` 守卫，避免抢跑。新增 `JourneyStageIntroductionView`（独立 GUID `bb08677ae6434510b63831eebfbdfc4f`）：可编辑的 Animator 状态／Clip 采样入场动画和 `Delay Seconds`（默认 2），`JourneyUI.ShowIntroduction` 增加可选完成回调并在组件缺失时首次补挂，绝不重建或覆盖预制体视觉。`JourneyUI.IsStageIntroductionPresenting` 供会话读取演出状态。文档见 [UI功能接入与加载动画](UI功能接入与加载动画.md)。未改动用户正在编辑的 `StageIntroduction.prefab`。
+
 ## 2026-12-05 关卡终点小旗红色旗面
 
 连接处修订：去除三角旗左侧独立白色描边，旗面直接接入旗杆；旗杆整体宽度约 12 像素、高约 132 像素，较原版细短。保持透明画布和原引用，备份及预览见 `outputs/finish-flag-joint-fix/`。
@@ -263,7 +330,8 @@ MainMenu 根节点 JourneyScreenView 的 Actions / CloseAbout 恢复绑定实际
 | --- | --- |
 | [JourneyLoadingView.cs](../Script/Runtime/UI/JourneyLoadingView.cs) | 挂 LoadingPanel 根节点；六个已有 Image 初始白色、每 0.2 秒单个暖赭金循环，真实时间播放、重开复位；Display Seconds 默认 2，由异步场景流程读取。 |
 | [JourneySettingsView.cs](../Script/Runtime/UI/JourneySettingsView.cs) | 挂 SettingsPanel；绑定音乐／音效滑块、手册／联系／语言／不存档说明和弹窗；退出按钮在编辑器停止 Play、正式构建关闭游戏。Contact Text 和 Manual Text 在 Inspector 编辑；不创建 UI 或存档。 |
-| [JourneyStageProgressView.cs](../Script/Runtime/UI/JourneyStageProgressView.cs) | 挂 PausePanel 与 StageTransition；注入实际时期、百分比、当前／下一期、Filled Image 和六期角色图，不移动布局。 |
+| [JourneyStageProgressView.cs](../Script/Runtime/UI/JourneyStageProgressView.cs) | 挂 PausePanel 与 StageTransition；按当前时期切换六期角色图，Current／Next Stage Icon 与六张 Stage Items 更新当前→下一时期代表物（奶瓶、风车、足球、电脑、公文包、拐杖），老年终点隐藏右图；更新百分比／Filled Image，不移动布局或覆盖颜色。 |
+| [JourneyStageIntroductionView.cs](../Script/Runtime/UI/JourneyStageIntroductionView.cs) | 时期介绍的现有入场动画、标题／正文弹出与真实时间停留；Present 回调衔接闯关，时长和曲线在 Inspector 编辑。 |
 | [JourneyAudioChannel.cs](../Script/Runtime/Audio/JourneyAudioChannel.cs) | 挂 AudioSource 所在对象，保留各源初始音量、分别乘音乐／音效系数；Auto 按 Loop 分类，可显式指定。场景载入和设置变化时刷新，支持同一对象多个 AudioSource。 |
 | [Bind-UIFunctions.cs](../../Tools/Bind-UIFunctions.cs) | 隔离工程显式接入现有预制体引用与 JourneyUIPrefabs 目录，只首次创建缺失的说明／详情层；不放正式 Editor 自动执行。 |
 | [Validate-UIFunctions.cs](../../Tools/Validate-UIFunctions.cs) / [Dump-UIBindings.cs](../../Tools/Dump-UIBindings.cs) | 隔离 Play Mode 实测 UI 按钮和加载、渲染新增弹窗、只读导出当前层级；输出位于本地 QA／outputs。 |
@@ -363,7 +431,7 @@ MainMenu 根节点 JourneyScreenView 的 Actions / CloseAbout 恢复绑定实际
 
 | 脚本 | 具体作用 | 挂载与配置 |
 | --- | --- | --- |
-| [LifeEventDirector.cs](../Script/Runtime/Events/LifeEventDirector.cs) | 按进度或实体触发器打开抉择，确认后记录本轮选择并应用走向/增益，继续时倒计时与保护；支持纯预览。 | 会话自动添加；Schedule By Progress 默认开启。幼年、老年不触发正式抉择；事件期间暂停游戏推进。不要用旧 Answer 问答替代。 |
+| [LifeEventDirector.cs](../Script/Runtime/Events/LifeEventDirector.cs) | 按进度或实体触发器打开抉择，确认后记录本轮选择并应用走向/增益，继续时直接恢复并提供保护，无倒计时；支持纯预览。 | 会话自动添加；Schedule By Progress 默认开启。幼年、老年不触发正式抉择；事件期间暂停游戏推进。不要用旧 Answer 问答替代。 |
 | [LifeEventState.cs](../Script/Runtime/Events/LifeEventState.cs) | 声明本轮选择记录、待选快照和防重复提交数据；Commit 将一个待选事件写入本轮历史。 | 纯内存数据，不挂载、不跨局读档。重生/返回主菜单后由会话清空当前人生记录。 |
 | [LifeEventSettings.cs](../Script/Runtime/Events/LifeEventSettings.cs) | 声明三类抉择、增益类型、事件与三个选项；校验ID唯一性及内容。 | Assets/Resources/LifeEventSettings.asset：四个时期各3个事件；kind 依次 StageBenefit/Direction/DemonBenefit，triggerProgress 默认.15/.35/.58；options 必须3项。走向填 routeId，增益填 benefit/benefitAmount。 |
 | [LifeEventTrigger.cs](../Script/Runtime/Events/LifeEventTrigger.cs) | 可选实体事件范围：追踪玩家进入/离开，向Director提出请求，并显示范围Gizmo。 | 手动触发模式时挂在安全区域，BoxCollider2D 勾 Is Trigger；eventId 选事件库ID，requireGrounded 控制落地要求，reserveFlatGround+safePadding 仅在程序地形模式预留平地。自动模式无需重新布点。 |
@@ -538,7 +606,7 @@ Runtime/Items 下 Inventory、InventoryManager、Loot、ItemSO、LootSO、BuffSo
 | [Build-PauseReferenceUI.cs](../../Tools/Build-PauseReferenceUI.cs) | 明确修改现有 PausePanel 的可见样式，复用设置页底板，使用独立的纯色 MatteTitle 标题与 MatteButton 按钮图片，配置六个足球、中文时期名与退出/继续绑定；保留停用的旧控件引用。 | 仅由配套 PowerShell 复制到隔离 Unity 副本执行，存在 PauseArtwork 时不重建。验证保存重载、重复执行、目录绑定与四种横屏边界并渲染截图。 |
 | [Build-PauseReferenceUI.ps1](../../Tools/Build-PauseReferenceUI.ps1) | 在隔离副本制作、验证并安装 PausePanel；保留原资源 GUID，记录原版备份与截图。 | 显式运行；检查期间源预制体变化则停止，输出 outputs/pause-ui。后续调整直接编辑预制体，不需重跑工具。 |
 
-当前索引逐项覆盖 143 个自有 C# 文件（Assets/Script 与 Assets/Editor）。Unity 包、TextMesh Pro 示例和其他第三方资源不计入此表。
+当前索引逐项覆盖 145 个自有 C# 文件（Assets/Script 与 Assets/Editor）。Unity 包、TextMesh Pro 示例和其他第三方资源不计入此表。
 
 新增、重命名或删除脚本时同步更新该表，再运行 Tools/Audit-ProjectScripts.ps1。审计只检查元数据、GUID、装备残留引用和索引覆盖率，不会用文件列表覆盖这份人工说明。测试命令与交接记录格式见主测试手册。
 
@@ -575,3 +643,68 @@ JourneyUI 与 JourneyLevelHUDView 对已手动删除的旧 HUD 控件、路线�
 | [JourneyMusic.cs](../Script/Runtime/Audio/JourneyMusic.cs) | 两个固定音源按菜单、图鉴、时期及 Boss 状态交叉淡入淡出；结局静音。 | 旅程初始化，读取 JourneyMusicSettings 并按上下文自动切换。 |
 | [JourneyMusicSettings.cs](../Script/Runtime/Audio/JourneyMusicSettings.cs) | 曲目、场景编号、音量、循环和过渡参数。 | 直接编辑 Assets/Audio/Resources/JourneyMusicSettings.asset。 |
 | [JourneyPlayerFoley.cs](../Script/Runtime/Audio/JourneyPlayerFoley.cs) | 依据真实位移、着地和冲刺状态触发脚步与落地音效。 | 挂在玩家对象，依赖 PlayerController 和 Rigidbody2D。 |
+
+## 2026-12-06 时期轨道代表物验证
+
+`Tools/Test-StageTimeline.ps1`／`Tools/Validate-StageTimeline.cs` 在 `Logs/JourneyValidation/CollectionSleevesQA` 隔离副本检查实际六期暂停、五次通关与下一期按钮、角色与左右代表物、末期终点／缺失配置，以及 RectTransform 和颜色保留。`Tools/Bind-UIFunctions.cs` 的显式绑定兼容 StageItemIcon／旧 Football 节点，接入六个既有代表物；不随导入或打开页面执行。配置入口见 [UI功能接入与加载动画](UI功能接入与加载动画.md)。
+
+## 2026-12-06 童年期双跑道障碍样例
+
+| 工具／组件 | 本次用途 |
+| --- | --- |
+| `Tools/Build-ChildhoodSample.cs` | 仅显式运行的隔离制作工具，入口 `ChildhoodSampleWorkshop.Run`；在现有 Childhood/Chunk01 中首次追加六个可编辑纯色障碍与一个 64×64 九宫格形状，已存在 Obstacles 时停止。验证原地图边界、实际童年期开局、双道过滤／平台支撑、两个横杆的真实滑铲净空、跳转复用和美术保留。Preview 入口只渲染现有布局。不会安装到正式 Assets/Editor 或自动执行。 |
+| `Tools/Test-ChildhoodSample.ps1` | 准备 StageMapCleanupQA 隔离副本、保存源预制体与哈希、执行制作及验证；截图／报告到 outputs/childhood-chunk01，源文件测试期间变化则停止安装。日常编辑直接使用既有预制体。 |
+| `JourneyLaneHazard.cs`（既有，无代码变更） | 本次样例每个障碍明确配置 Near/Far；箱体／低跨栏关闭 Kill On Touch，横杆开启；共享地面不加入障碍判定，运行时不修改美术颜色和位置。 |
+
+布局、颜色、碰撞尺寸及修改方式见 [六时期地图配置指引](六时期地图配置指引.md)。旧 `JourneyObstacleLaneValidation` 的 TopDownHouse／Dead 六障碍假设适用于历史布局；本次使用上述针对新布局的独立验证，不为了旧断言重建用户删除的物体。
+
+同日竖向摆放修正：`Build-ChildhoodSample.cs` 增加 `Reorient` 显式入口，原位修改现有四个跨栏／滑铲架的前后支脚、纵深横杆与装饰，保留节点 ID、配色和跑道位置；将碰撞宽度分别缩至 0.68／0.74，不旋转物理根节点。`Test-ChildhoodSample.ps1 -Operation Reorient` 在隔离工程执行并重验双跑道、真实滑铲净空与复用，输出 `outputs/childhood-chunk01-vertical/`；已修正布局拒绝再次应用，不自动执行。首次制作入口也使用相同的纵深摆放。
+
+### 童年期用户切图改绘接入
+
+| 工具 | 用途 |
+| --- | --- |
+| `Tools/Prepare-ChildhoodObstacleArt.py` | 处理用户选择模型生成的三物体透明原图：固定哑光调色板、透明边缘、纵深比例、秋千座板高度和绳长；输出积木城堡、玩具车、秋千的近／远道小尺寸 PNG 及导入参数到 outputs/childhood-obstacle-restyle。不会修改原始切图或正式 Assets。依赖 Pillow、NumPy。 |
+| `Tools/Build-ChildhoodSample.cs` 的 `Restyle` 入口 | 隔离副本中显式导入上述六个 Sprite，原位替换现有六个障碍的 Visual 内容，保留物理根 ID、跑道与片段配置；根节点改为 Near/FarBlockCastle、Near/FarToyCar、Near/FarSwing，更新对应碰撞尺寸和 1.40 米秋千净空。发现已接入时停止，不自动重建。 |
+| `Tools/Test-ChildhoodSample.ps1 -Operation Restyle` | 准备隔离工程、备份当前源 prefab 与哈希，执行素材接入和实际童年期双道、滑铲、复用及视觉保留检查；源预制体变化时拒绝安装。 |
+
+当前正式资源为 `Assets/Art/Obstacles/Childhood/` 中六张 Near/Far PNG，具体尺寸、来源和 Inspector 编辑方式见 [六时期地图配置指引](六时期地图配置指引.md)。未新增运行时代码。
+
+### 书堆去白边与积木确认款替换
+
+| 工具 | 用途 |
+| --- | --- |
+| `Tools/Prepare-BookCastleReplacement.py` | 仅输出到 outputs：去书堆外部白色贴纸边并保留白色书页，裁边缩至最长边 256，制作确认款积木及远道浅色版，计算保持主体高度／底部位置的 PPU 与 Pivot；备份原图及 metadata。依赖 Pillow、NumPy。已安装后不应重复制作覆盖用户修改。 |
+| `Tools/Validate-BookCastleReplacement.cs` | 显式在 StageMapCleanupQA 导入四张图片，配置无压缩小尺寸 Sprite，核对 GUID、尺寸、PPU、六个 Artwork 引用并调用既有 Preview 渲染；不重写预制体。 |
+| `Tools/Test-BookCastleReplacement.ps1` | 准备隔离副本并运行上述导入／渲染，记录日志和截图，不改正式 Assets。 |
+| `Tools/Apply-BookCastleReplacement.py` | 仅在 Unity 验证通过且源 PNG、metadata、预制体哈希未变化时安装指定四图与导入设置，保留 GUID，并再次确认预制体字节未改。已安装时拒绝覆盖。 |
+
+输出目录为 `outputs/childhood-book-castle-update/`。本次保留用户近道书堆、Transform 与物理配置，无新增游戏脚本；日常调整直接编辑现有 Sprite 和预制体。
+
+
+## 2026-12-06 童年障碍新增40种素材
+
+| 工具 | 用途 |
+| --- | --- |
+| `Tools/Prepare-ChildhoodObstacleExpansion.py` | 将已生成的五张 4×2 原图拆成 40 张透明 Sprite，裁透明边、保留水滴及风筝线等细节，输出总览、分组预览、尺寸清单和 ZIP。默认只输出 outputs，显式 `--install` 添加缺失 PNG 与独立 GUID 的 metadata；发现同名文件即停止，验证原有素材哈希，不自动运行或覆盖已有资产。依赖 Pillow、NumPy；不发起生图请求。 |
+
+图片位于 `Assets/Art/Obstacles/Childhood`，导入设置、全部文件尺寸与使用方法见[童年障碍新增40种素材说明](童年障碍新增40种素材说明.md)。本次仅新增静态素材，无运行时代码或碰撞配置变更。
+
+
+## 2026-12-06 童年滑铲障碍与可跑平台
+
+| 工具 | 用途 |
+| --- | --- |
+| `Tools/Prepare-ChildhoodActionObstacles.py` | 将两张指定生成图拆成六张独立透明 PNG，按物品材质改为木色、竹色、金属灰和绿灰布料，保留描边及透明间隙；默认输出 outputs，显式 `--install` 在隔离验证通过后添加六图、十二预制体及其元数据，拒绝覆盖同名资产，核对旧图片和童年地图哈希。依赖 Pillow、NumPy。 |
+| `Tools/Build-ChildhoodActionObstacles.cs` | 只在 StageMapCleanupQA 显式首次建立近／远道各六个可编辑预制体，复用 JourneyLaneHazard 配置滑铲横杆或实体平台；验证实际童年场景胶囊、滑铲完整通过、平台落地与奔跑、跨道过滤及抑制复用，并渲染预览。不放入正式 Assets/Editor，不自动重建用户资产。 |
+| `Tools/Test-ChildhoodActionObstacles.ps1` | 在路径边界检查后同步隔离副本并执行制作／运行验证，输出到 outputs/childhood-action-obstacles；不自动安装到正式 Assets。 |
+
+预制体位置、自然配色、碰撞与美术编辑方法见[童年滑铲障碍与可跑平台说明](童年滑铲障碍与可跑平台说明.md)。未新增运行时组件或改写旧关卡。
+
+## 2026-12-06 第一排玩具配色调整
+
+| 工具 | 用途 |
+| --- | --- |
+| `Tools/Recolor-ChildhoodToyRow.py` | 对用户截图中八种玩具的现有 PNG 做独立配色映射；默认仅备份并输出预览，显式 `--apply` 在源哈希核对后替换这八张图片，同步四十种总览、清单与 ZIP，保持逐像素 Alpha、尺寸、暗色描边及全部 metadata。已应用即停止，避免重复套色或覆盖后续手动修改。依赖 Pillow、NumPy，不发起生图请求。 |
+
+配色表、备份与图片位置见[童年障碍新增40种素材说明](童年障碍新增40种素材说明.md)的第一排八种玩具配色调整。

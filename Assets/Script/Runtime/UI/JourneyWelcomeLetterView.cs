@@ -20,13 +20,20 @@ public sealed class JourneyWelcomeLetterView : MonoBehaviour
     [Header("Arrival and sealed idle (editable AnimationClips)")]
     public RectTransform presentationRoot;
     public AnimationClip arrivalClip, sealedIdleClip, openedPoseClip;
+    [Header("Departure after continue (real seconds)")]
+    [Min(.1f)] public float exitSeconds = 1f;
+    [Min(0)] public float exitRisePixels = 900f;
+    [Range(0, 1)] public float buttonFadePortion = .4f;
     public bool IsEntering { get; private set; }
     public bool IsPresenting { get; private set; }
     public bool IsReady { get; private set; }
     public bool IsWaitingForSeal { get; private set; }
+    public bool IsExiting { get; private set; }
     Action completed;
     int readyFrame;
     float presentedAt;
+    float exitElapsed;
+    Vector2 exitStartPosition;
 
     void Awake()
     {
@@ -66,6 +73,31 @@ public sealed class JourneyWelcomeLetterView : MonoBehaviour
 
     void Update()
     {
+        if (IsExiting)
+        {
+            exitElapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(exitElapsed / Mathf.Max(.01f, exitSeconds));
+            if (continueGroup != null)
+            {
+                continueGroup.alpha = 1 - Mathf.Clamp01(t / Mathf.Max(.01f, buttonFadePortion));
+                if (continueGroup.alpha <= .01f) continueGroup.blocksRaycasts = false;
+            }
+            if (presentationRoot != null)
+            {
+                float riseT = Mathf.Clamp01((t - buttonFadePortion) / Mathf.Max(.01f, 1 - buttonFadePortion));
+                presentationRoot.anchoredPosition = exitStartPosition + Vector2.up * exitRisePixels * Mathf.SmoothStep(0, 1, riseT);
+            }
+            if (t >= 1)
+            {
+                var callback = completed;
+                completed = null;
+                IsPresenting = false;
+                IsReady = false;
+                IsExiting = false;
+                callback?.Invoke();
+            }
+            return;
+        }
         if (IsPresenting && IsWaitingForSeal)
         {
             float elapsed = Time.unscaledTime - presentedAt;
@@ -91,12 +123,16 @@ public sealed class JourneyWelcomeLetterView : MonoBehaviour
 
     public void ContinueJourney()
     {
-        if (!IsPresenting || !IsReady) return;
-        IsPresenting = false; var callback = completed; completed = null; callback?.Invoke();
+        if (!IsPresenting || !IsReady || IsExiting) return;
+        IsExiting = true;
+        exitElapsed = 0;
+        exitStartPosition = presentationRoot != null ? presentationRoot.anchoredPosition : Vector2.zero;
+        if (continueButton != null) continueButton.interactable = false;
+        if (giftSealButton != null) giftSealButton.interactable = false;
     }
     void SamplePresentation(AnimationClip clip, float seconds)
     {
         if (presentationRoot != null && clip != null) clip.SampleAnimation(presentationRoot.gameObject, seconds);
     }
-    void OnDisable() { IsPresenting = IsReady = IsWaitingForSeal = IsEntering = false; completed = null; if(animator!=null)animator.speed=1; }
+    void OnDisable() { IsPresenting = IsReady = IsWaitingForSeal = IsEntering = IsExiting = false; completed = null; if(animator!=null)animator.speed=1; if(continueGroup!=null)continueGroup.alpha=0; }
 }

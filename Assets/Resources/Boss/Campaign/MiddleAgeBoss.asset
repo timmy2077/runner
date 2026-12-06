@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1339ee62e9325704eb2c5320d3387238, type: 3}
+  m_Name: MiddleAgeBoss
+  m_EditorClassIdentifier: 
+  title: "\u65F6\u95F4\u65CB\u98CE"
+  forms:
+  - title: "\u5C0F\u65CB\u98CE"
+    maxHealth: 8
+    sprite: {fileID: 21300000, guid: c949e9e43280a4040aed7053ecbe8a52, type: 3}
+    visualHeight: 1.7
+    transformationSeconds: 1
+    warningSeconds: 2
+    attackSeconds: 1.6
+    recoverySeconds: 2.5
+    animations:
+      idle: {fileID: 7400000, guid: f6f609f20166dd44e9d18dacdac5409a, type: 2}
+      appear: {fileID: 0}
+      telegraph: {fileID: 0}
+      attack: {fileID: 7400000, guid: f6f609f20166dd44e9d18dacdac5409a, type: 2}
+      recover: {fileID: 0}
+      hurt: {fileID: 0}
+      transform: {fileID: 0}
+      death: {fileID: 0}
+  - title: "\u4E2D\u65CB\u98CE"
+    maxHealth: 10
+    sprite: {fileID: 21300000, guid: e0add7d8c1df4634abefdb5275828411, type: 3}
+    visualHeight: 2.3
+    transformationSeconds: 1
+    warningSeconds: 2
+    attackSeconds: 1.6
+    recoverySeconds: 2.5
+    animations:
+      idle: {fileID: 0}
+      appear: {fileID: 0}
+      telegraph: {fileID: 0}
+      attack: {fileID: 0}
+      recover: {fileID: 0}
+      hurt: {fileID: 0}
+      transform: {fileID: 0}
+      death: {fileID: 0}
+  - title: "\u5927\u65CB\u98CE"
+    maxHealth: 12
+    sprite: {fileID: 21300000, guid: d2efaa34a3c10c84689af57749c8849d, type: 3}
+    visualHeight: 3
+    transformationSeconds: 1
+    warningSeconds: 2
+    attackSeconds: 1.6
+    recoverySeconds: 2.5
+    animations:
+      idle: {fileID: 7400000, guid: f0a74d503180edc41944073812d41bb7, type: 2}
+      appear: {fileID: 0}
+      telegraph: {fileID: 0}
+      attack: {fileID: 7400000, guid: f0a74d503180edc41944073812d41bb7, type: 2}
+      recover: {fileID: 0}
+      hurt: {fileID: 0}
+      transform: {fileID: 0}
+      death: {fileID: 0}

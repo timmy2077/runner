@@ -318,6 +318,9 @@ MonoBehaviour:
   - chunks:
     - {fileID: 5786453959209584062, guid: b7b547b3eade1d04eabadfe6cc77c1e4, type: 3}
     appearanceCount: 1
+  shuffleWithinGroups: 0
+  convertObstaclesToLanes: 1
+  laneAssignment: 0
   connectByEdges: 1
   spawnDistance: 36
   spawnOffset: 25
@@ -325,7 +328,10 @@ MonoBehaviour:
   initialSpawnPosition: {x: 0, y: 0}
   chunkStartLocalX: -9
   playerStartInset: 1.5
+  keepBehindChunks: 2
   usePrefabChunks: 1
+  bossChunk: {fileID: 7570805175185757291, guid: 6e6a4500363b4fd41a7ef5dcb6ffeee6, type: 3}
+  bossWarningSeconds: 2
 --- !u!4 &1194682189
 Transform:
   m_ObjectHideFlags: 0

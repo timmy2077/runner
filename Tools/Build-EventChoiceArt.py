@@ -12,7 +12,7 @@ parser.add_argument('--rebuild-card-frame', action='store_true', help='Explicitl
 args = parser.parse_args()
 source = Image.open(args.reference).convert('RGBA')
 out = ROOT / 'Assets/Resources/JourneyUI/EventChoice'
-meta_template = (ROOT / 'Assets/Sprite/少年动画/待机/少年小尺寸.png.meta').read_text(encoding='utf-8')
+meta_template = (ROOT / 'Assets/Sprite/角色动画/少年动画/待机/普通形态/少年小尺寸.png.meta').read_text(encoding='utf-8')
 
 def folder(path):
     if not path.exists():

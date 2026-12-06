@@ -14,7 +14,7 @@ public static class JourneyDemonPatterns
     public static JourneyDemonStrike[] Build(MindDemon demon, int sequence, float playerX, float speed, float warningSeconds, int targetLane)
     {
         if (demon == MindDemon.None || demon == MindDemon.Death) return new JourneyDemonStrike[0];
-        bool water = sequence % 2 == 0;
+        bool water = demon == MindDemon.Fear && sequence % 2 == 0;
         bool low = sequence % 4 == 3;
         return new[]
         {

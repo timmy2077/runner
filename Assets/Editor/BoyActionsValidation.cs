@@ -39,13 +39,13 @@ public static class BoyActionsValidation
     public static void CheckAssets()
     {
         BoyJumpValidation.CheckAssets();
-        var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>("Assets/Sprite/少年动画/动画控制器/Resources/JourneyArt/BoyLocomotion.controller");
+        var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>("Assets/Sprite/角色动画/少年动画/动画控制器/普通形态/Resources/JourneyArt/BoyLocomotion.controller");
         foreach (string state in new[] { "LaneNear", "LaneFar", "Slide" })
             Require(Array.Exists(controller.layers[0].stateMachine.states, s => s.state.name == state && s.state.timeParameterActive && s.state.timeParameter == "ActionProgress"), "Missing sampled action state " + state);
         foreach (string name in new[] { "BoyLaneNear", "BoyLaneFar", "BoySlide" })
         {
             string folder = name == "BoyLaneNear" ? "切近道" : name == "BoyLaneFar" ? "切远道" : "滑铲";
-            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Sprite/少年动画/动画片段/" + folder + ".anim");
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Sprite/角色动画/少年动画/动画片段/普通形态/" + folder + ".anim");
             Require(clip != null && !clip.isLooping, "Missing non-looping action clip " + name);
             var curve = AnimationUtility.GetObjectReferenceCurve(clip, EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite"));
             var bound = new HashSet<Sprite>();
@@ -53,7 +53,7 @@ public static class BoyActionsValidation
             Require(bound.Count == 12, "Action must contain all 12 supplied poses.");
             for (int i = 1; i <= 12; i++)
             {
-                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprite/少年动画/" + folder + "/" + name + "_" + i.ToString("00") + ".png");
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprite/角色动画/少年动画/" + folder + "/普通形态/" + name + "_" + i.ToString("00") + ".png");
                 Require(sprite != null && bound.Contains(sprite), "Unbound frame " + name + i);
                 Require(sprite.rect.size == new Vector2(512, 512) && Mathf.Abs(sprite.pixelsPerUnit - 150) < .001f && sprite.pivot == new Vector2(256, 32), "Inconsistent action scale/pivot.");
                 var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(sprite));

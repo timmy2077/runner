@@ -9,9 +9,13 @@ public class CameraFollow : MonoBehaviour
     bool hasCourseStart;
     float courseStartX;
     float previousHalfWidth = -1;
+    public bool IsExitLocked { get; private set; }
+    public void LockForStageExit() { IsExitLocked = true; }
+    public void ReleaseStageExit() { IsExitLocked = false; }
 
     void LateUpdate()
     {
+        if (IsExitLocked) return;
         var camera = GetComponent<Camera>();
         float halfWidth = camera != null && camera.orthographic ? camera.orthographicSize * camera.aspect : 0;
         bool resized = !Mathf.Approximately(previousHalfWidth, halfWidth);
@@ -66,6 +70,7 @@ public class CameraFollow : MonoBehaviour
 
     public void SnapToTarget(Transform player)
     {
+        ReleaseStageExit();
         target = player;
         Vector3 position = transform.position;
         position.x = TargetX(player.position.x);

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public enum JourneyEncounterState { Dormant, Approaching, Active, Resolved }
+public enum JourneyEncounterState { Dormant, Approaching, Active, Resolved, Warning }
 public enum JourneyDemonPhase { Arriving, Telegraph, Attacking, Recovering, Departing }
 
 [Serializable]
@@ -27,7 +27,11 @@ public class JourneyDemonDefinition
     [TextArea] public string introduction;
     [TextArea] public string resolution;
     public bool HasChallenge => demon != MindDemon.None && demon != MindDemon.Death;
-    public bool IsCombat => false;
+    [Header("屏幕右侧活动范围（视口比例）")]
+    [Range(.55f, .95f)] public float viewportMinX = .73f;
+    [Range(.55f, .95f)] public float viewportMaxX = .88f;
+    [Min(0)] public float horizontalSway = .6f;
+    public bool IsCombat => boss != null;
     public bool IsValid => HasChallenge && !string.IsNullOrWhiteSpace(title) && startProgress >= 0.1f
         && arenaEndProgress > startProgress && arenaEndProgress < 1 && arrivalSeconds >= 0.5f
         && departureSeconds >= 0.5f && visualHeight >= 0.5f && warningSeconds >= 1 && activeSeconds > 0 && recoverySeconds >= 1;

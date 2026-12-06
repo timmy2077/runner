@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1339ee62e9325704eb2c5320d3387238, type: 3}
+  m_Name: YoungAdultBoss
+  m_EditorClassIdentifier: 
+  title: "\u8DEF\u724C\u5DE8\u4EBA"
+  forms:
+  - title: "\u8DEF\u724C\u5DE8\u4EBA"
+    maxHealth: 12
+    sprite: {fileID: 21300000, guid: 1f8fa6ca77f7f9147bbb05b82c2848c8, type: 3}
+    visualHeight: 2.6
+    transformationSeconds: 1
+    warningSeconds: 2
+    attackSeconds: 1.6
+    recoverySeconds: 2.5
+    animations:
+      idle: {fileID: 7400000, guid: c112ad946c9923745a5b52a5e759ae7a, type: 2}
+      appear: {fileID: 0}
+      telegraph: {fileID: 0}
+      attack: {fileID: 7400000, guid: 887b74b30e83c1c419cd62a58920a04e, type: 2}
+      recover: {fileID: 0}
+      hurt: {fileID: 0}
+      transform: {fileID: 0}
+      death: {fileID: 0}
+  - title: "\u66B4\u8D70\u8DEF\u724C\u5DE8\u4EBA"
+    maxHealth: 16
+    sprite: {fileID: 21300000, guid: 2a6e09f7b80a1ce41afbaad96d41a733, type: 3}
+    visualHeight: 2.9
+    transformationSeconds: 1
+    warningSeconds: 2
+    attackSeconds: 1.6
+    recoverySeconds: 2.5
+    animations:
+      idle: {fileID: 7400000, guid: 3d524461914f74549a7ee54acce720a7, type: 2}
+      appear: {fileID: 0}
+      telegraph: {fileID: 0}
+      attack: {fileID: 7400000, guid: 887b74b30e83c1c419cd62a58920a04e, type: 2}
+      recover: {fileID: 0}
+      hurt: {fileID: 0}
+      transform: {fileID: 0}
+      death: {fileID: 0}

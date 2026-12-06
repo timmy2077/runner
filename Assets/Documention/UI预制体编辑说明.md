@@ -1,5 +1,9 @@
 # UI 预制体编辑说明
 
+## 2026-12-06 心魔来袭预警图（素材已导入）
+
+透明主体图片位于 `Assets/Resources/JourneyUI/BossWarning/BossWarning.png`，1577×447 RGBA；单行“心魔来袭！”与上下规则斜纹，已去除斜纹两端多出的方块，统一纯色哑光红 #C84D47。已配置 Sprite (2D and UI)／Single、Full Rect、透明 Alpha、关闭 Mip Maps、Bilinear／Clamp、NPOT 不缩放、Max Size=2048、无压缩，保留文字清晰度。可直接拖入已有 UI Image 的 Source Image；Image Color 设白色、开启 Preserve Aspect 保持原图颜色与比例。本次仅放入素材，未新建界面或接入 Boss 出场逻辑。
+
 ## 2026-12-05 路线终点旗与六时期配色（当前）
 
 实际 `GameHUD.prefab` 已配置终点 `LevelRoute/RouteEnd/FinishFlag`：暖赭金哑光旗面、米色旗杆和白色外沿。旗子是独立 Image，RectTransform 可直接编辑，固定在终点，不随进度小人移动。

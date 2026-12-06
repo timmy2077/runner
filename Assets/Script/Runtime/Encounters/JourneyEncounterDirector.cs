@@ -7,9 +7,10 @@ public class JourneyEncounterDirector : MonoBehaviour
     public JourneyDemonDefinition Definition { get; private set; }
     public JourneyBossController Actor { get; private set; }
     public bool IsResolved => State == JourneyEncounterState.Resolved;
-    public bool IsPresent => State == JourneyEncounterState.Approaching || State == JourneyEncounterState.Active;
+    public bool IsPresent => State == JourneyEncounterState.Warning || State == JourneyEncounterState.Approaching || State == JourneyEncounterState.Active;
     public float MovementLimit => float.PositiveInfinity;
     LifeJourneySession journey;
+    float warningElapsed;
 
     public void Initialize(LifeJourneySession session)
     {
@@ -28,8 +29,18 @@ public class JourneyEncounterDirector : MonoBehaviour
     void Update()
     {
         if (journey == null || !journey.IsPlaying || journey.Course == null || Definition == null || IsResolved) return;
-        if (State == JourneyEncounterState.Dormant && journey.Course.Progress >= Definition.startProgress)
+        bool entered = journey.Course.HasBossArena ? journey.Course.IsInBossArena : journey.Course.Progress >= Definition.startProgress;
+        if (State == JourneyEncounterState.Dormant && entered)
         {
+            warningElapsed = 0;
+            State = JourneyEncounterState.Warning;
+            journey.UI.ShowBossWarning(true);
+        }
+        if (State == JourneyEncounterState.Warning)
+        {
+            warningElapsed += Time.deltaTime;
+            if (warningElapsed < journey.Course.BossWarningSeconds) return;
+            journey.UI.ShowBossWarning(false);
             var prefab = Resources.Load<JourneyBossController>("Boss/UniversalBoss");
             if (prefab != null) Actor = Instantiate(prefab, transform, false);
             else
@@ -43,11 +54,10 @@ public class JourneyEncounterDirector : MonoBehaviour
             Actor.gameObject.name = "Mind Demon - " + Definition.title;
             State = JourneyEncounterState.Approaching;
             Actor.Initialize(journey, this, Definition);
-            journey.UI.Notify("心魔 · " + Definition.title + "\n" + Definition.introduction, 6);
         }
         if (State == JourneyEncounterState.Approaching && Actor != null && Actor.Phase != JourneyDemonPhase.Arriving)
             State = JourneyEncounterState.Active;
-        if (journey.Course.Progress >= Definition.arenaEndProgress) Resolve();
+        if (Definition.boss == null && !journey.Course.HasBossArena && journey.Course.Progress >= Definition.arenaEndProgress) Resolve();
     }
 
     public void Resolve()
@@ -59,6 +69,7 @@ public class JourneyEncounterDirector : MonoBehaviour
         State = JourneyEncounterState.Resolved;
         Actor.Resolve();
         journey.RecordEncounterResolution(Definition.resolution);
+        journey.BeginStageExit();
     }
     public void CancelAttacks() { if (Actor != null) Actor.CancelAttacks(); }
 
@@ -67,6 +78,8 @@ public class JourneyEncounterDirector : MonoBehaviour
     {
         if (journey == null || journey.Run == null) return;
         CancelAttacks();
+        journey.UI.ShowBossWarning(false);
+        journey.CancelStageExitForTesting();
         if (Actor != null)
         {
             Actor.gameObject.SetActive(false);

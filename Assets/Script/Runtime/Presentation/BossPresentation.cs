@@ -14,6 +14,7 @@ public sealed class BossPresentation : MonoBehaviour
     Sprite fallback;
     float height = 2.2f, normalSpeed = 1;
     bool paused;
+    Bounds contentBounds;
     public SpriteRenderer Renderer => visual;
     public float VisualHeight => height;
 
@@ -29,6 +30,15 @@ public sealed class BossPresentation : MonoBehaviour
         visual.transform.localRotation = Quaternion.identity;
         visual.transform.localScale = Vector3.one;
         visual.sprite = fallback;
+        contentBounds = fallback != null ? fallback.bounds : new Bounds(Vector3.zero,Vector3.one);
+        // Tight sprite vertices exclude transparent padding in imported character sheets.
+        // Keep the original frames and animation references; normalize only the appearance mount.
+        if (fallback != null && fallback.vertices.Length > 0)
+        {
+            var vertices = fallback.vertices;
+            contentBounds = new Bounds(vertices[0], Vector3.zero);
+            foreach (var vertex in vertices) contentBounds.Encapsulate(vertex);
+        }
         if (template == null && animator != null) template = animator.runtimeAnimatorController;
         if (template != null)
         {
@@ -86,8 +96,9 @@ public sealed class BossPresentation : MonoBehaviour
 
     public void SetDisplay(float scale, Color color)
     {
-        float size = fallback != null ? height / Mathf.Max(0.01f, fallback.bounds.size.y) : 1;
+        float size = fallback != null ? height / Mathf.Max(0.01f, contentBounds.size.y) : 1;
         appearance.localScale = Vector3.one * size * scale;
+        appearance.localPosition = -contentBounds.center * size * scale;
         visual.color = color;
     }
 

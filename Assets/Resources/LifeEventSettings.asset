@@ -423,7 +423,6 @@ MonoBehaviour:
       benefitAmount: 3
   scheduleByProgress: 1
   panelPrefab: {fileID: 7214867167279014633, guid: 6dbaa7473260c96468cb3b5f31d4e918, type: 3}
-  resumeCountdownSeconds: 3
   keyboardShortcuts: 1
   verboseLogging: 0
   cardFontSize: 24

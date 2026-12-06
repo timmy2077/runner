@@ -66,7 +66,7 @@ public static class BossRuntimeValidation
                 Require(!journey.EncounterResolved, "A living Boss was resolved.");
                 journey.TogglePause(); journey.Boss.TakeHit(10000);
                 Require(journey.Boss.Health == 100, "Paused Boss accepted damage.");
-                journey.ResumeAfterEvent(0); step++;
+                journey.ResumeAfterEvent(); step++;
             }
             else if (step == 3)
             {

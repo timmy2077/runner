@@ -229,7 +229,6 @@ public class LifeEventSettingsEditor : Editor
         }
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("界面与调试", EditorStyles.boldLabel);
-        Field(serializedObject.FindProperty("resumeCountdownSeconds"), "继续前行倒计时（秒）");
         Field(serializedObject.FindProperty("keyboardShortcuts"), "启用键盘快捷键");
         Field(serializedObject.FindProperty("verboseLogging"), "输出触发日志");
         Field(serializedObject.FindProperty("cardFontSize"), "卡牌字号");

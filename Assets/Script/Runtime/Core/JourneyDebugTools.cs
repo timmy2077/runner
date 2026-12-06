@@ -27,7 +27,7 @@ public class JourneyDebugTools : MonoBehaviour
                 panel.gameObject.SetActive(false);
                 bool resume = resumeWhenClosed && journey.State == JourneyState.Paused;
                 resumeWhenClosed = false;
-                if (resume) journey.ResumeAfterEvent(0);
+                if (resume) journey.ResumeAfterEvent();
             }
         }
     }
@@ -174,7 +174,9 @@ public class JourneyDebugTools : MonoBehaviour
         Button(actions, "进入 Boss 区域", () =>
         {
             var definition = journey.Profile != null ? journey.Settings.demonSettings.Find(journey.Profile.demon) : null;
-            if (definition != null) Seek(definition.startProgress + 0.002f);
+            if (definition != null) Seek(journey.Course != null && journey.Course.HasBossArena
+                ? (journey.Course.BossStartX + .5f - journey.Course.StartX) / journey.Course.TotalDistance
+                : definition.startProgress + 0.002f);
             else status = "先进入童年、少年、青年或中年；幼年和老年没有 Boss。";
         });
         actions = Row(body, "辅助");
@@ -190,7 +192,7 @@ public class JourneyDebugTools : MonoBehaviour
             resumeWhenClosed = false;
             Visible = false;
             if (journey.State == JourneyState.Introduction) journey.BeginStage();
-            else if (journey.State == JourneyState.Paused) journey.ResumeAfterEvent(0);
+            else if (journey.State == JourneyState.Paused) journey.ResumeAfterEvent();
         });
         actions = Row(body, "其他测试");
         Button(actions, "前往关卡终点", () => Seek(0.998f));
@@ -199,7 +201,7 @@ public class JourneyDebugTools : MonoBehaviour
         {
             Visible = false;
             if (journey.State == JourneyState.Introduction) journey.BeginStage();
-            if (journey.State == JourneyState.Paused) journey.ResumeAfterEvent(0);
+            if (journey.State == JourneyState.Paused) journey.ResumeAfterEvent();
             journey.Die();
         });
         actions = Row(body, "抉择预览");

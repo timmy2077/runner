@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: JourneyMusicSettings
   m_EditorClassIdentifier: 
   musicEnabled: 1
+  muteDuringLoading: 1
   masterVolume: 0.65
   crossfadeSeconds: 1.4
   pauseMultiplier: 0.55

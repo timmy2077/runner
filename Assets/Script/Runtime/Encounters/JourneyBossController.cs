@@ -2,16 +2,17 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The ghost peeks in, telegraphs a lane, sprays water or stretches into a shadow, then yields the road.
+[DefaultExecutionOrder(200)]
 public class JourneyBossController : MonoBehaviour
 {
     public JourneyDemonPhase Phase { get; private set; }
     public JourneyDemonDefinition Definition { get; private set; }
     public float ArrivalSeconds { get; private set; }
     public int ActiveAttackCount => attacks.Count;
-    public string Status => Phase == JourneyDemonPhase.Arriving ? "树荫里有个身影……"
+    public string Status => Phase == JourneyDemonPhase.Arriving ? "心魔正在入场……"
         : Phase == JourneyDemonPhase.Telegraph ? "留意标记 · 换道或跳跃"
-        : Phase == JourneyDemonPhase.Attacking ? "水弹与阴影 · 另一跑道始终开放"
-        : Phase == JourneyDemonPhase.Departing ? "阳光到了 · 它让开了道路" : "安全间隙 · 继续向前";
+        : Phase == JourneyDemonPhase.Attacking ? "躲避攻击 · 另一跑道始终开放"
+        : Phase == JourneyDemonPhase.Departing ? "心魔已败 · 继续向前" : "安全间隙 · X 攻击";
     public BossActor Actor { get; private set; }
     public int Health => Actor != null ? Actor.Health : 0;
     public int MaxHealth => Actor != null ? Actor.MaxHealth : 0;
@@ -39,7 +40,8 @@ public class JourneyBossController : MonoBehaviour
             ? session.Course.TotalDistance * Mathf.Max(0, definition.arenaEndProgress - session.Course.Progress) / Mathf.Max(0.1f, session.Profile.moveSpeed)
             : float.PositiveInfinity;
         float firstWarning = definition.warningSeconds + (session.Events != null ? session.Events.Routes.WarningBonusSeconds : 0);
-        ArrivalSeconds = Mathf.Min(definition.arrivalSeconds, Mathf.Max(0.25f, availableSeconds - firstWarning - 1));
+        ArrivalSeconds = session.Course != null && session.Course.HasBossArena ? definition.arrivalSeconds
+            : Mathf.Min(definition.arrivalSeconds, Mathf.Max(0.25f, availableSeconds - firstWarning - 1));
         var sprite = definition.sprite != null ? definition.sprite : Resources.Load<Sprite>("JourneyArt/BossGhost");
         if (sprite == null) sprite = session.Settings.bossSprite;
         Actor = GetComponent<BossActor>();
@@ -64,7 +66,6 @@ public class JourneyBossController : MonoBehaviour
         if (journey == null || !journey.IsPlaying) return;
         phaseTime += Time.deltaTime;
         lifeTime += Time.deltaTime;
-        Animate();
         if (Actor != null && Actor.IsTransforming) return;
         if (Phase == JourneyDemonPhase.Departing)
         {
@@ -89,6 +90,7 @@ public class JourneyBossController : MonoBehaviour
         }
         attacks.RemoveAll(item => item == null);
     }
+    void LateUpdate() { if (journey != null && journey.IsPlaying) Animate(); }
     void Animate()
     {
         var player = PlayerController.Instance;
@@ -96,26 +98,30 @@ public class JourneyBossController : MonoBehaviour
         float arrival = Mathf.Clamp01(phaseTime / Mathf.Max(0.01f, ArrivalSeconds));
         float departure = Mathf.Clamp01(phaseTime / Mathf.Max(0.5f, DepartureSeconds));
         float scale = 1, alpha = 0.94f;
-        float ahead = Camera.main != null ? Mathf.Clamp(Camera.main.orthographicSize * Camera.main.aspect * 0.62f, 4, 7) : 6;
+        var camera = Camera.main;
+        float halfWidth = camera != null ? camera.orthographicSize * camera.aspect : 8;
+        float rightMin = Mathf.Min(Definition.viewportMinX, Definition.viewportMaxX);
+        float rightMax = Mathf.Max(Definition.viewportMinX, Definition.viewportMaxX);
+        float viewportX = Mathf.Lerp(rightMin, rightMax, .5f + .5f*Mathf.Sin(lifeTime * Definition.horizontalSway));
+        // The combat root follows the viewport, not the player's lane or X offset.
+        float targetX = camera != null ? camera.transform.position.x + (viewportX-.5f)*halfWidth*2 : player.transform.position.x+6;
+        float x = targetX;
         float visualHeight = presentation != null ? presentation.VisualHeight : Definition.visualHeight;
-        float y = journey.Course.GroundTop + visualHeight * 0.62f + 0.2f * Mathf.Sin(lifeTime * 2);
+        float y = player.GetLaneHeight(0) + visualHeight * .5f + 0.12f * Mathf.Sin(lifeTime * 2);
         if (Phase == JourneyDemonPhase.Arriving)
         {
-            // Two soft peeks, then emergence; no collision is active during the entrance.
-            float peek = arrival < 0.6f ? Mathf.Abs(Mathf.Sin(arrival / 0.6f * Mathf.PI * 2)) * 0.5f : Mathf.InverseLerp(0.6f, 1, arrival);
-            alpha *= peek;
-            scale = Mathf.Lerp(0.55f, 1, arrival);
-            y -= (1 - peek) * visualHeight * 0.65f;
+            float outsideX = camera != null ? camera.transform.position.x + halfWidth + visualHeight : targetX+10;
+            x = Mathf.Lerp(outsideX, targetX, Mathf.SmoothStep(0, 1, arrival));
         }
         else if (Phase == JourneyDemonPhase.Departing)
         {
             alpha *= 1 - departure;
             scale = Mathf.Lerp(1, 0.08f, departure);
-            ahead += departure * 3;
+            x += departure * 3;
             y -= departure * visualHeight * 0.4f;
         }
         else if (Phase == JourneyDemonPhase.Telegraph) scale = 1 + 0.04f * Mathf.Sin(phaseTime * 9);
-        transform.position = new Vector3(player.transform.position.x + ahead, y + player.LaneOffsetY * 0.35f, 0);
+        transform.position = new Vector3(x, y, 0);
         var tint = new Color(Definition.tint.r, Definition.tint.g, Definition.tint.b, alpha);
         if (presentation != null) presentation.SetDisplay(scale, tint);
         else { transform.localScale = Vector3.one * size * scale; visual.color = tint; }

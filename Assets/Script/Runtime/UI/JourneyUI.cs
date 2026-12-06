@@ -21,6 +21,7 @@ public class JourneyUI : MonoBehaviour
     int memoryStage, historyIndex;
     float messageUntil, hazardUntil;
     bool countingDown;
+    public JourneyBossWarningView BossWarningView { get; private set; }
     float audibleVolume = 0.8f;
 
     void Awake()
@@ -47,12 +48,21 @@ public class JourneyUI : MonoBehaviour
             view.gameObject.SetActive(false);
         }
         AudioListener.volume = Volume;
+        if (assets.bossWarning != null)
+        {
+            BossWarningView = Instantiate(assets.bossWarning, transform, false);
+            BossWarningView.name = assets.bossWarning.name;
+            BossWarningView.Show(false);
+        }
     }
+    public void ShowBossWarning(bool visible) { if (BossWarningView != null) BossWarningView.Show(visible); }
 
     public JourneyScreenView GetView(JourneyScreenId id) => views.TryGetValue(id, out var view) ? view : null;
 
     JourneyScreenView Open(JourneyScreenId id, JourneyScreenView backdrop = null)
     {
+        if (id != JourneyScreenId.GameHUD && id != JourneyScreenId.PausePanel && id != JourneyScreenId.ResumeCountdown)
+            ShowBossWarning(false);
         ClearHeldInput();
         EnsureEventSystem();
         ReleaseSettingsBackdrop();
@@ -136,20 +146,32 @@ public class JourneyUI : MonoBehaviour
         callback();
     }
 
-    public void ShowIntroduction(LifeStageProfile profile)
+    public void ShowIntroduction(LifeStageProfile profile, Action completed = null)
     {
         string change = "";
         if (profile.stage == LifeStage.YoungAdult) change = "\n\n冲刺离开了。你仍然能跳，也可以停下来等待。";
         if (profile.stage == LifeStage.MiddleAge) change = "\n\n二段跳离开了。接下来的路，一次落稳，再迈一步。";
         if (profile.stage == LifeStage.OldAge) change = "\n\n脚步慢了，跳跃也变小了。这段路，允许你慢慢走。";
         var view = Open(JourneyScreenId.StageIntroduction);
+        var start = view.Find(JourneyUIAction.RestartStage)?.button;
+        if (start != null) start.gameObject.SetActive(true);
         view.title.text = profile.title;
-        view.body.text = profile.introduction + change + "\n\n" + profile.Controls;
+        view.body.text = profile.introduction + change;
+        var presenter = view.GetComponent<JourneyStageIntroductionView>();
+        if (presenter == null)
+        {
+            presenter = view.gameObject.AddComponent<JourneyStageIntroductionView>();
+            if (presenter.animator == null) presenter.animator = view.GetComponent<Animator>();
+        }
+        presenter.Present(completed);
     }
 
     public bool IsOpeningIntroduction => CurrentView != null
         && CurrentView.screen == JourneyScreenId.FirstJourneyIntroduction
         && CurrentView.GetComponent<JourneyFirstIntroductionView>()?.IsPresenting == true;
+    public bool IsStageIntroductionPresenting => CurrentView != null
+        && CurrentView.screen == JourneyScreenId.StageIntroduction
+        && CurrentView.GetComponent<JourneyStageIntroductionView>()?.IsPresenting == true;
     public bool RepeatFirstIntroduction => GetView(JourneyScreenId.FirstJourneyIntroduction)
         ?.GetComponent<JourneyFirstIntroductionView>()?.playOnEveryNewLife == true;
 
@@ -233,11 +255,17 @@ public class JourneyUI : MonoBehaviour
         view.body.text = previous.departureText + "\n\n" + next.introduction;
         view.Find(JourneyUIAction.NextStage).caption.text = "走向" + next.title;
         view.GetComponent<JourneyStageProgressView>()?.Refresh(journey, true);
+        view.GetComponent<JourneyStageIntroductionView>()?.Present(journey.NextStage);
     }
 
     public void ShowEnding()
     {
-        Open(JourneyScreenId.EndingPanel).body.text = journey.Settings.endingText + "\n\n记住的瞬间：" + journey.Run.MemoryCount + "/18";
+        var view = Open(JourneyScreenId.StageIntroduction);
+        view.title.text = journey.Settings.endingTitle;
+        view.body.text = journey.Settings.endingText;
+        var start = view.Find(JourneyUIAction.RestartStage)?.button;
+        if (start != null) start.gameObject.SetActive(false);
+        view.GetComponent<JourneyStageIntroductionView>()?.Present(null);
     }
 
     public void ShowEventHistory(int index, Action back)
