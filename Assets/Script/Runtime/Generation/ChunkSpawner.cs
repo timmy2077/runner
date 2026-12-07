@@ -48,6 +48,13 @@ public class ChunkSpawner : MonoBehaviour
     public GameObject bossChunk;
     [Min(.1f), Tooltip("进入 BossChunk 后预警图片显示的游戏秒数，暂停时不计时。")]
     public float bossWarningSeconds = 2;
+    [Range(0, 1), Tooltip("在第一块 BossChunk 内走到这个比例后显示 Boss。0 为片段入口，0.25 为四分之一处。预警仍在进入片段时播放。")]
+    public float bossRevealProgress;
+    [Tooltip("开启：到出现位置时直接在屏幕内显示 Boss。关闭：从屏幕右侧外滑入，仍受 Arrival Seconds 影响。")]
+    public bool bossRevealInsideScreen;
+
+    // A dedicated arena reference must never extend the ordinary course a second time.
+    public bool IsOrdinaryChunk(GameObject prefab) => prefab != null && prefab != bossChunk;
     void Start()
     {
         var session = LifeJourneySession.Instance;

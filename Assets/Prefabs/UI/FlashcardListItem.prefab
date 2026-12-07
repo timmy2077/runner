@@ -393,6 +393,7 @@ GameObject:
   - component: {fileID: 8830248306116201977}
   - component: {fileID: 6408952806314426015}
   - component: {fileID: 3059717626998587018}
+  - component: {fileID: 8100000000000000000}
   m_Layer: 0
   m_Name: FlashcardListItem
   m_TagString: Untagged
@@ -540,3 +541,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8100000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8156517083921561214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click

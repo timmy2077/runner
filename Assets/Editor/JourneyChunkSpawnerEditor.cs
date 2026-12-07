@@ -9,7 +9,7 @@ public class JourneyChunkSpawnerEditor : Editor
     {
         var source = (ChunkSpawner)target;
         EditorGUILayout.HelpBox("本时期按目录走完一次。开启按边缘拼接后，上一块右边自动接下一块左边，宽度可以不同，总米数按实际拼接长度计算。", MessageType.Info);
-        EditorGUILayout.HelpBox("Boss Chunk 单独配置：普通目录结束后触发预警并无限循环该片段，击败后镜头停止跟随、角色跑出右侧才进入过场。BossChunk 不要同时放进普通目录。", MessageType.Info);
+        EditorGUILayout.HelpBox("Boss Chunk 单独配置：普通目录结束后触发预警并无限循环该片段。Boss Reveal Progress 控制片段内出现位置（0.25=四分之一处）；Boss Reveal Inside Screen 开启后直接在屏内显现。BossChunk 不要同时放进普通目录。", MessageType.Info);
         serializedObject.Update();
         EditorGUILayout.PropertyField(serializedObject.FindProperty("connectByEdges"), new GUIContent("按边缘自动拼接"));
         DrawPropertiesExcluding(serializedObject, "m_Script", "connectByEdges", "spawnDistance", "chunkStartLocalX");
@@ -33,7 +33,7 @@ public class JourneyChunkSpawnerEditor : Editor
         var groups = new List<List<GameObject>>();
         int unique = 0;
         var catalogue = new HashSet<GameObject>();
-        bool missing = false, duplicate = false;
+        bool missing = false, duplicate = false, arenaInOrdinary = false;
         if (source.difficultyLevels != null)
             foreach (var level in source.difficultyLevels)
             {
@@ -43,6 +43,7 @@ public class JourneyChunkSpawnerEditor : Editor
                     foreach (var prefab in level.chunks)
                     {
                         if (prefab == null) { missing = true; continue; }
+                        if (!source.IsOrdinaryChunk(prefab)) { arenaInOrdinary = true; continue; }
                         if (!found.Add(prefab)) duplicate = true;
                         else ordered.Add(prefab);
                     }
@@ -53,6 +54,7 @@ public class JourneyChunkSpawnerEditor : Editor
                 unique += found.Count;
             }
         if (missing) EditorGUILayout.HelpBox("目录存在空引用，运行时会跳过；请补齐或删除空槽位。", MessageType.Warning);
+        if (arenaInOrdinary) EditorGUILayout.HelpBox("BossChunk 已单独配置，普通列表中的同一引用会被跳过，避免先跑完整块才开始预警。请删除普通列表里重复的 BossChunk。", MessageType.Warning);
         if (duplicate) EditorGUILayout.HelpBox("同组重复引用会合并。请用 Appearance Count 配置连续重复次数。", MessageType.Warning);
         if (unique == 0 && source.usePrefabChunks) EditorGUILayout.HelpBox("没有有效预制体，运行时将临时使用程序地形。", MessageType.Error);
         if (catalogue.Count == 1) EditorGUILayout.HelpBox("目录只有一个不同的预制体。增加不同片段后才能获得地形变化。", MessageType.Warning);

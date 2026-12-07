@@ -4,22 +4,49 @@ using UnityEngine.UI;
 using TMPro;
 using Text = TMPro.TextMeshProUGUI;
 
-// Attached only in the Editor or a Development Build.
+// Automatic in editor/development builds; settings can explicitly enable it on mobile.
+[DisallowMultipleComponent]
 public class JourneyDebugTools : MonoBehaviour
 {
+    public static bool Available => Application.isEditor || Debug.isDebugBuild ||
+        (LifeJourneySession.Instance != null && LifeJourneySession.Instance.GetComponent<JourneyDebugTools>() != null);
+    public bool EntryVisible => entry != null && entry.gameObject.activeSelf;
+
+    public static void ToggleEntryFromSettings()
+    {
+        var session = LifeJourneySession.Instance;
+        if (session == null) return;
+        var tools = session.GetComponent<JourneyDebugTools>();
+        // A normal mobile build creates the dormant test interface only on explicit request.
+        if (tools == null) session.gameObject.AddComponent<JourneyDebugTools>();
+        else tools.SetEntryVisible(!tools.EntryVisible);
+    }
+
+    public void SetEntryVisible(bool show)
+    {
+        if (!show) Visible = false;
+        if (entry != null) entry.gameObject.SetActive(show);
+    }
+
     public bool AllSkillsUnlocked { get; private set; }
+    bool? tutorialBypassOverride;
+    // Direct stage testing is playable by default; normal new games retain teaching locks.
+    public bool SkipControlTutorials => tutorialBypassOverride ??
+        ((journey != null && journey.IsTestRun) || AllSkillsUnlocked);
     public bool Visible
     {
         get => panel != null && panel.gameObject.activeSelf;
         set
         {
-            if (value == Visible || (!Application.isEditor && !Debug.isDebugBuild)) return;
+            if (value == Visible || !Available || (value && journey.State == JourneyState.Loading)) return;
             if (value)
             {
                 resumeWhenClosed = journey.IsPlaying;
                 if (resumeWhenClosed) journey.TogglePause();
                 stage = Mathf.Max(0, journey.StageIndex);
-                BuildPanel();
+                if (body == null) BuildPanel();
+                progressSlider.SetValueWithoutNotify(progress);
+                RefreshEventPreviews();
                 panel.gameObject.SetActive(true);
             }
             else
@@ -39,18 +66,20 @@ public class JourneyDebugTools : MonoBehaviour
     TMP_FontAsset font;
     Text currentLabel, progressLabel, statusLabel;
     Slider progressSlider;
-    Button entry, skillsButton;
+    Button entry, skillsButton, tutorialButton, unlockFlashcardsButton;
     PlayerController lastPlayer;
     Button[] stageButtons;
     int stage;
     float progress;
     bool resumeWhenClosed;
+    RectTransform eventActions;
+    int eventStage = int.MinValue;
+    bool debugInvulnerable;
     string status = "点击任意时期均从该关起点重新开始；滑块仅用于当前关卡传送。";
 
     void Awake()
     {
         journey = GetComponent<LifeJourneySession>();
-        if (!Application.isEditor && !Debug.isDebugBuild) { enabled = false; return; }
         font = JourneyUIFont.Regular;
         canvas = Rect("Journey Test Interface", transform);
         var layer = canvas.gameObject.AddComponent<Canvas>();
@@ -99,6 +128,7 @@ public class JourneyDebugTools : MonoBehaviour
         {
             lastPlayer = player;
             player.SetDebugAllSkills(AllSkillsUnlocked);
+            if (debugInvulnerable) player.DebugInvulnerable = true;
         }
         if (!Visible) return;
         currentLabel.text = "当前：" + (journey.Profile != null ? journey.Profile.title : "主界面") +
@@ -106,6 +136,8 @@ public class JourneyDebugTools : MonoBehaviour
         progressLabel.text = "当前关卡传送进度：" + Mathf.RoundToInt(progress * 100) + "%";
         statusLabel.text = status;
         skillsButton.GetComponentInChildren<Text>().text = AllSkillsUnlocked ? "恢复时期技能限制（已解锁全部）" : "一键解锁全部技能（跳跃 / 冲刺等）";
+        tutorialButton.GetComponentInChildren<Text>().text = SkipControlTutorials
+            ? "恢复教学限制（当前已跳过教学）" : "跳过教学，恢复按键 / 按钮";
         for (int i = 0; i < stageButtons.Length; i++)
             stageButtons[i].GetComponent<Image>().color = i == stage
                 ? new Color(0.28f, 0.46f, 0.43f) : new Color(0.20f, 0.24f, 0.28f);
@@ -115,12 +147,7 @@ public class JourneyDebugTools : MonoBehaviour
 
     void BuildPanel()
     {
-        if (body != null)
-        {
-            body.name = "Retired test content";
-            body.gameObject.SetActive(false);
-            Destroy(body.gameObject);
-        }
+        // Create once: reopening must preserve authored controls and Inspector edits.
         body = Rect("测试内容", viewport);
         body.anchorMin = body.anchorMax = new Vector2(0.5f, 1);
         body.pivot = new Vector2(0.5f, 1);
@@ -169,6 +196,24 @@ public class JourneyDebugTools : MonoBehaviour
         progressSlider.onValueChanged.AddListener(value => progress = value);
         Button(body, "重新开始当前时期（从关卡起点）", () => EnterStage(stage));
         skillsButton = Button(body, "一键解锁全部技能（跳跃 / 冲刺等）", () => SetAllSkillsUnlocked(!AllSkillsUnlocked));
+        if (unlockFlashcardsButton == null)
+        {
+            var prefab = Resources.Load<GameObject>("JourneyUI/DebugTools/UnlockAllFlashcardsButton");
+            if (prefab != null)
+            {
+                unlockFlashcardsButton = Instantiate(prefab, body, false).GetComponent<Button>();
+                unlockFlashcardsButton.gameObject.name = "UnlockAllFlashcardsButton";
+                unlockFlashcardsButton.onClick.AddListener(UnlockAllFlashcards);
+            }
+            else Debug.LogWarning("F8 闪卡测试按钮预制体未找到。", this);
+        }
+        else unlockFlashcardsButton.transform.SetParent(body, false);
+        if (unlockFlashcardsButton != null) unlockFlashcardsButton.gameObject.SetActive(true);
+        tutorialButton = Button(body, "跳过教学，恢复按键 / 按钮", () => SetSkipControlTutorials(!SkipControlTutorials));
+        tutorialButton.gameObject.name = "ToggleControlTutorialButton";
+        var extraPrefab = Resources.Load<GameObject>("JourneyUI/DebugTools/ExtraDebugControls");
+        if (extraPrefab != null)
+            Instantiate(extraPrefab, body, false).GetComponent<JourneyDebugExtraControls>().Initialize(this);
         var actions = Row(body, "进度测试");
         Button(actions, "传送到滑块进度", () => Seek(progress));
         Button(actions, "进入 Boss 区域", () =>
@@ -185,6 +230,7 @@ public class JourneyDebugTools : MonoBehaviour
             var player = PlayerController.Instance;
             if (player == null) { status = "请先进入一个时期。"; return; }
             player.DebugInvulnerable = !player.DebugInvulnerable;
+            debugInvulnerable = player.DebugInvulnerable;
             status = "当前时期测试免伤：" + (player.DebugInvulnerable ? "开启" : "关闭");
         });
         Button(actions, "开始当前时期 / 继续", () =>
@@ -204,26 +250,37 @@ public class JourneyDebugTools : MonoBehaviour
             if (journey.State == JourneyState.Paused) journey.ResumeAfterEvent();
             journey.Die();
         });
-        actions = Row(body, "抉择预览");
+        eventActions = Row(body, "EventPreviews");
+        statusLabel = Label(body, status, 18, 48);
+        Button(body, "关闭测试台 / 返回游戏（F8）", () => Visible = false);
+    }
+
+    void RefreshEventPreviews()
+    {
+        if (eventStage == journey.StageIndex) return;
+        eventStage = journey.StageIndex;
+        foreach (Transform child in eventActions)
+        {
+            child.gameObject.SetActive(false);
+            Destroy(child.gameObject);
+        }
         if (journey.IsStageScene && journey.Events.Settings?.events != null)
             foreach (var item in journey.Events.Settings.events)
                 if (item != null && (int)item.stage == journey.StageIndex)
                 {
                     string eventId = item.eventId;
-                    Button(actions, "预览 · " + item.title, () =>
+                    Button(eventActions, "预览 · " + item.title, () =>
                     {
                         if (!journey.Events.Preview(eventId, out status)) return;
                         resumeWhenClosed = false;
                         Visible = false;
                     });
                 }
-        statusLabel = Label(body, status, 18, 48);
-        Button(body, "关闭测试台 / 返回游戏（F8）", () => Visible = false);
     }
 
     public void EnterStage(int destination)
     {
-        if ((!Application.isEditor && !Debug.isDebugBuild) || journey.State == JourneyState.Loading
+        if (!Available || journey.State == JourneyState.Loading
             || destination < 0 || destination >= journey.Settings.stages.Length)
         { status = "正在加载关卡，请稍候再试。"; return; }
         if (!journey.DebugEnterStage(destination, 0))
@@ -235,11 +292,75 @@ public class JourneyDebugTools : MonoBehaviour
 
     public void SetAllSkillsUnlocked(bool unlocked)
     {
-        if (!Application.isEditor && !Debug.isDebugBuild) return;
+        if (!Available) return;
         AllSkillsUnlocked = unlocked;
         PlayerController.Instance?.SetDebugAllSkills(unlocked);
         status = unlocked ? "已解锁跳跃、二段跳、冲刺和滑铲；切换时期继续生效。空格跳跃，Shift 冲刺。"
             : "已恢复各时期原有能力限制。";
+    }
+
+    public void UnlockAllFlashcards()
+    {
+        if (!Available) return;
+        var routes = journey.Events != null ? journey.Events.Routes : null;
+        int added = JourneyFlashcardCollection.UnlockAllConfiguredForTesting(journey.Settings,
+            routes != null ? routes.Settings : JourneyRouteSettings.Load());
+        var collection = GetComponent<JourneyFlashcardPanel>();
+        collection?.RefreshCollection();
+        status = "已解锁图鉴全部已配置闪卡，本次新增 " + added + " 张；关闭测试台后打开图鉴查看。退出运行后恢复。";
+        if (statusLabel != null) statusLabel.text = status;
+    }
+
+    public void SetSkipControlTutorials(bool skip)
+    {
+        if (!Available) return;
+        tutorialBypassOverride = skip;
+        var tutorial = journey.UI != null ? journey.UI.ControlTutorial : null;
+        if (skip) tutorial?.CancelTutorial();
+        PlayerController.Instance?.ClearInput();
+        tutorial?.RefreshPresentation();
+        status = skip ? "已跳过教学，恢复本时期支持的按键与按钮；关闭测试台继续游戏。"
+            : "已恢复教学限制，只有完成教学的操作可以使用。";
+    }
+
+    public void PreviewTutorial(JourneyTutorialAction action)
+    {
+        var player = PlayerController.Instance;
+        var tutorial = journey.UI != null ? journey.UI.ControlTutorial : null;
+        if (!Available || journey.Run == null || !journey.IsStageScene || journey.IsStageExiting
+            || (journey.State != JourneyState.Playing && journey.State != JourneyState.Paused)
+            || journey.Events?.Pending != null || tutorial == null || player == null
+            || JourneyControlTutorial.Bit(action) == 0)
+        { status = "请先开始一个时期，完成当前弹窗或过场后再预览教学。"; return; }
+        if ((action == JourneyTutorialAction.Jump && player.EffectiveJumpForce <= 0)
+            || (action == JourneyTutorialAction.Slide && !player.HasSlideAbility))
+        { status = "当前时期不支持这个动作；请切换时期或先开启全部技能。"; return; }
+        SetSkipControlTutorials(false);
+        resumeWhenClosed = false;
+        Visible = false;
+        if (journey.State == JourneyState.Paused) journey.ResumeAfterEvent();
+        status = tutorial.Begin(action) ? "教学已开启，实际执行对应动作后解锁。" : "当前状态无法开启教学。";
+    }
+
+    public void ResetTutorialUnlocks()
+    {
+        if (!Available || journey.Run == null || journey.State == JourneyState.Loading)
+        { status = "请先进入一个时期。"; return; }
+        journey.Run.tutorialUnlockMask = 0;
+        journey.UI?.ControlTutorial?.CancelTutorial();
+        SetSkipControlTutorials(false);
+        status = "已清空本轮四种操作的教学解锁；可用上方按钮逐项重新测试。";
+    }
+
+    public void ResetSkillCooldown()
+    {
+        var skill = journey.UI != null && journey.UI.HUDView != null
+            ? journey.UI.HUDView.GetComponentInChildren<JourneyStageSkillButtonView>(true) : null;
+        if (!Available || !journey.IsStageScene || skill == null || journey.State == JourneyState.Loading)
+        { status = "请先进入带技能按钮的时期。"; return; }
+        skill.ResetCooldown();
+        skill.Refresh();
+        status = "当前角色技能冷却已清除，关闭测试台后可以再次使用。";
     }
 
     void Seek(float value)

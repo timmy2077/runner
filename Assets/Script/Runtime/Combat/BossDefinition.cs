@@ -31,6 +31,8 @@ public sealed class BossFormDefinition
     [Min(1)] public int maxHealth = 100;
     public Sprite sprite;
     [Min(0.1f)] public float visualHeight = 2.2f;
+    [Tooltip("水平镜像本形态的图片与动作。原图朝右、Boss 在角色右侧时开启，让它面向左侧角色。")]
+    public bool flipX;
     [Tooltip("本形态血量归零后播放变身动画的时长。期间不接受伤害。")]
     [Min(0)] public float transformationSeconds = 0.8f;
     [Min(1)] public float warningSeconds = 2;

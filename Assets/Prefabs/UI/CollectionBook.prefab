@@ -67,8 +67,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -92,8 +92,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -278,6 +278,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3289742463264256415}
   - component: {fileID: 5164451183735647792}
+  - component: {fileID: 8100000000000000000}
   m_Layer: 0
   m_Name: Card01
   m_TagString: Untagged
@@ -505,6 +506,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1458491087412311651}
   - component: {fileID: 117898073239962846}
+  - component: {fileID: 8100000000000000001}
   m_Layer: 0
   m_Name: BossCard04
   m_TagString: Untagged
@@ -803,6 +805,7 @@ GameObject:
   - component: {fileID: 5551058060925777981}
   - component: {fileID: 2278985456962277171}
   - component: {fileID: 4468871039299705975}
+  - component: {fileID: 8100000000000000002}
   m_Layer: 0
   m_Name: CardSlot01 (1)
   m_TagString: Untagged
@@ -949,6 +952,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5368555910603766082}
   - component: {fileID: 2960907183598981208}
+  - component: {fileID: 8100000000000000003}
   m_Layer: 0
   m_Name: Card02
   m_TagString: Untagged
@@ -1708,8 +1712,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1733,8 +1737,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2606,6 +2610,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9060008031752257066}
   - component: {fileID: 140121528891985054}
+  - component: {fileID: 8100000000000000004}
   m_Layer: 0
   m_Name: Card03
   m_TagString: Untagged
@@ -3125,6 +3130,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8804059182637755119}
   - component: {fileID: 5687386798579887929}
+  - component: {fileID: 8100000000000000005}
   m_Layer: 0
   m_Name: Card02
   m_TagString: Untagged
@@ -3439,6 +3445,7 @@ GameObject:
   - component: {fileID: 1701477195413292763}
   - component: {fileID: 5497771654221099532}
   - component: {fileID: 4451106458871013650}
+  - component: {fileID: 8100000000000000006}
   m_Layer: 0
   m_Name: CardSlot01 (2)
   m_TagString: Untagged
@@ -5605,6 +5612,7 @@ GameObject:
   - component: {fileID: 531460535696740375}
   - component: {fileID: 2091002467567975541}
   - component: {fileID: 3986566212554083093}
+  - component: {fileID: 8100000000000000007}
   m_Layer: 0
   m_Name: CardSlot01
   m_TagString: Untagged
@@ -5942,8 +5950,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5967,8 +5975,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -6378,6 +6386,7 @@ GameObject:
   m_Component:
   - component: {fileID: 828050716972152952}
   - component: {fileID: 8830000064722767301}
+  - component: {fileID: 8100000000000000008}
   m_Layer: 0
   m_Name: Card04
   m_TagString: Untagged
@@ -6598,6 +6607,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8821953202618874733}
   - component: {fileID: 6735556643904166184}
+  - component: {fileID: 8100000000000000009}
   m_Layer: 0
   m_Name: Card01
   m_TagString: Untagged
@@ -6762,6 +6772,7 @@ GameObject:
   - component: {fileID: 367338574700105104}
   - component: {fileID: 4203095569520376233}
   - component: {fileID: 7086011687148832177}
+  - component: {fileID: 8100000000000000010}
   m_Layer: 0
   m_Name: CardSlot01
   m_TagString: Untagged
@@ -7329,6 +7340,7 @@ GameObject:
   - component: {fileID: 7173731695266938803}
   - component: {fileID: 6312959608438312198}
   - component: {fileID: 3843990267960124625}
+  - component: {fileID: 8100000000000000011}
   m_Layer: 0
   m_Name: CardSlot01
   m_TagString: Untagged
@@ -8373,6 +8385,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2722267002900547085}
   - component: {fileID: 4958104439634443980}
+  - component: {fileID: 8100000000000000012}
   m_Layer: 0
   m_Name: Card04
   m_TagString: Untagged
@@ -9319,8 +9332,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -9344,8 +9357,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -9396,6 +9409,7 @@ GameObject:
   m_Component:
   - component: {fileID: 327782493805785015}
   - component: {fileID: 9047355360843427484}
+  - component: {fileID: 8100000000000000013}
   m_Layer: 0
   m_Name: Card01
   m_TagString: Untagged
@@ -9844,6 +9858,7 @@ GameObject:
   - component: {fileID: 6768268602242200427}
   - component: {fileID: 8848125081890605760}
   - component: {fileID: 7086562884931066447}
+  - component: {fileID: 8100000000000000014}
   m_Layer: 0
   m_Name: CardSlot01
   m_TagString: Untagged
@@ -10181,8 +10196,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -10206,8 +10221,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -10587,8 +10602,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -10612,8 +10627,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -11238,6 +11253,7 @@ GameObject:
   - component: {fileID: 7196516894384044734}
   - component: {fileID: 946347658477004105}
   - component: {fileID: 6831328338484520619}
+  - component: {fileID: 8100000000000000015}
   m_Layer: 0
   m_Name: CardSlot01 (2)
   m_TagString: Untagged
@@ -11650,8 +11666,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -11675,8 +11691,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -12261,8 +12277,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -12286,8 +12302,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -13034,6 +13050,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8434021275351447428}
   - component: {fileID: 4954191072763267507}
+  - component: {fileID: 8100000000000000016}
   m_Layer: 0
   m_Name: BossCard03
   m_TagString: Untagged
@@ -13478,6 +13495,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5266071970476718960}
   - component: {fileID: 3432149498639945}
+  - component: {fileID: 8100000000000000017}
   m_Layer: 0
   m_Name: Card04
   m_TagString: Untagged
@@ -13755,8 +13773,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -13780,8 +13798,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -13869,6 +13887,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8247577834791303428}
   - component: {fileID: 8163344324828193025}
+  - component: {fileID: 8100000000000000018}
   m_Layer: 0
   m_Name: Card02
   m_TagString: Untagged
@@ -14094,6 +14113,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6691371417659381810}
   - component: {fileID: 652315635583438265}
+  - component: {fileID: 8100000000000000019}
   m_Layer: 0
   m_Name: BossCard01
   m_TagString: Untagged
@@ -14237,8 +14257,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -14262,8 +14282,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -14435,8 +14455,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -14460,8 +14480,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -14512,6 +14532,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7848674646821112399}
   - component: {fileID: 7387666212537455376}
+  - component: {fileID: 8100000000000000020}
   m_Layer: 0
   m_Name: Card01
   m_TagString: Untagged
@@ -14807,6 +14828,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1870062068029675333}
   - component: {fileID: 2593252314997276909}
+  - component: {fileID: 8100000000000000021}
   m_Layer: 0
   m_Name: Card03
   m_TagString: Untagged
@@ -15273,6 +15295,7 @@ GameObject:
   m_Component:
   - component: {fileID: 189581246759584529}
   - component: {fileID: 6021091578575026488}
+  - component: {fileID: 8100000000000000022}
   m_Layer: 0
   m_Name: Card04
   m_TagString: Untagged
@@ -15511,6 +15534,7 @@ GameObject:
   - component: {fileID: 91683820703318552}
   - component: {fileID: 4307757819533637362}
   - component: {fileID: 9155834944804646503}
+  - component: {fileID: 8100000000000000023}
   m_Layer: 0
   m_Name: BossTab
   m_TagString: Untagged
@@ -15711,6 +15735,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9084677370486565013}
   - component: {fileID: 1267206807844595226}
+  - component: {fileID: 8100000000000000024}
   m_Layer: 0
   m_Name: Card01
   m_TagString: Untagged
@@ -17281,6 +17306,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1035366978371088289}
   - component: {fileID: 3010957187479666903}
+  - component: {fileID: 8100000000000000025}
   m_Layer: 0
   m_Name: Card03
   m_TagString: Untagged
@@ -18783,8 +18809,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -18808,8 +18834,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -19479,6 +19505,7 @@ GameObject:
   - component: {fileID: 1081344610658238391}
   - component: {fileID: 9056929335941448928}
   - component: {fileID: 2541689197646933231}
+  - component: {fileID: 8100000000000000026}
   m_Layer: 0
   m_Name: CardSlot01 (1)
   m_TagString: Untagged
@@ -19662,6 +19689,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5461213091911774073}
   - component: {fileID: 3882656886892120733}
+  - component: {fileID: 8100000000000000027}
   m_Layer: 0
   m_Name: Card02
   m_TagString: Untagged
@@ -19788,6 +19816,7 @@ GameObject:
   - component: {fileID: 1661160535568284473}
   - component: {fileID: 2815098472796061286}
   - component: {fileID: 8739932697508084036}
+  - component: {fileID: 8100000000000000028}
   m_Layer: 0
   m_Name: CardSlot01 (2)
   m_TagString: Untagged
@@ -20066,8 +20095,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -20091,8 +20120,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -20218,6 +20247,7 @@ GameObject:
   m_Component:
   - component: {fileID: 352958679557000108}
   - component: {fileID: 434077534416790874}
+  - component: {fileID: 8100000000000000029}
   m_Layer: 0
   m_Name: Card01
   m_TagString: Untagged
@@ -20511,8 +20541,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -20536,8 +20566,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -20895,6 +20925,7 @@ GameObject:
   - component: {fileID: 3330220481040607529}
   - component: {fileID: 7516858267567650231}
   - component: {fileID: 2701907155139875097}
+  - component: {fileID: 8100000000000000030}
   m_Layer: 0
   m_Name: PreviousPage
   m_TagString: Untagged
@@ -21300,8 +21331,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -21325,8 +21356,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -21513,6 +21544,7 @@ GameObject:
   - component: {fileID: 1199707821098502258}
   - component: {fileID: 8334717747026661325}
   - component: {fileID: 1698832906514328351}
+  - component: {fileID: 8100000000000000031}
   m_Layer: 0
   m_Name: BackToIndexButton
   m_TagString: Untagged
@@ -21635,6 +21667,7 @@ GameObject:
   - component: {fileID: 3043673856111724550}
   - component: {fileID: 4588856017889959036}
   - component: {fileID: 2046853679117915312}
+  - component: {fileID: 8100000000000000032}
   m_Layer: 0
   m_Name: CardSlot01 (1)
   m_TagString: Untagged
@@ -22009,8 +22042,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -22034,8 +22067,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -22640,6 +22673,7 @@ GameObject:
   - component: {fileID: 2135186084597272211}
   - component: {fileID: 8181447689447321026}
   - component: {fileID: 2152855684646849647}
+  - component: {fileID: 8100000000000000033}
   m_Layer: 0
   m_Name: CharacterTab
   m_TagString: Untagged
@@ -22892,8 +22926,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -22917,8 +22951,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -23387,6 +23421,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2506750862839938352}
   - component: {fileID: 5196106038111427044}
+  - component: {fileID: 8100000000000000034}
   m_Layer: 0
   m_Name: Card03
   m_TagString: Untagged
@@ -23548,6 +23583,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1597927598466714642}
   - component: {fileID: 6682749702948966624}
+  - component: {fileID: 8100000000000000035}
   m_Layer: 0
   m_Name: BossCard02
   m_TagString: Untagged
@@ -23674,6 +23710,7 @@ GameObject:
   - component: {fileID: 3918627070416295852}
   - component: {fileID: 4261728063015643578}
   - component: {fileID: 4976962631432114141}
+  - component: {fileID: 8100000000000000036}
   m_Layer: 0
   m_Name: CloseButton
   m_TagString: Untagged
@@ -23846,6 +23883,7 @@ GameObject:
   - component: {fileID: 4651479204762653950}
   - component: {fileID: 528755016876283392}
   - component: {fileID: 4667818447567411623}
+  - component: {fileID: 8100000000000000037}
   m_Layer: 0
   m_Name: NextPage
   m_TagString: Untagged
@@ -26750,8 +26788,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -26775,8 +26813,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -27741,6 +27779,7 @@ GameObject:
   - component: {fileID: 6850343365417697526}
   - component: {fileID: 7485332060668727098}
   - component: {fileID: 8185048248573055080}
+  - component: {fileID: 8100000000000000038}
   m_Layer: 0
   m_Name: CardSlot01 (1)
   m_TagString: Untagged
@@ -28302,8 +28341,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -28327,8 +28366,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -28913,8 +28952,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -28938,8 +28977,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -29249,6 +29288,7 @@ GameObject:
   - component: {fileID: 4509004478642920317}
   - component: {fileID: 8191856104597942255}
   - component: {fileID: 6793591407672025009}
+  - component: {fileID: 8100000000000000039}
   m_Layer: 0
   m_Name: CardSlot01 (2)
   m_TagString: Untagged
@@ -29452,8 +29492,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5C1A\u672A\u6536\u5F55"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
-  m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
+  m_sharedMaterial: {fileID: -6339712822564181305, guid: 60962f9cb38de22458b9003efe41daff, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -29477,8 +29517,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -34781,3 +34821,523 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5587554823030683437, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
   m_PrefabInstance: {fileID: 8849305745179529463}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8100000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 62293697646643440}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 122933444958970006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 165212595585313518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 301933984587274431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 779172929021338789}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 864717905121821036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1039272303085861145}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1651952472771207784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1882842337264490148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1911369896091352350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1987364419266476645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2169197768657324276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2766097101986380846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2970903760256645145}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3123878996929926096}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3524364029246090857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4173575499789775234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4335459062797205227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4418600179703399186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4619014982606453646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4656696367171267269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4725221925547921479}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4874227900967166849}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037384865267304301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5083223116205492288}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5517787518583828426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6184753517867352127}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6239211364822916594}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6389196422253698901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6416094977386689191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6576845997280726930}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6814338063096742014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6837004207263609300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7140101940081448942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7259356160810020576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7363153847256088291}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400935989218244221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7454697657272157969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8513910518494736534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9040806941532181790}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click

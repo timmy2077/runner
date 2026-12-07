@@ -21,6 +21,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
         public string title, description, hint, quote;
         public LifeStage stage;
         public Sprite portrait;
+        public JourneyCollectionCardView artwork;
         public Color tint = Color.white;
         public bool unlocked;
     }
@@ -101,7 +102,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
             bool unlocked = JourneyFlashcardCollection.Data.Contains(entries[i].routeId);
             if (unlocked) count++;
             items[i].gameObject.SetActive(true);
-            items[i].caption.text = unlocked ? StageTitle(entries[i].stage) + "  ·  " + entries[i].cardTitle : StageTitle(entries[i].stage) + "  ·  尚未遇见";
+            items[i].caption.text = unlocked ? StageTitle(entries[i].stage) + "  ·  " + entries[i].CollectionTitle : StageTitle(entries[i].stage) + "  ·  尚未遇见";
             items[i].lockedBadge.SetActive(!unlocked);
         }
         for (int i = entries.Count; i < items.Count; i++) items[i].gameObject.SetActive(false);
@@ -112,6 +113,18 @@ public class JourneyFlashcardPanel : MonoBehaviour
 
     public bool IsShowing => View != null && View.gameObject.activeInHierarchy;
 
+    public void RefreshCollection()
+    {
+        if (!IsShowing) return;
+        if (View.book != null)
+        {
+            if (!View.book.HasBindings) return;
+            PopulateBook();
+            ShowBookIndex();
+        }
+        else Show(onClose);
+    }
+
     void ShowDetail(JourneyRouteDefinition route)
     {
         selected = route;
@@ -120,13 +133,13 @@ public class JourneyFlashcardPanel : MonoBehaviour
         View.emptyState.SetActive(route == null);
         if (route == null) return;
         bool unlocked = JourneyFlashcardCollection.Data.Contains(route.routeId);
-        View.detailTitle.text = unlocked ? route.cardTitle : "尚未遇见的自己";
-        Sprite art = route.cardSprite != null ? route.cardSprite : route.characterSprite;
+        View.detailTitle.text = unlocked ? route.CollectionTitle : "尚未遇见的自己";
+        Sprite art = route.collectionCard != null ? route.CollectionPortrait : route.cardSprite != null ? route.cardSprite : route.characterSprite;
         View.artwork.sprite = art;
         View.lockedArtwork.sprite = routes.Settings != null && routes.Settings.lockedSilhouette != null ? routes.Settings.lockedSilhouette : art;
         View.artwork.gameObject.SetActive(unlocked && View.artwork.sprite != null);
         View.lockedArtwork.gameObject.SetActive(!unlocked && View.lockedArtwork.sprite != null);
-        View.description.text = unlocked ? route.description + "\n" + route.cardQuote : "在这一时期的第二次抉择中，遇见另一种可能。";
+        View.description.text = unlocked ? route.description + "\n" + route.CollectionQuote : "在这一时期的第二次抉择中，遇见另一种可能。";
         View.descriptionScroll.StopMovement();
         View.descriptionScroll.verticalNormalizedPosition = 1;
     }
@@ -181,8 +194,9 @@ public class JourneyFlashcardPanel : MonoBehaviour
                             unlocked = JourneyFlashcardCollection.Data.Contains("stage_" + (int)groupStage) });
                 foreach (var route in routes.Settings.routes ?? new JourneyRouteDefinition[0])
                     if (route != null && route.stage == groupStage)
-                        data.Add(new BookEntry { title = route.cardTitle, stage = route.stage, portrait = route.characterSprite,
-                            description = route.description + "\n\n" + route.cardQuote, quote = route.cardQuote,
+                        data.Add(new BookEntry { title = route.CollectionTitle, stage = route.stage, portrait = route.CollectionPortrait,
+                            artwork = route.collectionCard,
+                            description = route.description + "\n\n" + route.CollectionQuote, quote = route.CollectionQuote,
                             hint = "在" + BookStageTitle(groupStage) + "第二次抉择中选择“" + route.title + "”后收录。",
                             unlocked = JourneyFlashcardCollection.Data.Contains(route.routeId) });
             }
@@ -273,6 +287,11 @@ public class JourneyFlashcardPanel : MonoBehaviour
 
     static void SetBookCard(JourneyCollectionCardView view, BookEntry entry)
     {
+        if (entry.artwork != null)
+        {
+            view.CopyArtworkFrom(entry.artwork);
+            return;
+        }
         view.ApplyStage(entry.stage);
         if (view.cardTitle != null) view.cardTitle.text = entry.title;
         if (view.stage != null) view.stage.text = BookStageTitle(entry.stage);

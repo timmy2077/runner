@@ -37,6 +37,8 @@ public sealed class JourneySafeArea : MonoBehaviour
         rect.offsetMax = paddingMax;
     }
 
+    // Mirror horizontal cutout insets so centered UI stays at the screen center.
+    // Keep top/bottom system insets independent, as required by gesture navigation.
     public static Rect Normalize(Rect safePixels, Vector2 screenSize)
     {
         if (screenSize.x <= 0 || screenSize.y <= 0 || safePixels.width <= 0 || safePixels.height <= 0)
@@ -45,6 +47,15 @@ public sealed class JourneySafeArea : MonoBehaviour
         float bottom = Mathf.Clamp01(safePixels.yMin / screenSize.y);
         float right = Mathf.Clamp01(safePixels.xMax / screenSize.x);
         float top = Mathf.Clamp01(safePixels.yMax / screenSize.y);
-        return right > left && top > bottom ? Rect.MinMaxRect(left, bottom, right, top) : new Rect(0, 0, 1, 1);
+        if (right <= left || top <= bottom) return new Rect(0, 0, 1, 1);
+        float horizontalInset = Mathf.Max(left, 1f - right);
+        // A viewport that excludes the screen center has no centered safe subset.
+        // Preserve its usable rectangle instead of expanding into the cutout.
+        if (horizontalInset < 0.5f)
+        {
+            left = horizontalInset;
+            right = 1f - horizontalInset;
+        }
+        return Rect.MinMaxRect(left, bottom, right, top);
     }
 }

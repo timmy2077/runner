@@ -1,4 +1,82 @@
-﻿# 浮生六阶脚本功能与配置索引
+# 浮生六阶脚本功能与配置索引
+
+## 2026-12-07 滑铲障碍前后分层
+
+将用户的乒乓球桌、足球训练门顶层／底层切图接到现有 4 个 Near／Far 预制体。复用 `JourneyPassageLayers.cs`，Background 在角色后方，Foreground 同道遮挡、异道退后；保留原碰撞和预制体 GUID。`Tools/Align-SlideObstacleLayers.py` 只做配准，`Configure-SlideObstacleLayers.py` 备份后显式迁移并同步活动 QA；`Test-SlideObstacleLayers.ps1`／`Validate-SlideObstacleLayers.cs` 在隔离工程验证遮挡与净空。编辑入口、文件位置和检查边界见 [滑铲障碍前后分层说明](滑铲障碍前后分层说明.md)。
+
+## 2026-12-07 少年期校园坑洞与移动物件补充
+
+井口修订：去掉井盖、补完整洞口，保留原图片路径、662×223 画布与 GUID；两份工程及图片包同步。显式修订脚本与历史备份在 `outputs/adolescence-campus-supplement/no-lid/`，修订哈希见 `revision.json`；已安装后禁止重新执行初版切图，以免覆盖后续编辑。
+
+`Tools/Prepare-AdolescenceCampusSupplement.py` 为同一少年期任务追加 4 个校园坑洞和 4 个车辆／移动物件的透明 Sprite，显式准备提示词、检查切图、制作总览／ZIP，再定向安装至正式及活动 QA 工程。只增加缺失文件，已有目标或安装记录时拒绝覆盖；不添加移动逻辑或坑洞碰撞。清单与用途见 [少年期坑洞与移动物件补充说明](少年期坑洞与移动物件补充说明.md)。
+
+## 2026-12-07 少年期障碍素材 20 种
+
+新增 `Assets/Art/Obstacles/Adolescence/` 的 20 张独立透明 Sprite：12 个普通障碍、4 个滑铲障碍、4 个平台，并同步新素材到活动 StageMapCleanupQA。`Tools/Prepare-AdolescenceObstacleSet.py` 显式准备提示词、切图、检查透明边界与尺寸、首次安装和生成总览／ZIP；拒绝覆盖已有目录，不在编辑器或游戏运行时自动执行。使用清单及导入设置见 [少年期障碍素材20种说明](少年期障碍素材20种说明.md)。
+
+## 2026-12-07 操作教学与功能解锁
+
+F8 调试补充：`JourneyDebugTools.cs` 增加“跳过教学／恢复教学限制”开关；`JourneyControlTutorial.DebugBypassActive` 仅在编辑器或 Development Build 放行测试输入，直接选关默认放行。跳过时关闭并阻止教学，不修改真实解锁记录；普通新游戏仍保留教学限制。专项集成检查包含实际 F8 按钮及恢复限制路径。
+
+2026-12-07 素材清理补充：`Tools/Sync-ObstacleDeletions.py` 按用户 QA 删除清单显式清理正式工程的 51 张旧图片、两份工程中 22 个无引用的失效预制体，以及童年 Chunk01 中三个失效障碍子树；先备份，核对路径与引用，保留新隧道分层图片，不自动运行。清单、哈希与恢复步骤见 [障碍素材删除同步记录](障碍素材删除同步记录.md)。
+
+| 脚本／工具 | 用途 |
+| --- | --- |
+| `JourneyControlTutorial.cs` | 四项基础操作、当次人生解锁查询和统一输入许可。 |
+| `JourneyControlTutorialView.cs` | 绑定用户 GameHUD 教学节点，控制遮罩、箭头、描述和按钮显隐；提供手动触发、取消、完成事件，不重建布局。 |
+| `JourneyRunState.cs`、`LifeJourneySession.cs` | 记录当次人生解锁，本关重试保留，新人生重置。 |
+| `PlayerController.cs`、`JourneyUI.cs` | 统一限制按钮／键盘／手势入口，实际执行动作时完成教学；公开手动触发接口。 |
+| `Tools/Configure-ControlTutorial.py` | 显式迁移用户 TouchControls 子树和箭头，保留其他 HUD 和点击音，绑定两份预制体。 |
+| `Tools/Validate-ControlTutorial.cs`、`Tools/Test-ControlTutorial.ps1` | 隔离真实玩家物理、HUD 按钮与手势集成检查，不覆盖用户活动工程。 |
+
+配置与后续触发接口见 [操作教学与功能解锁说明](操作教学与功能解锁说明.md)。
+
+## 2026-12-07 GameHUD 移动端操作
+
+实际 HUD 新增右下角水平排列的 JumpButton／SlideButton，使用暖赭金哑光、白色外沿的透明图片；左半屏上滑远道、下滑近道，保留键盘。配置与真机／编辑器测试入口见 [GameHUD移动端操作说明](GameHUD移动端操作说明.md)。
+
+| 脚本／资产 | 用途 |
+| --- | --- |
+| `JourneyMobileControls.cs` | 非遮挡式左屏手势，按 fingerId 跟踪多指、滑距／方向／时长过滤、每次起手一次换道、UI 命中排除，暂停／后台／焦点丢失重置。只调用现有 SetLane，不修改可编辑布局。 |
+| `JourneyUI.cs` | 为标准 Button 的 Slide action 补接 RequestSlide；Jump 复用已有 RequestJump。显示条件沿用移动端／Show Touch Controls 与时期能力。 |
+| `JourneyMobileControlsTools.cs` | 显式首次补建 HUD 缺失分支及 Jump／Slide 绑定；已有控件时停止，支持在当前 GameHUD Prefab Stage 添加并保留用户编辑。 |
+| `Resources/JourneyUI/MobileControls/` | 两张 512 × 512 透明按钮 Sprite，无 mipmap、无压缩。 |
+| `Tools/Validate-MobileControls.cs` | 隔离 Unity 验证实际 HUD、按钮、手势、UI 排除、暂停恢复和可编辑位置保留；输出 `outputs/runner-mobile-controls/`。 |
+| `Tools/Install-MobileControls.py` | 验证通过后核对正式 HUD 源哈希，只合入新分支与两个动作引用；保留其他原有序列化块。已有安装标记时拒绝重跑。 |
+
+## 2026-12-07 六时期全部地图阴影
+
+复用现有 `ChunkLaneLines.cs`，无需新增运行时脚本。六时期全部 25 个实际地图／备用背景均配置各自近／远道阴影，新增 10 张裁透明边的 Sprite、更新原本缺少阴影的 24 个预制体。原童年 Chunk01 和全部地图原图保留；配置方式、各时期边界与 Inspector 调整入口见 [六时期地图配置指引](六时期地图配置指引.md)。
+
+| 工具 | 用途 |
+| --- | --- |
+| `Tools/Extend-StageLaneShadows.py` | 按各时期实际地面制作近／远道透明遮罩，默认只生成预览和清单；显式 `--install` 添加缺失 Sprite、阴影子节点、切换组件和引用。逐块校验无关序列化内容及 meta 保留；现有控制器跳过，已安装时拒绝重跑覆盖。依赖 Pillow、NumPy，不发起生图请求。 |
+| `Tools/Validate-AllStageLaneShadows.cs` | 仅在隔离 StageMapCleanupQA 验证 25 个预制体的实际导入、对应时期／跑道、父子关系、地图边界、换道与池复用、不改手调外观，输出 12 张代表状态渲染。结果与备份在 `outputs/all-stage-lane-shadows/`。 |
+
+## 2026-12-07 童年跑道轮廓阴影
+
+本次补查确认 Unity 中打开的未保存 `Chunk01*` 仍保留旧矩形。已先保存并备份用户修改，再定点合并八个阴影相关块；其余 87 个原块保留。编辑副本同步记录在 `outputs/childhood-lane-contours/prefab-stage-sync/`，没有新增正式运行时代码；外部修改后需检查实际打开的预制体层级是否已重载。
+
+`ChunkLaneLines.cs` 为第二块地图增加 `additionalLine1`／`additionalLine2` 可编辑引用数组，同步原有两条阴影显隐；`OnEnable` 重置跑道缓存，保证片段复用后重新同步。不修改运行时外观或布局。童年 Chunk01 的四张阴影分别挂在两张 StageMap 下，以裁过空白的透明 Sprite 贴合泥土边缘；具体层级、颜色与编辑方式见 [六时期地图配置指引](六时期地图配置指引.md)。
+
+| 工具 | 功能 |
+| --- | --- |
+| `Tools/Prepare-ChildhoodLaneShadows.py` | 从当前童年地图提取连续泥土轮廓，避开草叶与花朵，输出近／远道透明贴图及预览；显式 `--install` 核对源哈希后首次安装并定点修改四个阴影的层级／引用。保留其他资产与原组件身份，已有结果时停止；依赖 Pillow、NumPy，无生图请求。 |
+| `Tools/Validate-ChildhoodLaneShadows.cs` | 在隔离 StageMapCleanupQA 验证实际 Unity 导入尺寸／PPU、父子关系、无间隙无重叠的地图边界、换道和复用显隐逻辑，渲染两种状态与拼接。不生成或覆盖正式资产。输出在 `outputs/childhood-lane-contours/`。 |
+
+## 2026-12-07 跑道阴影直角贴边与草地质感（历史，阴影已改用上述轮廓贴图）
+
+`Childhood/Chunk01.prefab` 的 Line1／Line2 换为独立 `LaneShadowRect.png`，去掉设置按钮底图带来的圆角和透明留边。中心 X=8.36、宽度=33.44，精确贴齐两块背景的左右边界；保持实际厚度、Y、颜色及 `ChunkLaneLines.cs` 换道逻辑。配置、备份与静态验证见 [六时期地图配置指引](六时期地图配置指引.md)及 `outputs/chunk-lane-lines-square/`。未新增运行时脚本。
+
+`Tools/Match-ChildhoodGrass.py` 将现有 OldAge.png 的柔和草地笔触合成到 Childhood.png 三条草带，保持其他景物、透明度、尺寸、meta 和 GUID。默认输出预览与备份，显式 `--apply` 核对源哈希后安装，拒绝覆盖已安装结果或后续改动；依赖 Pillow、NumPy，不发起生图请求。输出在 `outputs/childhood-oldage-grass/`。
+
+## 2026-12-07 跑道阴影线越界修正（历史）
+
+`Childhood/Chunk01.prefab` 的 Line1／Line2 已仅修改中心 X 与 X 缩放，横向边界限制在两块 StageMap 总宽之内，不再遮盖相邻片段。`ChunkLaneLines.cs` 换道切换逻辑未改，无新增脚本；数值检查与原件备份在 `outputs/chunk-lane-lines-bounds/`，具体配置见 [六时期地图配置指引](六时期地图配置指引.md)。
+
+## 2026-12-07 童年上方草地补细节（历史，已换用上面的老年草地质感）
+
+`Tools/Detail-ChildhoodUpperGrass.py` 从既有中间草缝提取笔触、草叶色块和小花，翻转并羽化合成到上方草地边缘，使草尖伸入跑道。仅输出到 `outputs/childhood-upper-grass/`，保留原图备份；核对尺寸、修改范围、左右循环边缘像素与哈希，不自动覆盖正式资源。依赖 Pillow、NumPy。本次成品已原位替换 Childhood.png，meta 和引用保留，无新增 Unity 脚本；说明见 [六时期地图配置指引](六时期地图配置指引.md)。
 
 ## 2026-12-06 Boss 专属循环与胜利退场
 
@@ -499,6 +577,7 @@ MainMenu 根节点 JourneyScreenView 的 Actions / CloseAbout 恢复绑定实际
 | [JourneyLaneGuide.cs](../Script/Runtime/Presentation/JourneyLaneGuide.cs) | 在镜头范围内画两条轻量地面参考线，并突出当前跑道，帮助看清前后道视觉位置。 | 关卡生成器初始化后自动挂在LifeCourseGenerator对象；高度读取PlayerController.GetLaneHeight，跟随场景射线，不添加第二套物理地面。 |
 | [JourneyLaneRailsEditor.cs](../Editor/JourneyLaneRailsEditor.cs) | 射线使用说明、近远道选择按钮、Scene 垂直拖动手柄和快捷菜单。 | Editor 专用；菜单“浮生六阶/选择跑道射线”选中当前场景的根物体。停止 Play 后调整并保存场景可永久保留。 |
 | [JourneyPresentation.cs](../Script/Runtime/Presentation/JourneyPresentation.cs) | 死亡时逐渐降低饱和度和音量，管理运行时URP后处理并在销毁时恢复原相机设置。 | 会话自动加到主相机，需URP相机支持；deathFadeSeconds在总配置调整。主音量读取runner.journey.volume设置。 |
+| [ChunkLaneLines.cs](../Script/Runtime/Presentation/ChunkLaneLines.cs) | 压暗另一条跑道：远道时显示近道阴影 Line1，近道时显示远道阴影 Line2；同步所有地图块。 | 挂在 `Childhood/Chunk01.prefab` 根节点。Line1／Line2 绑定第一块地图，Additional Line1／Additional Line2 数组绑定后续地图阴影；OnEnable 重新同步，保留所有手动外观和布局。 |
 
 ### 声音
 
@@ -708,3 +787,250 @@ JourneyUI 与 JourneyLevelHUDView 对已手动删除的旧 HUD 控件、路线�
 | `Tools/Recolor-ChildhoodToyRow.py` | 对用户截图中八种玩具的现有 PNG 做独立配色映射；默认仅备份并输出预览，显式 `--apply` 在源哈希核对后替换这八张图片，同步四十种总览、清单与 ZIP，保持逐像素 Alpha、尺寸、暗色描边及全部 metadata。已应用即停止，避免重复套色或覆盖后续手动修改。依赖 Pillow、NumPy，不发起生图请求。 |
 
 配色表、备份与图片位置见[童年障碍新增40种素材说明](童年障碍新增40种素材说明.md)的第一排八种玩具配色调整。
+
+
+## 2026-12-07 青年西装形态跑步补帧
+
+无新增游戏脚本。`青年动画/动画片段/西装形态/跑步.anim` 插入 `YoungAdultSuitRun_05a.png`，时间 0.28125 秒，保留原片段时长、循环和关键帧。Unity 透明导入、尺寸/Pivot/PPU、14 个实际采样区间验证通过。制作与验证脚本仅在忽略的 `outputs/youth-suit-run-inbetween` 中，不会自动运行。使用方法见[青年期跑步补帧说明](青年期跑步补帧说明.md)。
+
+
+## 2026-12-07 幼年期障碍素材与预制体
+
+| 工具 | 用途 |
+| --- | --- |
+| `Tools/Prepare-InfancyObstacleSet.py` | 将三张指定 4×2 原图拆成二十四张透明 Sprite，裁空白、保留主体、输出预览／清单／ZIP；显式 `--install` 才新增缺失 PNG 和独立 metadata，验证旧障碍与幼年地图哈希。依赖 Pillow、NumPy，不发起生图请求。 |
+| `Tools/Build-InfancyObstaclePrefabs.cs` | 仅在隔离 StageMapCleanupQA 显式首次建立四种爬行通道、四种低平台各近／远道共十六个预制体，复用 JourneyLaneHazard；使用实际幼年角色和原有低跳能力验证完整爬过、跳上并继续爬行、异道过滤和抑制复用。不放入正式 Assets/Editor。 |
+| `Tools/Test-InfancyObstaclePrefabs.ps1` | 边界检查后镜像隔离工程并执行导入、首次制作和运行验证，报告／截图到 outputs/infancy-obstacle-set；不改源地图。 |
+| `Tools/Install-InfancyObstaclePrefabs.py` | 只在隔离验证通过且图片／旧地图哈希未变时安装十六个缺失预制体，拒绝覆盖已有目标。 |
+
+文件、配色与 Inspector 编辑方式见[幼年期障碍素材与预制体说明](幼年期障碍素材与预制体说明.md)。无运行时代码变更。
+
+
+## 2026-12-07 童年校园新增素材与预制体
+
+| 工具 | 功能 |
+| --- | --- |
+| `Tools/Prepare-ChildhoodSchoolSet.py` | 三张 4×2 原图及四张滑铲视角修订切片，整理为 24 张独立透明 Sprite；输出总览、尺寸／哈希清单和 ZIP。显式 --install 仅添加缺失图片与独立 metadata，验证全部旧障碍和地图哈希，不覆盖已安装目录。依赖 Pillow、NumPy，不发起生图请求。 |
+| `Tools/Build-ChildhoodSchoolPrefabs.cs` | 仅在隔离 StageMapCleanupQA 首次建立四种滑铲、四种平台各近／远道共 16 个可编辑预制体；使用真实童年角色验证站立重叠、滑铲全程通过、平台落地／奔跑、异道过滤、抑制复用与美术位置保持。不进入正式 Assets/Editor。 |
+| `Tools/Test-ChildhoodSchoolPrefabs.ps1` | 路径边界检查后镜像隔离工程，运行 Unity 制作／验证，报告与截图输出到 outputs/childhood-school-set，不改正式 Chunk。 |
+| `Tools/Install-ChildhoodSchoolPrefabs.py` | 只在隔离验证通过、已有图片和地图哈希一致时安装 16 个缺失动作预制体及 metadata，拒绝覆盖用户资产。 |
+
+素材和预制体均放在 Childhood/SchoolSet 新目录，采用每种物品正常的实物颜色；保留已做的童年、幼年素材。尺寸、英文文件名和 Inspector 操作见[童年校园新增素材与预制体说明](童年校园新增素材与预制体说明.md)。无运行时代码变更。
+
+
+## 2026-12-07 童年期长平台与素材哑光修订
+
+| 工具 | 用途 |
+| --- | --- |
+| `Tools/Matte-ChildhoodSchoolSprites.py` | 仅修订新 SchoolSet 24 图的亮条和渐变反光，保持尺寸、精确 Alpha、暗色轮廓、metadata／GUID 和预制体；先备份预览，显式 --apply 核对哈希后安装，刷新图片清单、总览与 ZIP，已应用拒绝覆盖。依赖 Pillow、NumPy，不发起生图请求。 |
+| `Tools/Prepare-ChildhoodLongPlatforms.py` | 保持短版两端造型，延长中段，制作四张 12 世界单位的长平台图；显式 --install 添加缺失图和独立 GUID，核对旧资产哈希。依赖 Pillow、NumPy。 |
+| `Tools/Build-ChildhoodLongPlatforms.cs` | 仅在隔离 StageMapCleanupQA 首次建立近／远道八个长平台预制体，验证实际童年角色连续跑动 8.4 单位、实体支撑、异道和抑制复用。不放入正式 Assets/Editor。 |
+| `Tools/Test-ChildhoodLongPlatforms.ps1` | 路径边界检查后同步隔离工程并运行 Unity 制作／验证，报告与截图输出 outputs/childhood-long-platforms。 |
+| `Tools/Install-ChildhoodLongPlatforms.py` | 仅在运行验证通过、图像和旧资产哈希一致时安装八个缺失长平台预制体，拒绝覆盖。 |
+
+图片及预制体均位于 Childhood/SchoolSet，短版保留；当前共 28 图、24 个动作预制体。用法和范围见[童年期长平台与哑光修订说明](童年期长平台与哑光修订说明.md)。无运行时脚本或旧关卡排布变更。
+
+
+## 2026-12-07 童年心魔朝向、两倍尺寸与四分之一处出现
+
+| 脚本／工具 | 本次职责 |
+| --- | --- |
+| `Assets/Script/Runtime/Combat/BossDefinition.cs` | 每个形态提供 Flip X 镜像开关。童年正式形态显示高度 4.4（按反馈改为原来的两倍）、镜像开启。 |
+| `Assets/Script/Runtime/Presentation/BossPresentation.cs` | 镜像完整 Appearance 挂点；缓存 Sprite 网格顶点并计算 VisibleBounds，按实际主体边缘定位，排除透明留白。 |
+| `Assets/Script/Runtime/Encounters/JourneyDemonSettings.cs` | 提供 Anchor To Right Edge、Right Edge Inset（屏幕宽度比例）与 Vertical Offset（世界单位），保留 Inspector 编辑入口。 |
+| `Assets/Script/Runtime/Encounters/JourneyBossController.cs` | 缩放／动画后测量可见右边缘，按相机宽度锚定；增加纵向偏移和直接在屏内入场选项。 |
+| `Assets/Script/Runtime/Generation/ChunkSpawner.cs` | Boss Reveal Progress、Boss Reveal Inside Screen 控制第一块 BossChunk 内的显示阈值和入场方式；IsOrdinaryChunk 排除专属 Boss 重复引用。 |
+| `Assets/Script/Runtime/Generation/JourneyChunkLayout.cs`、`LifeCourseGenerator.cs` | 实际布局／目录跳过专属 Boss 重复项；提供 BossRevealX、IsAtBossRevealPoint 等进度接口。 |
+| `Assets/Script/Runtime/Encounters/JourneyEncounterDirector.cs` | 入场预警与距离阈值都满足后生成心魔；预警图片计时结束即可隐藏，不反复播放。 |
+| `Assets/Editor/JourneyChunkSpawnerEditor.cs` | 预览使用同一普通目录过滤，提示重复 BossChunk，并说明显示进度的含义。 |
+| `Tools/Configure-ChildhoodBossPresentation.py` | 此次正式配置工具，精确修改三个童年配置文件并备份，已有配置清单时拒绝重复运行。 |
+| `Tools/Validate-ChildhoodBossPresentation.cs` | 隔离 Unity 中验证显示阈值、尺寸／镜像、三种屏幕比例和手动位置控件；检查伤害／暂停／胜利退场，并回归其他三时期入场。 |
+| `Tools/Test-ChildhoodBossPresentation.ps1` | 路径边界检查后准备隔离工程、调用上述测试并输出报告，不改正式场景或预制体。 |
+
+使用位置与当前数值见[Boss专属关卡与过场流程](Boss专属关卡与过场流程.md)。
+
+
+## 2026-12-07 右侧可编辑 Boss 血量框
+
+| 脚本／工具 | 用途 |
+| --- | --- |
+| `Assets/Script/Runtime/UI/JourneyLevelHUDView.cs` | 新增 BossCard 整体引用，按实际配置血量的 Boss 显隐；优先显示当前形态头像，沿用真实 Health / MaxHealth 与 Fill 数据更新，不改预制体布局。 |
+| `Tools/Build-BossHealthHUD.cs` | 在隔离 Unity 工程显式克隆现有玩家框并镜像节点布局，首次添加可编辑 BossCard、TMP 血量和绑定；验证扣血／归零／形态切换／暂停／显隐／三种屏幕比例与安全区。已有 BossCard 时拒绝覆盖。 |
+| `Tools/Test-BossHealthHUD.ps1` | 记录源 HUD 哈希与备份，准备隔离项目、执行制作及实际战斗 UI 验证；不自动安装到正式 Assets。 |
+| `Tools/Apply-BossHealthHUD.py` | 验证通过且源 HUD 哈希未变时，仅合入新增分支、父节点子引用与四项数据绑定及整体 BossCard 引用；保留其他组件原文，安装后拒绝重复执行。 |
+
+编辑入口为 `Assets/Prefabs/UI/GameHUD.prefab → SafeArea/LevelHUDArtwork/BossCard`，详见[Boss血量框编辑说明](Boss血量框编辑说明.md)。
+
+
+童年心魔纵向配置更新：`JourneyDemonSettings.asset → Demons → Element 0 → Vertical Offset` 当前为 `0.5`；`JourneyBossController.Animate()` 将它加到本体 Y 坐标，正数上移、负数下移。Inspector 需滚动到条目底部查看。
+
+## 2026-12-07 Android 开发环境安装
+
+本次仅安装本机 Unity 2022.3.62f1 的 Android Build Support、SDK、NDK 和 OpenJDK，并配置为默认内置路径；没有新增或修改游戏运行时脚本。安装位置、版本和验证结果见 [Android开发环境安装说明](Android开发环境安装说明.md)。
+
+
+## 2026-12-07 统一按钮机械开关音
+
+| 脚本／工具 | 作用 |
+| --- | --- |
+| `Assets/Script/Runtime/UI/JourneyButtonClickSound.cs` | 挂在实际 UI Button 上，监听有效点击／提交并通过 JourneyAudio 播放可编辑 Sound Key；启用时绑定、禁用时解绑，不修改视觉或业务回调。 |
+| `Assets/Script/Runtime/UI/JourneyUI.cs` | 移除 Invoke 中重复的通用 UI_Click，公共按钮声音交给预制体组件；原语义反馈保留。 |
+| `Tools/Configure-ButtonSwitchSound.py` | 首次显式制作原创开关 WAV、添加112个非视觉按钮组件（20份预制体）并处理嵌套源继承；保留 GUID／UI 布局，更新配置／清单／试听说明，已有安装记录即停止。依赖 NumPy。 |
+| `Tools/Validate-ButtonSwitchSound.cs` | 隔离 Unity 里核对预制体含嵌套按钮覆盖、真实指针／Submit 与禁用、暂停、音量及静音，确认只播放一次开关声。 |
+| `Tools/Test-ButtonSwitchSound.ps1` | 检查锁与路径边界，准备未占用的 AudioIntegrationQA 隔离副本并运行专项测试，不自动改正式预制体。 |
+
+日常调整见[音效接入与配置](音效接入与配置.md)的“按钮统一为机械开关点击声”。
+
+## 2026-12-07 图鉴空卡位字体统一
+
+`CollectionBook.prefab` 的 22 个 `LockedCaption` 统一使用童年 Card03 已编辑的手写 SDF 字体、配套材质和字号 20；更新 21 个旧卡位，仅变更字体、材质、字号与基准字号四项配置，无运行时脚本改动。详见 [书本图鉴预制体说明](书本图鉴预制体说明.md)。本次显式迁移及备份记录位于 `outputs/collection-locked-font-sync`，不会随游戏或编辑器启动自动执行。
+
+## 2026-12-07 单侧挖孔 UI 水平居中
+
+| 脚本／工具 | 本次职责 |
+| --- | --- |
+| `JourneySafeArea.cs` | 按左右较大挖孔避让值对称内缩，让共用 UI 容器保持屏幕水平中心；保留上下系统安全区、作者内边距和异常窄视口兼容。 |
+| `Tools/Validate-SafeAreaCentering.cs` | 在隔离 Unity 工程验证真实组件与 RectTransform，复现 2772×1280 下单侧避让导致的偏移，检查旋转、内边距与回退。 |
+| `Tools/Test-SafeAreaCentering.ps1` | 只建立并运行小型 SafeAreaCenteringQA 工程，不改正式预制体，不占用其他正在运行的 QA 工程。 |
+
+说明与新 APK 复测步骤见 [横屏手机适配说明](横屏手机适配说明.md)。
+
+## 2026-12-07 布艺隧道前后分层
+
+| 脚本／工具 | 作用 |
+| --- | --- |
+| `Assets/Script/Runtime/Presentation/JourneyPassageLayers.cs` | 按现有障碍跑道归属切换前景 SpriteRenderer 的排序；同道遮住筒内角色，异道退至背景，支持 Inspector 编辑，不改布局、碰撞或启用状态。 |
+| `Tools/Split-FabricTunnel.py` | 首次显式拆分布艺隧道圆面／左半洞沿与右洞沿／筒身，添加近远道前后层并备份原预制体；拒绝自动重复安装。 |
+| `Tools/Validate-FabricTunnelLayers.cs` | 隔离 Unity 中检查真实分层与障碍组件、素材对齐、近远道和自动分配排序、抑制复用及顶部碰撞体；输出角色穿行静帧。玩家与会话仅使用测试 API 桩，不替代完整实机通关验证。 |
+| `Tools/Test-FabricTunnelLayers.ps1` | 创建独立 FabricTunnelLayersQA，复制本次相关资产并启动 Unity 检查，不覆盖其他 QA 项目。 |
+
+配置说明见 [幼年期障碍素材与预制体说明](幼年期障碍素材与预制体说明.md)。
+
+
+## 2026-12-07 Boss 动画目录归类
+
+| 工具 | 用途 |
+| --- | --- |
+| `Tools/Organize-BossAnimations.py` | 显式整理 11 个 Boss 素材根目录及黑影怪 Pounce 子目录至 `Assets/Sprite/Boss动画`，按四时期／形态／动作分类，连同 metadata 移动并逐文件核对 SHA-256；更新三个编辑器／配置工具的旧路径。默认预览，`--apply` 才执行，已整理拒绝覆盖，不自动运行或重建预制体。 |
+
+未新增运行时组件。配置与旧目录对照见[Boss动画目录使用指引](Boss动画目录使用指引.md)。
+
+## 2026-12-07 幼年期指定 13 种障碍
+
+配置见 [幼年期13种障碍摆放指引](幼年期13种障碍摆放指引.md)。复用 JourneyLaneHazard 和 JourneyPassageLayers，无新增运行时布局脚本。
+
+| 工具 | 用途 |
+| --- | --- |
+| `Tools/Build-InfancySelectedLayout.cs` | 隔离 AudioIntegrationQA 首次建立 22 个普通物件近远道预制体，将 13 种物件按 5／4／4 摆入三个 Chunk，并用原能力实跑验证；已有布局拒绝重建。 |
+| `Tools/Test-InfancySelectedLayout.ps1` | 检查隔离工程锁、记录源哈希、同步测试副本并启动 Unity，不改正式关卡。 |
+| `Tools/Install-InfancySelectedLayout.py` | 验证通过且源哈希未变化时，备份并安装三个 Chunk 和新增 Household；原 GUID 与其他资产保留，拒绝重复覆盖。 |
+
+
+## 2026-12-07 技能按钮与冷却
+
+| 脚本／工具 | 用途 |
+| --- | --- |
+| `Assets/Script/Runtime/UI/JourneyStageSkillButtonView.cs` | 引用六时期现有道具，提供技能事件、可配置秒数冷却、Radial360 遮罩和 TMP 秒数；暂停冻结、新时期清空，保留预制体视觉编辑。 |
+| `Tools/Configure-StageSkillButton.py` | 首次显式建立技能节点并拆出原跳跃／滑铲图标；备份 HUD，已有节点拒绝覆盖。 |
+| `Tools/Validate-StageSkillButton.cs` | 隔离 Unity 验证现有道具引用、80×80 图标、冷却／输入／暂停／时期重置与三种横屏截图。 |
+| `Tools/Test-StageSkillButton.ps1` | 同步到关闭的 AudioIntegrationQA 并启动验证，保留其他打开的工程。 |
+
+| `Tools/Sync-StageSkillButtonToOpenQA.py` | 将新增技能分支与两个 Icon 的定向改动合入当前 QA，逐节点保留其他 HUD 用户编辑并备份；拒绝重复覆盖。 |
+
+配置见 [GameHUD技能按钮与冷却说明](GameHUD技能按钮与冷却说明.md)。
+
+
+2026-12-07 补充：`Configure-StageSkillButton.py` 的小人拆图增加连通轮廓筛选，清除细圆框残留；JumpIcon、SlideIcon 只保留透明小人。
+
+## 2026-12-07 12 张角色形态闪卡
+
+沿用实际 CardSlot 制作 12 个可编辑变体与独立预览场景，12 张立绘为 584×1056、已有专武为 256×256；全部文字使用 MiSansRegularSDF。十种专武图片待补。入口、完整缺件清单及正式收录接入边界见 [角色闪卡12张配置指引](角色闪卡12张配置指引.md)。未新增运行时脚本，不覆盖原卡位、书本和走向配置。
+
+| 工具 | 用途 |
+| --- | --- |
+| `Tools/Prepare-CharacterFlashcards.py` | 按项目既有画布等比缩放用户提供的角色与已有专武，生成新资源和清单；下载原图保留。 |
+| `Tools/Build-CharacterFlashcards.cs` | 仅在隔离工程首次建立 12 个缺失 CardSlot 变体、可编辑预览场景、逐卡渲染，并验证实际 Play 和 3D 展示复制。 |
+| `Tools/Test-CharacterFlashcards.ps1` | 检查隔离工程锁并记录原 UI／走向哈希，启动隔离 Unity 验证。 |
+| `Tools/Install-CharacterFlashcards.py` | 验证通过且原文件未改时仅安装新卡片、图片与预览场景，打包可编辑资产，拒绝重复覆盖。 |
+
+## 2026-12-07 F8 一键解锁所有闪卡
+
+使用方式与解锁范围见 [F8闪卡解锁测试指引](F8闪卡解锁测试指引.md)。按钮位于技能解锁下方，外观来自可编辑 Resources/JourneyUI/DebugTools/UnlockAllFlashcardsButton.prefab；本轮正常／测试收藏同时解锁，退出运行清空，不产生存档。
+
+| 脚本／资产 | 用途 |
+| --- | --- |
+| `JourneyDebugTools.UnlockAllFlashcards()` | F8 入口、状态提示和图鉴刷新；只解锁收藏，不更改玩法状态。每次打开测试台复用按钮实例。 |
+| `JourneyFlashcardCollection.UnlockAllConfiguredForTesting()` | 动态读取时期、走向与 Boss ID，填入会话内 normal／test 集合，跳过空项并去重；仅编辑器和开发构建生效。 |
+| `JourneyFlashcardPanel.RefreshCollection()` | 刷新已打开书本的当前页和锁定状态，未打开时不主动弹出图鉴。 |
+| `Tools/Test-F8Flashcards.cs`、`Tools/Test-F8Flashcards.ps1` | 隔离 Unity 首次制作缺失按钮，验证真实 F8 点击解锁 22 张现有卡、图鉴翻页刷新、重复点击、按钮视觉修改保留、跨测试时期与会话清空。已有按钮资产不重建。 |
+
+## 2026-12-07 Boss 预警背景渐显渐隐
+
+`JourneyBossWarningView.cs` 在实际 BossWarningPanel 的 WarningBg 上播放一秒完整周期的平滑不透明度呼吸（半秒渐显、半秒渐隐）。Inspector 可调整周期和最暗倍数；最亮透明度由用户的 Image Color Alpha 决定，不改布局或 WarningArtwork。暂停冻结、结束恢复、再次显示重置。字段说明见 [Boss预警背景动画指引](Boss预警背景动画指引.md)。`Tools/Test-BossWarningPulse.cs` 仅在隔离工程验证真实预警及生命周期，报告位于 `outputs/boss-warning-pulse`。
+
+## 2026-12-07 GameHUD 红／橙／灰血条
+
+此方案已被下方 Boss 专用长血条方案替代；本节旧工具只作历史记录，不用于当前版本。
+
+| 脚本／工具 | 用途 |
+| --- | --- |
+| `JourneyHealthBarView.cs` | 按真实血量控制水平填充及红色正常／橙色低血／灰色空槽，颜色与阈值可在 Inspector 编辑。 |
+| `JourneyLevelHUDView.cs` | 将玩家和 Boss 当前／最大生命值传给各自血条组件，保留旧 Image 引用兼容。 |
+| `Tools/Prepare-HUDHealthBars.py` | 备份 HUD，首次生成白色底图、灰色空槽及绑定，仅修改必要序列化块。 |
+| `Tools/Test-HUDHealthBars.cs`、`Tools/Test-HUDHealthBars.ps1` | 隔离 Unity 验证三态预览、真实玩家血量、Boss 扣血和零血显示。 |
+| `Tools/Install-HUDHealthBars.py` | 验证成功且源 HUD 哈希未变化时安装候选，拒绝覆盖后续用户编辑。 |
+
+## 2026-12-07 Boss 专用红／橙／黄长血条（当前方案）
+
+角色恢复原血条。仅 Boss 使用三张 2048×128 独立纯色长切图，去除旧图两端留白和灰色节点，填充均匀内缩 2 单位。配置见 [GameHUD血条配置指引](GameHUD血条配置指引.md)。
+
+| 脚本／工具 | 用途 |
+| --- | --- |
+| `JourneyHealthBarView.cs` | Boss 水平血量填充及红／橙／黄 Sprite 切换，默认阈值 66%／33%，不操作角色。 |
+| `JourneyLevelHUDView.cs` | Boss 传入新组件，角色沿用原 Image 填充逻辑。 |
+| `Tools/Prepare-BossLongHealthBars.py` | 创建三色长图，备份 HUD，定向恢复角色并更新 Boss 填充范围与绑定。 |
+| `Tools/Test-BossLongHealthBars.cs`、`.ps1` | 隔离 Unity 验证编译、四态预览、角色恢复和真实 Boss 扣血。 |
+| `Tools/Install-BossLongHealthBars.py` | 验证通过且源哈希未变化后安装，拒绝覆盖后续编辑。 |
+
+
+## 2026-12-07 设置按钮切换测试入口与教学调试
+
+使用说明见 [设置测试入口与调试功能说明](设置测试入口与调试功能说明.md)。设置中的「手动存档」仅更换点击行为，整个 SettingsPanel.prefab 保持原样；点击切换「测试 · F8」入口。普通手机包可通过此按钮首次启用测试台，电脑版 F8 保留。
+
+| 脚本／资产 | 用途 |
+| --- | --- |
+| `JourneySettingsView.Initialize()` | 将现有 manualSave 绑定到入口开关，不修改标签、图片或布局。 |
+| `JourneyDebugTools.ToggleEntryFromSettings() / SetEntryVisible()` | 按需创建、显示隐藏入口；安全关闭测试台，保持原暂停状态。 |
+| `JourneyDebugTools.PreviewTutorial() / ResetTutorialUnlocks() / ResetSkillCooldown()` | 四种教学单独预览、本轮教学解锁重置和实际角色技能冷却重置。 |
+| `JourneyDebugTools.Available` | 编辑器／开发包和设置手动启用后的普通手机包统一开放调试接口；切关、进度、技能、教学和收藏使用相同条件。此前“仅编辑器和开发包”说明以本节为准。 |
+| `JourneyDebugExtraControls.cs`、`ExtraDebugControls.prefab` | 六个新增按钮的逻辑绑定与可编辑纯色 TMP 控件；打开测试台复用，不重复重建。 |
+| `Tools/Validate-DebugSettings.cs`、`Tools/Test-DebugSettings.ps1` | 隔离 Unity 首次建立缺失控件并执行 31 项实际设置与测试台集成检查，生成预览。 |
+| `Tools/Install-DebugSettings.py` | 验证通过后首次安装新资产，检查 SettingsPanel 哈希不变，备份并定向同步 StageMapCleanupQA 的相关脚本和新增控件。已有新控件拒绝覆盖。 |
+
+
+## 2026-12-07 Boss 血条圆角贴合底框
+
+原胶囊填充拉伸后与底框弧度不同，现以标准 Image + Mask 使用原底框内沿裁切；主项目红／橙／黄统一轮廓，QA 保留自己的绿色、Simple 底框、内缩和扣血方向。角色血条及运行时玩法脚本不改。说明见 [Boss血条圆角修订说明](Boss血条圆角修订说明.md)，实际层级为 ProgressTrack/BossHealthMask/ProgressFill。
+
+| 工具／资产 | 用途 |
+| --- | --- |
+| `BossHealthInnerMask.png`、实际 `GameHUD.prefab` | 从既有底框内槽提取轮廓，沿用底框的九宫格与像素映射，保留边框。 |
+| `Tools/Prepare-BossHealthCorners.py` | 显式首次准备候选、图片与备份；仅修改 Boss 填充父节点及必要图片引用，规范化 QA 原有异常换行。 |
+| `Tools/Test-BossHealthCorners.cs`、`.ps1` | 隔离 Unity 通过 19 项检查，两份实际 HUD 渲染、轮廓像素比对、半血／低血／零血和原布局保留。 |
+| `Tools/Install-BossHealthCorners.py` | 检查源文件哈希及验证报告后定向安装；已有安装记录拒绝覆盖。 |
+
+
+
+
+## 2026-12-07 正式图鉴接入 12 张角色皮肤卡
+
+| 脚本／工具 | 用途 |
+| --- | --- |
+| `JourneyRouteSettings.cs` | Collection Card 引用可编辑角色卡；提供收藏标题／引语／立绘，并校验卡面时期，保留原走向与玩法字段。 |
+| `JourneyCollectionCardView.cs` | CopyArtworkFrom 只复制卡面图片、颜色、文字和专武显示数据，不覆盖位置、尺寸或 TMP 样式；关闭启用时的默认时期皮肤覆盖。 |
+| `JourneyFlashcardPanel.cs` | 正式书本与旧列表优先使用绑定卡面；书本缩略图传入原有 3D 展示，缺少绑定时保留原回退。 |
+| `Tools/Validate-CharacterFlashcardIntegration.cs` | 隔离 Unity 中绑定现有 12 张卡，验证 F8／锁定／四时期图鉴／3D／专武文字与可编辑布局，输出截图。 |
+| `Tools/Test-CharacterFlashcardIntegration.ps1` | 检查工程锁，同步测试依赖并启动隔离检查。 |
+| `Tools/Install-CharacterFlashcardIntegration.py` | 验证通过后仅插入 12 条正式 Collection Card 引用，原字段变化时拒绝覆盖。 |
+
+配置与映射见 [角色闪卡12张配置指引](角色闪卡12张配置指引.md)。

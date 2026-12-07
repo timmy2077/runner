@@ -10,11 +10,14 @@ public class JourneyRunState
     public int demonMask;
     public int routeSeed;
     public int deaths;
+    // Four basic controls are taught separately. New life starts locked; no disk save.
+    public int tutorialUnlockMask;
     public float elapsedSeconds;
     public bool finished;
     // Runtime choices only. This object is discarded on rebirth or return to menu.
     public LifeEventState lifeEvents = new LifeEventState();
     public bool IsValid => stageIndex >= 0 && stageIndex < 6 && deaths >= 0 && !float.IsNaN(elapsedSeconds) && !float.IsInfinity(elapsedSeconds) && elapsedSeconds >= 0 && completedStages >= 0 && completedStages <= 63 && demonMask >= 0 && demonMask <= 63 && memoryMask >= 0 && memoryMask < (1 << 18) && (!finished || (stageIndex == 5 && completedStages == 63))
+        && tutorialUnlockMask >= 0 && tutorialUnlockMask <= 15
         && (lifeEvents == null || (lifeEvents.IsValid && (lifeEvents.pending == null || (!finished && lifeEvents.pending.stageIndex == stageIndex))));
 
     public bool HasMemory(int stage, int slot) => (memoryMask & (1 << (stage * 3 + slot))) != 0;

@@ -14,12 +14,15 @@ public sealed class JourneyLevelHUDView : MonoBehaviour
     }
     public TextMeshProUGUI remainingProgress, playerName, playerStatus, bossName, bossStatus;
     public Image playerPortrait, bossPortrait, routePortrait, playerProgress, bossProgress;
+    public JourneyHealthBarView bossHealthBar;
     public RectTransform routeMarker, routeStart, routeEnd;
     public Image[] routeNodes;
     public Sprite[] stagePortraits = new Sprite[6];
     public Sprite[] playerCardPortraits = new Sprite[6];
     public Sprite[] bossPortraits = new Sprite[6];
     public Sprite fallbackBoss;
+    [Tooltip("可编辑的 Boss 血量框；仅在实际 Boss 已生成且配置血量时显示。")]
+    public GameObject bossCard;
     public TextMeshProUGUI playerLevel, bossLevel, playerResource, bossResource;
     public Color reachedColor = new Color32(242,181,92,255), pendingColor = new Color32(255,244,212,255);
     [Header("路线时期配色（深色底／浅色城市）")]
@@ -72,8 +75,10 @@ public sealed class JourneyLevelHUDView : MonoBehaviour
 
         var definition = session.Settings.demonSettings.Find(session.Profile.demon);
         var actor = session.Boss != null ? session.Boss.Actor : null;
-        Sprite portrait = stage<bossPortraits.Length ? bossPortraits[stage] : null;
-        if(portrait==null && actor?.CurrentForm?.sprite!=null)portrait=actor.CurrentForm.sprite;
+        bool hasBossHealth = actor != null && actor.IsConfigured;
+        if(bossCard!=null && bossCard.activeSelf!=hasBossHealth)bossCard.SetActive(hasBossHealth);
+        Sprite portrait = actor?.CurrentForm?.sprite;
+        if(portrait==null)portrait = stage<bossPortraits.Length ? bossPortraits[stage] : null;
         if(portrait==null)portrait=definition?.boss?.forms != null && definition.boss.forms.Length>0 ? definition.boss.forms[0].sprite : null;
         if(bossPortrait!=null)bossPortrait.sprite = portrait ?? definition?.sprite ?? fallbackBoss;
         if(bossName!=null)bossName.text = definition?.title ?? "本关无心魔";
@@ -81,11 +86,13 @@ public sealed class JourneyLevelHUDView : MonoBehaviour
         if(bossResource!=null)bossResource.text=actor!=null && actor.IsConfigured ? actor.Health.ToString() : "—";
         if(actor!=null && actor.IsConfigured) {
             if(bossStatus!=null)bossStatus.text = actor.Health + "/" + actor.MaxHealth;
-            if(bossProgress!=null)bossProgress.fillAmount = actor.MaxHealth>0 ? (float)actor.Health/actor.MaxHealth : 0;
+            if(bossHealthBar!=null)bossHealthBar.SetHealth(actor.Health, actor.MaxHealth);
+            else if(bossProgress!=null)bossProgress.fillAmount = actor.MaxHealth>0 ? (float)actor.Health/actor.MaxHealth : 0;
         } else {
             bool present = session.Encounter != null && session.Encounter.IsPresent;
             if(bossStatus!=null)bossStatus.text = definition==null ? "安心向前" : session.EncounterResolved ? "已通过" : present ? "遭遇中" : "尚未登场";
-            if(bossProgress!=null)bossProgress.fillAmount = definition!=null && (session.EncounterResolved || present) ? 1 : 0;
+            if(bossHealthBar!=null)bossHealthBar.SetHealth(0, 1);
+            else if(bossProgress!=null)bossProgress.fillAmount = definition!=null && (session.EncounterResolved || present) ? 1 : 0;
         }
     }
 }

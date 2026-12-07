@@ -25,7 +25,7 @@ public sealed class JourneySettingsView : MonoBehaviour
         Bind(contact, () => ShowInfo("联系我们", contactText));
         Bind(manual, () => ShowInfo("游戏手册", manualText));
         Bind(clearSave, () => ShowInfo("清空存档", "当前版本不创建存档，无需清除。退出游戏后，本次人生和图鉴会自动重置。"));
-        Bind(manualSave, () => ShowInfo("手动存档", "当前版本不支持存档或续玩。请在本次运行中完成这一程人生。"));
+        Bind(manualSave, JourneyDebugTools.ToggleEntryFromSettings);
         Bind(exitGame, () => {
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;

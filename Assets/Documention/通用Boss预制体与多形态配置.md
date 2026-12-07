@@ -44,7 +44,8 @@ UniversalBoss
 | Title | 此形态的名称 |
 | Max Health | 此形态独立的最大血量，必须大于 0 |
 | Sprite | 此形态的初始图片，建议始终填写 |
-| Visual Height | 在游戏中的显示高度，保持图片比例 |
+| Visual Height | 在游戏中的显示高度，保持图片比例；覆盖 JourneyDemonSettings 的同名回退高度 |
+| Flip X | 水平镜像整个外观挂点，连同局部动作一起翻转；童年心魔已勾选，向左面对玩家 |
 | Transformation Seconds | 此形态耗尽血量后，切换到下一形态前的等待时间；使用当前形态的 Transform 动画 |
 | Warning Seconds | 出招前预警时间，至少 1 秒 |
 | Attack Seconds | 攻击有效阶段时长 |
@@ -119,7 +120,7 @@ UniversalBoss
 | 留空 | 保持原来的跑图挑战，跑过 Arena End Progress 后离场，没有可受伤血量 |
 | 配置 BossDefinition | 启用形态与血量，最后形态被击败才结束遭遇，不能仅通过跑过进度跳过 |
 
-现有四个时期的配置默认留空，因此本次新增资源不会自动把现有跑图挑战改成击杀战。准备好玩家攻击后，再将对应 Boss 的配置拖进去。
+正式关卡目前已绑定四个时期的 Campaign Boss 配置，并使用 X 攻击与击败后的退场流程。童年的大小、朝向、右边距与出现进度配置见[Boss专属关卡与过场流程](Boss专属关卡与过场流程.md)。
 
 当前攻击类型仍由 `JourneyDemonPatterns` 生成；本次支持按形态调整攻击节奏和外观，没有新增各形态的专属招式 AI。
 

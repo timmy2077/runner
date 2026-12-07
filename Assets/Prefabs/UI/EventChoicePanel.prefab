@@ -745,6 +745,7 @@ GameObject:
   - component: {fileID: 2584137191140805361}
   - component: {fileID: 7034341411511668581}
   - component: {fileID: 4862551503395131144}
+  - component: {fileID: 8100000000000000000}
   m_Layer: 0
   m_Name: ConfirmButton
   m_TagString: Untagged
@@ -866,6 +867,7 @@ GameObject:
   - component: {fileID: 4897905321086460453}
   - component: {fileID: 8639415726980963951}
   - component: {fileID: 339454381585705679}
+  - component: {fileID: 8100000000000000001}
   m_Layer: 0
   m_Name: ConfirmButton
   m_TagString: Untagged
@@ -1900,3 +1902,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &8100000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4253160869765032015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5148230164440489821}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click

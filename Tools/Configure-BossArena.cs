@@ -55,7 +55,7 @@ public static class BossArenaConfiguration
         const string path="Assets/Animation/Boss/Campaign/GhostPounceCombat.anim";
         var existing=AssetDatabase.LoadAssetAtPath<AnimationClip>(path); if(existing!=null)return existing;
         Folder("Assets/Animation/Boss/Campaign");
-        var source=Load<AnimationClip>("Assets/Sprite/童年期Boss/Pounce/GhostPounce.anim");
+        var source=Load<AnimationClip>("Assets/Sprite/Boss动画/童年期/黑影怪/扑袭/GhostPounce.anim");
         var clip=new AnimationClip {name="GhostPounceCombat",frameRate=source.frameRate};
         // Source is animated from the parent of Visual; the common Boss animator is on Visual.
         foreach(var binding in AnimationUtility.GetCurveBindings(source))
@@ -75,16 +75,16 @@ public static class BossArenaConfiguration
         importer.spritePixelsPerUnit=100;importer.alphaIsTransparency=true;importer.mipmapEnabled=false;
         importer.maxTextureSize=512;importer.textureCompression=TextureImporterCompression.Uncompressed;importer.SaveAndReimport();Track(medium);
         Changed.Add("Assets/Art/Boss.meta");
-        var ghost=Form("黑影怪","Assets/Sprite/童年期Boss/童年期Boss_00034.png","Assets/Sprite/童年期Boss/idle.anim",null,2.2f,12);
+        var ghost=Form("黑影怪","Assets/Sprite/Boss动画/童年期/黑影怪/待机/童年期Boss_00034.png","Assets/Sprite/Boss动画/童年期/黑影怪/待机/idle.anim",null,2.2f,12);
         ghost.animations.attack=AdaptPounce();
-        var small=Form("小试卷龙","Assets/Sprite/少年期Boss动画/少年期Boss_00048.png","Assets/Sprite/少年期Boss动画/idle.anim","Assets/Sprite/小龙哈气_帧图片/attack.anim",1.8f,10);
-        var big=Form("大试卷龙","Assets/Sprite/少年期Boss动画2/少年期Boss2_00025.png","Assets/Sprite/少年期Boss动画2/idle.anim","Assets/Sprite/大龙哈气_帧图片/atack1.anim",2.6f,14);
-        big.animations.telegraph=Load<AnimationClip>("Assets/Sprite/大龙仰天长笑_帧图片/attack.anim");
-        var normal=Form("路牌巨人","Assets/Sprite/青年期Boss 1/青年期Boss_1.png","Assets/Sprite/青年期Boss 1/idle.anim","Assets/Sprite/青年期boss1_列车/car.anim",2.6f,12);
-        var rage=Form("暴走路牌巨人","Assets/Sprite/青年期Boss_暴走1/青年期Boss_暴走_1.png","Assets/Sprite/青年期Boss_暴走1/idle.anim","Assets/Sprite/青年期boss1_列车/car.anim",2.9f,16);
-        var windSmall=Form("小旋风","Assets/Sprite/龙卷风_帧图片/龙卷风_1.png","Assets/Sprite/龙卷风_帧图片/idle.anim","Assets/Sprite/龙卷风_帧图片/idle.anim",1.7f,8);
+        var small=Form("小试卷龙","Assets/Sprite/Boss动画/少年期/试卷龙/小龙/待机/少年期Boss_00048.png","Assets/Sprite/Boss动画/少年期/试卷龙/小龙/待机/idle.anim","Assets/Sprite/Boss动画/少年期/试卷龙/小龙/哈气攻击/attack.anim",1.8f,10);
+        var big=Form("大试卷龙","Assets/Sprite/Boss动画/少年期/试卷龙/大龙/待机/少年期Boss2_00025.png","Assets/Sprite/Boss动画/少年期/试卷龙/大龙/待机/idle.anim","Assets/Sprite/Boss动画/少年期/试卷龙/大龙/哈气攻击/atack1.anim",2.6f,14);
+        big.animations.telegraph=Load<AnimationClip>("Assets/Sprite/Boss动画/少年期/试卷龙/大龙/仰天长笑预告/attack.anim");
+        var normal=Form("路牌巨人","Assets/Sprite/Boss动画/青年期/路牌巨人/普通形态/待机/青年期Boss_1.png","Assets/Sprite/Boss动画/青年期/路牌巨人/普通形态/待机/idle.anim","Assets/Sprite/Boss动画/青年期/路牌巨人/共用攻击/列车/car.anim",2.6f,12);
+        var rage=Form("暴走路牌巨人","Assets/Sprite/Boss动画/青年期/路牌巨人/暴走形态/待机/青年期Boss_暴走_1.png","Assets/Sprite/Boss动画/青年期/路牌巨人/暴走形态/待机/idle.anim","Assets/Sprite/Boss动画/青年期/路牌巨人/共用攻击/列车/car.anim",2.9f,16);
+        var windSmall=Form("小旋风","Assets/Sprite/Boss动画/中年期/时间旋风/小旋风/待机/龙卷风_1.png","Assets/Sprite/Boss动画/中年期/时间旋风/小旋风/待机/idle.anim","Assets/Sprite/Boss动画/中年期/时间旋风/小旋风/待机/idle.anim",1.7f,8);
         var windMedium=Form("中旋风",medium,null,null,2.3f,10);
-        var windBig=Form("大旋风","Assets/Sprite/大龙卷风/frame_0032.png","Assets/Sprite/大龙卷风/idle.anim","Assets/Sprite/大龙卷风/idle.anim",3,12);
+        var windBig=Form("大旋风","Assets/Sprite/Boss动画/中年期/时间旋风/大旋风/待机/frame_0032.png","Assets/Sprite/Boss动画/中年期/时间旋风/大旋风/待机/idle.anim","Assets/Sprite/Boss动画/中年期/时间旋风/大旋风/待机/idle.anim",3,12);
         var definitions=new[]{Definition("ChildhoodBoss","黑影怪",ghost),Definition("AdolescenceBoss","试卷长龙",small,big),
             Definition("YoungAdultBoss","路牌巨人",normal,rage),Definition("MiddleAgeBoss","时间旋风",windSmall,windMedium,windBig)};
         var settings=Load<LifeJourneySettings>("Assets/Resources/LifeJourneySettings.asset");

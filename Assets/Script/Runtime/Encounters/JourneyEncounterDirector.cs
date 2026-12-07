@@ -41,6 +41,8 @@ public class JourneyEncounterDirector : MonoBehaviour
             warningElapsed += Time.deltaTime;
             if (warningElapsed < journey.Course.BossWarningSeconds) return;
             journey.UI.ShowBossWarning(false);
+            // Finish the warning independently; the actor is revealed at the authored arena distance.
+            if (journey.Course.HasBossArena && !journey.Course.IsAtBossRevealPoint) return;
             var prefab = Resources.Load<JourneyBossController>("Boss/UniversalBoss");
             if (prefab != null) Actor = Instantiate(prefab, transform, false);
             else

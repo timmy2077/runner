@@ -682,8 +682,8 @@ MonoBehaviour:
     domain: 0
     volume: 0.36
     pitch: 1
-    minimumInterval: 0.12
-    maximumVoices: 2
+    minimumInterval: 0.035
+    maximumVoices: 4
     loop: 0
   - key: UI_Back
     label: "返回"

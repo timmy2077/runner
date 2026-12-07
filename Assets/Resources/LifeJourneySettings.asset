@@ -158,7 +158,7 @@ MonoBehaviour:
   projectileSprite: {fileID: 21300000, guid: 40a8bd7e147196a4bbd70c16158e0c51, type: 3}
   demonSettings: {fileID: 11400000, guid: 36c2dd69476748a29c9fbc92093bc219, type: 2}
   generationSettings: {fileID: 11400000, guid: 8719fe57f7984c7d9730b7fac9dc8e04, type: 2}
-  showTouchControls: 0
+  showTouchControls: 1
   attackCooldown: 0.65
   checkpointEverySegments: 4
   shortJourneyScale: 0.2

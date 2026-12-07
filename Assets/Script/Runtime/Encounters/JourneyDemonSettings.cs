@@ -31,6 +31,12 @@ public class JourneyDemonDefinition
     [Range(.55f, .95f)] public float viewportMinX = .73f;
     [Range(.55f, .95f)] public float viewportMaxX = .88f;
     [Min(0)] public float horizontalSway = .6f;
+    [Tooltip("开启后按图片可见右边缘贴近屏幕，不使用上方 Min/Max X 摆动。")]
+    public bool anchorToRightEdge;
+    [Range(0, .45f), Tooltip("图片右边缘距离屏幕最右边的比例。0.05=屏幕宽度的5%，不是5个世界单位。")]
+    public float rightEdgeInset = .05f;
+    [Tooltip("Boss 在近道脚底基准上的额外上下偏移，单位为世界单位；正数上移。")]
+    public float verticalOffset;
     public bool IsCombat => boss != null;
     public bool IsValid => HasChallenge && !string.IsNullOrWhiteSpace(title) && startProgress >= 0.1f
         && arenaEndProgress > startProgress && arenaEndProgress < 1 && arrivalSeconds >= 0.5f

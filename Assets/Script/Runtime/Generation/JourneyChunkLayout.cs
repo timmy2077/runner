@@ -29,7 +29,7 @@ public sealed class JourneyChunkLayout
         {
             var valid = new List<GameObject>();
             if (level?.chunks != null)
-                foreach (var prefab in level.chunks) if (prefab != null && !valid.Contains(prefab)) valid.Add(prefab);
+                foreach (var prefab in level.chunks) if (source.IsOrdinaryChunk(prefab) && !valid.Contains(prefab)) valid.Add(prefab);
             catalogue.Add(valid.ToArray()); sizes.Add(valid.Count); repeats.Add(level != null ? Mathf.Max(1, level.appearanceCount) : 1);
         }
         var sizeArray = sizes.ToArray(); var repeatArray = repeats.ToArray();

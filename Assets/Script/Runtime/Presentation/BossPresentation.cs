@@ -15,8 +15,37 @@ public sealed class BossPresentation : MonoBehaviour
     float height = 2.2f, normalSpeed = 1;
     bool paused;
     Bounds contentBounds;
+    readonly Dictionary<Sprite, Vector2[]> spriteVertices = new Dictionary<Sprite, Vector2[]>();
     public SpriteRenderer Renderer => visual;
     public float VisualHeight => height;
+    public bool FlipX => form != null && form.flipX;
+    // Renderer.bounds includes the transparent canvas. Measure the actual sprite mesh
+    // after animation and mirroring so screen margins follow the character's body.
+    public Bounds VisibleBounds
+    {
+        get
+        {
+            if (visual == null) return new Bounds(transform.position, Vector3.zero);
+            var sprite = visual.sprite;
+            if (sprite == null) return visual.bounds;
+            if (!spriteVertices.TryGetValue(sprite, out var vertices))
+            {
+                vertices = sprite.vertices;
+                spriteVertices.Add(sprite, vertices);
+            }
+            if (vertices.Length == 0) return visual.bounds;
+            var bounds = new Bounds();
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                var vertex = vertices[i];
+                var point = visual.transform.TransformPoint(new Vector3(
+                    visual.flipX ? -vertex.x : vertex.x, visual.flipY ? -vertex.y : vertex.y, 0));
+                if (i == 0) bounds = new Bounds(point, Vector3.zero);
+                else bounds.Encapsulate(point);
+            }
+            return bounds;
+        }
+    }
 
     public void ConfigureReferences(Transform mount, SpriteRenderer renderer, Animator value)
     { appearance = mount; visual = renderer; animator = value; }
@@ -97,8 +126,10 @@ public sealed class BossPresentation : MonoBehaviour
     public void SetDisplay(float scale, Color color)
     {
         float size = fallback != null ? height / Mathf.Max(0.01f, contentBounds.size.y) : 1;
-        appearance.localScale = Vector3.one * size * scale;
-        appearance.localPosition = -contentBounds.center * size * scale;
+        var mountScale = new Vector3(FlipX ? -size : size, size, size) * scale;
+        appearance.localScale = mountScale;
+        // Mirror the complete animated mount, including authored pounce translation.
+        appearance.localPosition = -Vector3.Scale(contentBounds.center, mountScale);
         visual.color = color;
     }
 

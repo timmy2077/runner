@@ -278,7 +278,7 @@ public class LifeJourneySession : MonoBehaviour
     // Explicit editor/development preview; does not create or read a saved first-launch flag.
     public void DebugPreviewFirstIntroduction()
     {
-        if ((!Application.isEditor && !Debug.isDebugBuild) || loading != null) return;
+        if ((!JourneyDebugTools.Available) || loading != null) return;
         hasSeenOpening = false;
         NewJourney();
     }
@@ -290,7 +290,8 @@ public class LifeJourneySession : MonoBehaviour
         int stage = StageIndex;
         restartStageToBegin = stage;
         debugProgress = 0;
-        Run = new JourneyRunState { playerName = Run != null ? Run.playerName : "", stageIndex = stage, routeSeed = NewRouteSeed(), completedStages = (1 << stage) - 1 };
+        Run = new JourneyRunState { playerName = Run != null ? Run.playerName : "", tutorialUnlockMask = Run != null ? Run.tutorialUnlockMask : 0,
+            stageIndex = stage, routeSeed = NewRouteSeed(), completedStages = (1 << stage) - 1 };
         LoadStage(stage);
     }
 
@@ -314,7 +315,7 @@ public class LifeJourneySession : MonoBehaviour
 
     public bool DebugEnterStage(int stage, float progress = 0)
     {
-        if ((!Application.isEditor && !Debug.isDebugBuild) || !IsValidStage(stage) || loading != null) return false;
+        if ((!JourneyDebugTools.Available) || !IsValidStage(stage) || loading != null) return false;
         IsTestRun = true;
         restartStageToBegin = -1;
         debugProgress = Mathf.Clamp(progress, 0, 0.99f);
@@ -461,7 +462,7 @@ public class LifeJourneySession : MonoBehaviour
 
     public void CancelStageExitForTesting()
     {
-        if (!Application.isEditor && !Debug.isDebugBuild) return;
+        if (!JourneyDebugTools.Available) return;
         IsStageExiting = HasPlayerExitedScreen = false;
         PlayerController.Instance?.CancelStageExitRun();
         if (Camera.main != null) Camera.main.GetComponent<CameraFollow>()?.ReleaseStageExit();

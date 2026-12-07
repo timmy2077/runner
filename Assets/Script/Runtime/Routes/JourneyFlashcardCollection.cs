@@ -35,6 +35,33 @@ public static class JourneyFlashcardCollection
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void ResetSession() { caches.Clear(); }
     public static bool Unlock(string id) => Data.Unlock(id);
+    // Test collections are kept separate from normal play, but this explicit preview
+    // action fills both so entering a stage from F8 does not hide the unlocked cards.
+    public static int UnlockAllConfiguredForTesting(LifeJourneySettings campaign, JourneyRouteSettings routes)
+    {
+        if (!JourneyDebugTools.Available) return 0;
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        if (campaign != null && campaign.stages != null)
+            for (int i = 0; i < campaign.stages.Length; i++)
+            {
+                var stage = campaign.stages[i];
+                if (stage == null) continue;
+                ids.Add("stage_" + i);
+                if (campaign.demonSettings != null && campaign.demonSettings.Find(stage.demon) != null)
+                    ids.Add("boss_" + i);
+            }
+        foreach (var route in routes != null && routes.routes != null ? routes.routes : new JourneyRouteDefinition[0])
+            if (route != null && !string.IsNullOrWhiteSpace(route.routeId)) ids.Add(route.routeId);
+        int added = 0;
+        string current = Key;
+        foreach (string key in new HashSet<string> { current, "normal", "test" })
+        {
+            if (!caches.TryGetValue(key, out var data)) caches[key] = data = new JourneyFlashcardData();
+            foreach (string id in ids)
+                if (data.Unlock(id) && key == current) added++;
+        }
+        return added;
+    }
     public static void Clear()
     {
         caches[Key] = new JourneyFlashcardData();

@@ -21,9 +21,9 @@ MonoBehaviour:
     tint: {r: 1, g: 1, b: 1, a: 1}
     startProgress: 0.72
     arenaEndProgress: 0.94
-    arrivalSeconds: 2.6
+    arrivalSeconds: 0.5
     departureSeconds: 2.4
-    visualHeight: 2.2
+    visualHeight: 4.4
     warningSeconds: 2.2
     activeSeconds: 1.6
     recoverySeconds: 3
@@ -33,6 +33,9 @@ MonoBehaviour:
     viewportMinX: 0.73
     viewportMaxX: 0.88
     horizontalSway: 0.6
+    anchorToRightEdge: 1
+    rightEdgeInset: 0.05
+    verticalOffset: 0.5
   - demon: 2
     title: "\u8BD5\u5377\u957F\u9F99"
     sprite: {fileID: 21300000, guid: 0ec8a9d89e5a01a498fc4ef5219bdc11, type: 3}

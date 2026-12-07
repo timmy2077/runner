@@ -55,4 +55,39 @@ public sealed class JourneyCollectionCardView : MonoBehaviour
         target.sprite = sprite;
         target.enabled = sprite != null;
     }
+
+    // Copy authored content only; the book slot keeps its own layout and TMP styling.
+    public void CopyArtworkFrom(JourneyCollectionCardView source)
+    {
+        if (source == null) return;
+        applySkinOnEnable = false;
+        skinCatalog = source.skinCatalog;
+        previewStage = source.previewStage;
+        CopyImage(source.cardBackground, cardBackground);
+        CopyImage(source.brand, brand);
+        CopyImage(source.stageBadge, stageBadge);
+        CopyImage(source.stageIcon, stageIcon);
+        CopyImage(source.itemBackground, itemBackground);
+        CopyImage(source.itemIcon, itemIcon);
+        CopyImage(source.portrait, portrait);
+        if (portrait != null && source.portrait != null)
+            portrait.gameObject.SetActive(source.portrait.gameObject.activeSelf);
+        CopyText(source.cardTitle, cardTitle);
+        CopyText(source.stage, stage);
+        CopyText(source.quote, quote);
+        CopyText(source.itemName, itemName);
+    }
+
+    static void CopyImage(Image source, Image target)
+    {
+        if (source == null || target == null) return;
+        target.sprite = source.sprite;
+        target.color = source.color;
+        target.enabled = source.enabled;
+    }
+
+    static void CopyText(Text source, Text target)
+    {
+        if (target != null) target.text = source != null ? source.text : "";
+    }
 }

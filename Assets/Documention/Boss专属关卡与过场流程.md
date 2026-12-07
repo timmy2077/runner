@@ -2,7 +2,7 @@
 
 ## 实际关卡流程
 
-童年、少年、青年、中年按普通目录跑完后，进入对应 `BossChunk.prefab`：显示「心魔来袭！」预警 2 秒，再让 Boss 从屏幕右侧外进入。Boss 的根节点一直在屏幕右侧活动，背景仍随跑步向后移动；进入另一块循环片段不会再次预警或重置 Boss 血量。
+童年、少年、青年、中年按普通目录跑完后，进入对应 `BossChunk.prefab`，显示「心魔来袭！」预警 2 秒。童年在第一块 BossChunk 的四分之一处直接在屏幕内显示心魔；少年、青年、中年保留预警后从右侧屏幕外滑入。Boss 一直在屏幕右侧活动，背景仍随跑步向后移动；进入另一块循环片段不会再次预警或重置 Boss 血量。
 
 战斗期间只循环本时期的 BossChunk。暂停会冻结预警、入场、攻击、血量操作与跑步；恢复后继续。Boss 未败时进度最多显示 99%，不能靠跑过距离直接通关。片段继续使用对象池，跑得再久也不会无限累积活跃对象。
 
@@ -18,13 +18,37 @@
 
 此时不再切到下一关；按 Esc 返回主菜单。标题和描述在 `Assets/Resources/LifeJourneySettings.asset` 的 Ending Title／Ending Text 编辑，不改写普通时期介绍文案。
 
+## 童年心魔大小、朝向、位置与出现时机（2026-12-07）
+
+原图朝右，而玩家在心魔左边，因此看起来背对玩家；现在镜像整个 Appearance（包括扑袭动作），使心魔朝左。童年高度从 2.2 改成 4.4，即原来的两倍（初版三倍过大，已按反馈缩小）；其他时期维持原尺寸与朝向。
+
+| 想调什么 | Unity 中的位置 | 当前值与调法 |
+| --- | --- | --- |
+| 大小 | `Assets/Resources/Boss/Campaign/ChildhoodBoss.asset` → Forms → Element 0 → Visual Height | `4.4`，数值越大显示越大，保持比例 |
+| 朝向 | 同一形态 → Flip X | 勾选，向左面对玩家；整个动画挂点同时镜像 |
+| 启用靠右定位 | `Assets/Resources/JourneyDemonSettings.asset` → Demons → Element 0 → Anchor To Right Edge | 勾选。开启后不使用 Viewport Min X／Max X／Horizontal Sway 横向摆动 |
+| 距离屏幕右边 | 同一心魔条目 → Right Edge Inset | `0.05`，表示角色可见右边缘距屏幕右侧为屏幕宽度的 **5%**。减小更靠右，增大更靠左；不是 5 个像素或 5 个世界单位 |
+| 上下位置 | 同一心魔条目 → Vertical Offset | `0.5`，当前上移半个世界单位；正数上移，负数下移；单位为世界单位，基准是近道高度加半个角色高度，仍有轻微悬浮 |
+| 在哪出现 | 打开 `Assets/Scenes/Start 2.unity` → Hierarchy 选 `Chunk Spawner` → Boss Reveal Progress | `0.25`，第一块 BossChunk 的四分之一处；`0` 是入口，`0.1` 是十分之一处，越小越早 |
+| 直接看到／从屏外滑入 | 同一个 Chunk Spawner → Boss Reveal Inside Screen | 勾选，到出现位置直接在屏内显示 |
+| 入口预警时长 | 同一个 Chunk Spawner → Boss Warning Seconds | `2` 秒。预警结束且到达出现位置后才显示；若以后把出现点调得很早，预警还未结束会继续等待 |
+| 入场保护／动作时间 | JourneyDemonSettings 中童年条目 → Arrival Seconds | `0.5` 秒；童年直接在屏内可见，不必再等待原来的 2.6 秒滑入，但短暂入场阶段仍不能受伤 |
+
+显示高度以 BossDefinition 的 **Forms → Visual Height** 为准，覆盖 JourneyDemonSettings 的同名回退高度；此次童年两处均为 4.4。不要只改通用预制体根节点 Transform，运行时大小与位置由上述配置驱动。建议停止播放后修改、再运行检查；运行中临时改 ScriptableObject 时，注意是否需要保留这些改动。
+
+靠右定位按当前 Sprite 紧致网格的世界边缘测量，排除透明画布留白，支持动画局部位移、缩放与镜像；尺寸规范化使用初始帧主体高度，避免每帧重新归一造成大小跳动。原始动画／PNG 不裁切、不重建。
+
+**为什么以前进入 BossChunk 还要跑很久：** Start 2 将同一个 BossChunk 同时放进普通 Difficulty Levels 和专用 Boss Chunk。先跑完普通列表里的整块，才到真正的 Boss 区域、开始预警与滑入。现已移除童年普通列表中这份重复项，保留原来的 Chunk01；运行时目录、按边缘布局和 Inspector 预览也会排除与专用 Boss Chunk 相同的普通引用，防止误配再次延迟。不用把 BossChunk 放两遍。
+
+有专属 Boss Chunk 时，旧的 JourneyDemonSettings → Start Progress（如 0.72）不控制入场位置；应使用本节的 Boss Reveal Progress。进入之后会持续循环专属 BossChunk，四分之一阈值只按**第一块**计算。
+
 ## Inspector 配置入口
 
 - 打开 `Start 2～Start 5`，选择 `Chunk Spawner`，在 **Boss Chunk** 配置专属预制体，在 **Boss Warning Seconds** 改预警时长。BossChunk 从普通 Difficulty Levels 列表移出，避免随机提前出现。
 - 四个实际资产分别为 `Assets/Prefabs/StageMaps/Childhood、Adolescence、YoungAdult、MiddleAge/BossChunk.prefab`。童年使用用户已有预制体，仅补入缺失地面；另外三个为新建的独立预制体，使用各自时期背景。布局、背景、地面都可直接编辑。
 - Boss 预制体统一使用 `Assets/Resources/Boss/UniversalBoss.prefab`；四份形态配置在 `Assets/Resources/Boss/Campaign/`，由 `JourneyDemonSettings.asset` 的各时期 Boss 字段引用。
 - 每个形态可编辑血量、Sprite、显示高度、变身时间、预告／攻击／恢复时间和动画。默认血量为童年 12，少年 10／14，青年 12／16，中年 8／10／12。
-- `JourneyDemonSettings` 的 Viewport Min X／Viewport Max X 默认 0.73／0.88，控制 Boss 在屏幕右侧的活动范围；Horizontal Sway 控制横向摆动速度。入场／离场时长沿用各时期配置。
+- 未开启 Anchor To Right Edge 时，`JourneyDemonSettings` 的 Viewport Min X／Viewport Max X 默认 0.73／0.88，控制 Boss 根节点在屏幕右侧的活动范围；Horizontal Sway 控制横向摆动速度。童年现已改用上表的可见右边缘定位。
 - 预警资产为 `Assets/Prefabs/UI/BossWarningPanel.prefab`，`WarningArtwork` 使用已确认的透明「心魔来袭！」图片，尺寸、位置可在 RectTransform 编辑，由 `JourneyUIPrefabs.asset → Boss Warning` 引用。运行时只控制显示，不生成或重排图片。
 - `StageTransition.prefab` 新增现有 `JourneyStageIntroductionView` 播放控制器，Display Seconds 默认 4，可在 Inspector 调整；不覆盖原布局。老年结局沿用 StageIntroduction 自己的出场设置。
 - F8 测试面板的「进入 Boss 区域」已改为按专属片段入口跳转，不再使用旧的固定 72% 进度。
@@ -33,10 +57,10 @@
 
 | 时期／Boss | 外观与形态 | 已绑定动画 |
 | --- | --- | --- |
-| 童年：黑影怪 | `Assets/Sprite/童年期Boss/`，单形态 | idle；Pounce/GhostPounce 扑袭。通用 Animator 位于 Visual，因此另存了绑定重定向版 `Assets/Animation/Boss/Campaign/GhostPounceCombat.anim`，原动画不改。 |
-| 少年：试卷长龙 | `少年期Boss动画` 小龙 → `少年期Boss动画2` 大龙 | 两套 idle；`小龙哈气_帧图片/attack.anim`、`大龙哈气_帧图片/atack1.anim`；大龙预告使用 `大龙仰天长笑_帧图片/attack.anim`。 |
-| 青年：路牌巨人 | `青年期Boss 1` 正常 → `青年期Boss_暴走1` 暴走 | 各自 idle，攻击使用 `青年期boss1_列车/car.anim`。 |
-| 中年：时间旋风 | `龙卷风_帧图片` 小旋风 → `中龙.png` 中旋风 → `大龙卷风` 大旋风 | 小／大旋风使用各自 idle 旋转循环；中旋风当前是静态图。 |
+| 童年：黑影怪 | `Assets/Sprite/Boss动画/童年期/黑影怪/`，待机／扑袭 | 原 idle 与 GhostPounce；正式战斗使用 `Assets/Animation/Boss/Campaign/GhostPounceCombat.anim`，原动画内容不改。 |
+| 少年：试卷长龙 | `Boss动画/少年期/试卷龙/`，小龙 → 大龙 | 各形态的待机／哈气攻击；大龙另有仰天长笑预告。 |
+| 青年：路牌巨人 | `Boss动画/青年期/路牌巨人/`，普通形态 → 暴走形态 | 各形态待机；攻击使用共用攻击／列车。 |
+| 中年：时间旋风 | `Boss动画/中年期/时间旋风/`，小旋风 → 中旋风静态图 → 大旋风 | 小／大旋风的待机旋转循环；中旋风静态图仍在 `Assets/Art/Boss/MediumWhirlwind.png`。 |
 
 中旋风来源：用户指定的 `C:/Users/chensiman/Downloads/浮生游戏素材/切图/中龙.png`，导入为 `Assets/Art/Boss/MediumWhirlwind.png`（512×413）。**尚未找到中旋风的独立待机／技能序列动画，也未找到小／大旋风额外的独立攻击片段**；当前保留三种真实外观，小／大形态复用旋转循环，中形态使用静态图和通用轻微浮动。未找到的受伤／变身／死亡专用片段仍使用既有通用停帧与离场表现，不伪造资源。
 
@@ -49,3 +73,10 @@
 `Tools/Apply-BossArena.py` 在验证通过、源资产哈希未变化时安装指定资产；场景只移植 ChunkSpawner 组件配置，HUD 只移植 BossPortraits 引用，其他用户编辑保留。处理前原件存放 `outputs/boss-arena/Before/`，安装清单为 `applied.json`。
 
 `Configure-BossArena.cs` 仅用于此次显式配置，已有 Boss 配置／预警预制体不重建。日常直接编辑正式资产。旧 `JourneyValidation`／`Validate-StageTimeline` 等测试中的“跑过进度自动击败、直接 CompleteStage”假设已被本流程替代，Boss 与过场回归以本专项测试为准。
+
+
+## 童年显示专项验证
+
+`Tools/Test-ChildhoodBossPresentation.ps1` 在 StageMapCleanupQA 隔离副本执行 `Tools/Validate-ChildhoodBossPresentation.cs`。初版三倍方案已通过：普通列表误放重复 BossChunk 不增加距离、入口预警及暂停、四分之一前不可见／之后立即可见、三倍主体高度及镜像、16:9／19.5:9／20:9 的 5% 右边距、运行中调节横向边距和纵向偏移、X 伤害／冷却／暂停、击败后的定镜退场及真实过场；少年／青年／中年原有屏外入场和活动范围回归通过。截图与报告在 `outputs/childhood-boss-presentation/`。
+
+`Tools/Configure-ChildhoodBossPresentation.py` 是此次显式配置工具，仅修改童年形态、心魔条目和 Start 2 的对应配置，已运行后拒绝再次覆盖；日常直接改 Inspector。原件备份为同一输出目录的 `Before/`，变更清单为 `configuration.json`。

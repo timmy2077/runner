@@ -513,6 +513,7 @@ GameObject:
   - component: {fileID: 8820881533138865345}
   - component: {fileID: 5818779769750362065}
   - component: {fileID: 4070065087618922728}
+  - component: {fileID: 8100000000000000000}
   m_Layer: 0
   m_Name: ExitButton
   m_TagString: Untagged
@@ -1294,6 +1295,7 @@ GameObject:
   - component: {fileID: 5854347494642474886}
   - component: {fileID: 3655672055806271825}
   - component: {fileID: 1886711410720845348}
+  - component: {fileID: 8100000000000000001}
   m_Layer: 0
   m_Name: RebirthButton
   m_TagString: Untagged
@@ -1798,3 +1800,29 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 2
+--- !u!114 &8100000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2768710582650553829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6225563009788716507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click

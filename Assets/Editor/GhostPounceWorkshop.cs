@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 public sealed class GhostPounceWorkshop : EditorWindow
 {
-    const string Folder = "Assets/Sprite/童年期Boss/Pounce";
+    const string Folder = "Assets/Sprite/Boss动画/童年期/黑影怪/扑袭";
     const string Report = "outputs/ghost-pounce-validation.txt";
     GameObject target;
     AnimationClip attack;
@@ -102,8 +102,8 @@ public sealed class GhostPounceWorkshop : EditorWindow
 
     static void Setup(GameObject root)
     {
-        if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/Sprite/童年期Boss", "Pounce");
-        var original = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Sprite/童年期Boss/idle.anim");
+        if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/Sprite/Boss动画/童年期/黑影怪", "扑袭");
+        var original = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Sprite/Boss动画/童年期/黑影怪/待机/idle.anim");
         if (original == null) throw new InvalidOperationException("Original idle clip missing.");
         var renderer=root.GetComponent<SpriteRenderer>();
         if (renderer==null || renderer.sprite==null) throw new InvalidOperationException("Select the original ghost sprite.");

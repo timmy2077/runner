@@ -104,6 +104,7 @@ GameObject:
   - component: {fileID: 8973940867325274418}
   - component: {fileID: 7868916801097842980}
   - component: {fileID: 1877111737795800164}
+  - component: {fileID: 8100000000000000000}
   m_Layer: 0
   m_Name: MemoriesButton
   m_TagString: Untagged
@@ -246,6 +247,7 @@ GameObject:
   - component: {fileID: 7484802014448057259}
   - component: {fileID: 261723450999511165}
   - component: {fileID: 1381306658360214139}
+  - component: {fileID: 8100000000000000001}
   m_Layer: 0
   m_Name: HistoryButton
   m_TagString: Untagged
@@ -1427,6 +1429,7 @@ GameObject:
   - component: {fileID: 3977966460977719403}
   - component: {fileID: 5166560092565586591}
   - component: {fileID: 5163584495809128915}
+  - component: {fileID: 8100000000000000002}
   m_Layer: 0
   m_Name: StartJourneyButton
   m_TagString: Untagged
@@ -1569,6 +1572,7 @@ GameObject:
   - component: {fileID: 1650591712392169811}
   - component: {fileID: 3270944987580502509}
   - component: {fileID: 471053673496959234}
+  - component: {fileID: 8100000000000000003}
   m_Layer: 0
   m_Name: ReturnToMenuButton
   m_TagString: Untagged
@@ -1981,3 +1985,55 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_HorizontalFit: 0
   m_VerticalFit: 2
+--- !u!114 &8100000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3526062931023582386}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3664856079767947975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7418056129139571454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8552561282106767737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click

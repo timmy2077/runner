@@ -954,6 +954,7 @@ GameObject:
   - component: {fileID: 1926112418254490283}
   - component: {fileID: 949619482237276137}
   - component: {fileID: 8840220306601361768}
+  - component: {fileID: 8100000000000000000}
   m_Layer: 0
   m_Name: GiftSeal
   m_TagString: Untagged
@@ -1258,6 +1259,7 @@ GameObject:
   - component: {fileID: 4054989884974911996}
   - component: {fileID: 4744301281090517399}
   - component: {fileID: 1492555475017745716}
+  - component: {fileID: 8100000000000000001}
   m_Layer: 0
   m_Name: ContinueJourneyButton
   m_TagString: Untagged
@@ -1968,3 +1970,29 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 166.5}
   m_SizeDelta: {x: 580, y: 235}
   m_Pivot: {x: 0.5, y: 0}
+--- !u!114 &8100000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4222012751780889634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6089336912976127422}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click

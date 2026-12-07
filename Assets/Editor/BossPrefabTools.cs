@@ -79,7 +79,7 @@ public static class BossPrefabTools
         if (data != null) return data; // Never overwrite user configuration on a later generation.
         data = ScriptableObject.CreateInstance<BossDefinition>();
         data.title = count + "形态 Boss 示例";
-        string[] folders = { "童年期Boss", "少年期Boss动画", "少年期Boss动画2" };
+        string[] folders = { "Boss动画/童年期/黑影怪/待机", "Boss动画/少年期/试卷龙/小龙/待机", "Boss动画/少年期/试卷龙/大龙/待机" };
         string[] sprites = { "童年期Boss_00034", "少年期Boss_00048", "少年期Boss2_00025" };
         data.forms = new BossFormDefinition[count];
         for (int i = 0; i < count; i++)

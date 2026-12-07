@@ -1390,6 +1390,7 @@ GameObject:
   - component: {fileID: 6237327703329087800}
   - component: {fileID: 824616849283817813}
   - component: {fileID: 7240869598258457311}
+  - component: {fileID: 8100000000000000000}
   m_Layer: 0
   m_Name: BackButton
   m_TagString: Untagged
@@ -2308,3 +2309,16 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: 1
   m_LayoutPriority: 1
+--- !u!114 &8100000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4168233331816280352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click

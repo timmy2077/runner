@@ -15,6 +15,10 @@ public class LifeCourseGenerator : MonoBehaviour
     public bool IsInBossArena => HasBossArena && player != null && player.transform.position.x >= BossStartX;
     public float BossStartX => origin + OrdinaryDistance;
     public float BossWarningSeconds => prefabSource != null ? Mathf.Max(.1f, prefabSource.bossWarningSeconds) : 2;
+    public float BossRevealProgress => prefabSource != null ? Mathf.Clamp01(prefabSource.bossRevealProgress) : 0;
+    public float BossRevealX => BossStartX + bossSpan.Width * BossRevealProgress;
+    public bool IsAtBossRevealPoint => IsInBossArena && player.transform.position.x >= BossRevealX;
+    public bool BossRevealInsideScreen => prefabSource != null && prefabSource.bossRevealInsideScreen;
     public float TravelledDistance => player == null ? 0 : Mathf.Clamp(player.transform.position.x - origin, 0, TotalDistance);
     public float FinishX => origin + TotalDistance;
     public float StartX => origin;
@@ -159,7 +163,7 @@ public class LifeCourseGenerator : MonoBehaviour
     // Testing entry point: generate the destination before physics resumes, including backwards seeks.
     public bool SeekProgress(float progress)
     {
-        if ((!Application.isEditor && !Debug.isDebugBuild) || player == null || journey == null || length <= 0
+        if ((!JourneyDebugTools.Available) || player == null || journey == null || length <= 0
             || journey.State == JourneyState.EventChoice || journey.State == JourneyState.EventResult
             || journey.Events?.Pending != null || float.IsNaN(progress) || float.IsInfinity(progress)) return false;
         foreach (var segment in segments.Values)
@@ -278,7 +282,7 @@ public class LifeCourseGenerator : MonoBehaviour
             var valid = new List<GameObject>();
             if (levels[i]?.chunks != null)
                 foreach (var prefab in levels[i].chunks)
-                    if (prefab != null && !valid.Contains(prefab)) valid.Add(prefab);
+                    if (prefabSource.IsOrdinaryChunk(prefab) && !valid.Contains(prefab)) valid.Add(prefab);
             prefabGroups[i] = valid.ToArray();
             groupSizes[i] = valid.Count;
             groupRepeats[i] = levels[i] != null ? Mathf.Max(1, levels[i].appearanceCount) : 1;

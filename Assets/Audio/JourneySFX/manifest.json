@@ -1200,22 +1200,14 @@
       "category": "05_UI",
       "label": "按钮点击",
       "file": "05_UI/UI_Click.wav",
-      "duration": 0.01,
+      "duration": 0.104989,
       "sample_rate": 44100,
       "channels": 1,
       "loop": false,
-      "kind": "CC0素材整理/处理",
-      "sources": [
-        {
-          "pack": "interface-sounds",
-          "member": "Audio/click_003.ogg",
-          "page": "https://kenney.nl/assets/interface-sounds",
-          "license": "CC0-1.0",
-          "speed": 1
-        }
-      ],
-      "notes": "",
-      "sha256": "33ccfb671ab2b28fe42b08d90ec0bcdc3198db8f65db932580451ed277c98dcb"
+      "kind": "原创程序合成",
+      "sources": [],
+      "notes": "短促干燥的机械开关咔嗒声，双触点，无旋律、混响或长尾；按钮统一反馈。",
+      "sha256": "4ad36631d5e7e6eebf6fba1469349916efe62bf701791649c62a2ccf0e7e2b3d"
     },
     {
       "key": "UI_Back",

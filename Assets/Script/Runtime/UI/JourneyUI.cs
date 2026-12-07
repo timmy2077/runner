@@ -12,6 +12,8 @@ public class JourneyUI : MonoBehaviour
     public float EffectsVolume { get; private set; } = .8f;
     public JourneyScreenView CurrentView { get; private set; }
     public JourneyScreenView HUDView => GetView(JourneyScreenId.GameHUD);
+    public JourneyControlTutorialView ControlTutorial => HUDView != null ? HUDView.GetComponent<JourneyControlTutorialView>() : null;
+    public bool BeginControlTutorial(JourneyTutorialAction action) => ControlTutorial != null && ControlTutorial.Begin(action);
     readonly Dictionary<JourneyScreenId, JourneyScreenView> views = new Dictionary<JourneyScreenId, JourneyScreenView>();
     LifeJourneySession journey;
     Action onBack;
@@ -214,10 +216,11 @@ public class JourneyUI : MonoBehaviour
         var view = Open(JourneyScreenId.GameHUD);
         if (view.fearShade != null) view.fearShade.gameObject.SetActive(false);
         var player = PlayerController.Instance;
-        SetActionVisible(view, JourneyUIAction.Jump, player != null ? player.CanJump : journey.Profile.CanJump);
+        SetActionVisible(view, JourneyUIAction.Jump, player != null ? player.EffectiveJumpForce > 0 : journey.Profile.CanJump);
         SetActionVisible(view, JourneyUIAction.Sprint, player != null ? player.CanSprint : journey.Profile.canSprint);
-        SetActionVisible(view, JourneyUIAction.Slide, player != null ? player.CanSlide : journey.Profile.canSlide);
+        SetActionVisible(view, JourneyUIAction.Slide, player != null ? player.HasSlideAbility : journey.Profile.canSlide);
         if (view.touchControls != null) view.touchControls.SetActive(Application.isMobilePlatform || journey.Settings.showTouchControls);
+        ControlTutorial?.RefreshPresentation();
         view.GetComponent<JourneyLevelHUDView>()?.Refresh(journey);
     }
 
@@ -360,8 +363,7 @@ public class JourneyUI : MonoBehaviour
         else if (action == JourneyUIAction.About) JourneyAudio.Play("UI_Open");
         else if (action == JourneyUIAction.CloseAbout) JourneyAudio.Play("UI_Close");
         else if (action == JourneyUIAction.Previous || action == JourneyUIAction.Next) JourneyAudio.Play("Book_Page_01");
-        else if (action != JourneyUIAction.Jump && action != JourneyUIAction.SwitchLane
-            && action != JourneyUIAction.Pause && action != JourneyUIAction.Resume) JourneyAudio.Play("UI_Click");
+        // Common button feedback is authored on JourneyButtonClickSound; avoid a second click here.
         switch (action)
         {
             case JourneyUIAction.StartJourney: journey.NewJourney(); break;
@@ -385,6 +387,7 @@ public class JourneyUI : MonoBehaviour
             case JourneyUIAction.Previous: Page(-1); break;
             case JourneyUIAction.Next: Page(1); break;
             case JourneyUIAction.Jump: PlayerController.Instance?.RequestJump(); break;
+            case JourneyUIAction.Slide: PlayerController.Instance?.RequestSlide(); break;
             case JourneyUIAction.SwitchLane: PlayerController.Instance?.ToggleLane(); break;
         }
     }

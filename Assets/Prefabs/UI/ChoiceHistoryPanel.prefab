@@ -369,6 +369,7 @@ GameObject:
   - component: {fileID: 8315160414755070116}
   - component: {fileID: 6421494511207440842}
   - component: {fileID: 1949007724667342710}
+  - component: {fileID: 8100000000000000000}
   m_Layer: 0
   m_Name: PreviousButton
   m_TagString: Untagged
@@ -660,6 +661,7 @@ GameObject:
   - component: {fileID: 7302367448046323752}
   - component: {fileID: 6092209026299939278}
   - component: {fileID: 200113035180803526}
+  - component: {fileID: 8100000000000000001}
   m_Layer: 0
   m_Name: BackButton
   m_TagString: Untagged
@@ -1215,6 +1217,7 @@ GameObject:
   - component: {fileID: 3770814745345585420}
   - component: {fileID: 4462964712492003414}
   - component: {fileID: 897860202191716107}
+  - component: {fileID: 8100000000000000002}
   m_Layer: 0
   m_Name: NextButton
   m_TagString: Untagged
@@ -1700,3 +1703,42 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8100000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 979905095568897491}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1913786705020959286}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click
+--- !u!114 &8100000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5484198377826299967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb03c8d63afe4a1e9cda6cfa24f78914, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  soundKey: UI_Click

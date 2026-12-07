@@ -61,7 +61,7 @@ Route_Decided,04_ChoiceCards,走向确定,04_ChoiceCards/Route_Decided.wav,0.87,
 Character_Change,04_ChoiceCards,走向角色替换,04_ChoiceCards/Character_Change.wav,0.36,原创程序合成候选,False,,原创程序合成
 Flashcard_Appear,04_ChoiceCards,闪卡甩入,04_ChoiceCards/Flashcard_Appear.wav,0.331,CC0素材整理/处理,False,,https://kenney.nl/assets/rpg-audio / Audio/bookFlip2.ogg
 Flashcard_New,04_ChoiceCards,首次收录闪卡,04_ChoiceCards/Flashcard_New.wav,0.755,原创程序合成候选,False,,原创程序合成
-UI_Click,05_UI,按钮点击,05_UI/UI_Click.wav,0.01,CC0素材整理/处理,False,,https://kenney.nl/assets/interface-sounds / Audio/click_003.ogg
+UI_Click,05_UI,按钮点击,05_UI/UI_Click.wav,0.104989,原创程序合成,False,短促干燥的机械开关咔嗒声，双触点，无旋律、混响或长尾；按钮统一反馈。,原创程序合成（机械开关点击）
 UI_Back,05_UI,返回,05_UI/UI_Back.wav,0.125,CC0素材整理/处理,False,轻柔回退：短布面触碰，带很轻的下收气流。,https://kenney.nl/assets/impact-sounds / Audio/impactSoft_medium_004.ogg
 UI_Open,05_UI,界面打开,05_UI/UI_Open.wav,0.23,CC0素材整理/处理,False,轻布面展开＋微上扬气流，替换原电子打开声。,https://kenney.nl/assets/rpg-audio / Audio/cloth1.ogg
 UI_Close,05_UI,界面关闭,05_UI/UI_Close.wav,0.21,CC0素材整理/处理,False,轻布面收拢＋柔和落定，与打开成对、略向下收。,https://kenney.nl/assets/rpg-audio / Audio/cloth2.ogg | https://kenney.nl/assets/impact-sounds / Audio/impactSoft_medium_004.ogg

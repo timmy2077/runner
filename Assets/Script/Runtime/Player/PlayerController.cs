@@ -43,8 +43,9 @@ public class PlayerController : MonoBehaviour
     public bool DebugAllSkillsUnlocked { get; private set; }
     public bool CanSprint => DebugAllSkillsUnlocked || Profile == null || Profile.canSprint;
     public bool CanDoubleJump => DebugAllSkillsUnlocked || Profile == null || Profile.canDoubleJump;
-    public bool CanSlide => DebugAllSkillsUnlocked || Profile == null || Profile.canSlide;
-    public bool CanJump => EffectiveJumpForce > 0;
+    public bool HasSlideAbility => DebugAllSkillsUnlocked || Profile == null || Profile.canSlide;
+    public bool CanSlide => HasSlideAbility && JourneyControlTutorial.Allows(JourneyTutorialAction.Slide);
+    public bool CanJump => EffectiveJumpForce > 0 && JourneyControlTutorial.Allows(JourneyTutorialAction.Jump);
     public float EffectiveJumpForce => DebugAllSkillsUnlocked ? Mathf.Max(8, jumpForce) : jumpForce;
     public float EffectiveSprintSpeed => DebugAllSkillsUnlocked ? Mathf.Max(10, sprintSpeed, moveSpeed * 1.6f) : sprintSpeed;
     float EffectiveDoubleJumpForce => DebugAllSkillsUnlocked ? Mathf.Max(8, doubleJumpSpeed) : doubleJumpSpeed;
@@ -187,7 +188,7 @@ public class PlayerController : MonoBehaviour
 
     public void SetDebugAllSkills(bool enabled)
     {
-        DebugAllSkillsUnlocked = (Application.isEditor || Debug.isDebugBuild) && enabled;
+        DebugAllSkillsUnlocked = JourneyDebugTools.Available && enabled;
         canDoubleJump = CanDoubleJump && (IsGrounded || DebugAllSkillsUnlocked);
     }
 
@@ -218,7 +219,8 @@ public class PlayerController : MonoBehaviour
         stopped = touchStop || Input.GetKey(KeyCode.Z) || Time.time < readyAt;
         if (Input.GetKeyDown(KeyCode.X) || touchAttack) { touchAttack = false; TryAttack(); }
         sprinting = CanSprint && !stopped && (touchSprint || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
-        if (Input.GetKeyDown(KeyCode.Space) || touchJump)
+        if (Input.GetKeyDown(KeyCode.Space)) RequestJump();
+        if (touchJump)
         {
             jumpRequestedAt = Time.time;
             touchJump = false;
@@ -271,6 +273,7 @@ public class PlayerController : MonoBehaviour
                 UpdateActionAnimator();
                 body.velocity = new Vector2(CurrentSpeed, EffectiveJumpForce);
                 JourneyAudio.Play("Jump");
+                JourneyControlTutorial.ReportPerformed(JourneyTutorialAction.Jump);
                 jumpedSinceGrounded = true;
                 groundedAt = -100;
                 jumpRequestedAt = -100;
@@ -283,6 +286,7 @@ public class PlayerController : MonoBehaviour
                 UpdateActionAnimator();
                 body.velocity = new Vector2(CurrentSpeed, EffectiveDoubleJumpForce);
                 JourneyAudio.Play("DoubleJump");
+                JourneyControlTutorial.ReportPerformed(JourneyTutorialAction.Jump);
                 canDoubleJump = false;
                 jumpRequestedAt = -100;
                 BeginArtworkJump();
@@ -349,6 +353,7 @@ public class PlayerController : MonoBehaviour
             slideElapsed = 0;
             activeSlideDuration = Mathf.Max(0.3f, slideDuration);
             JourneyAudio.Play("Slide");
+            JourneyControlTutorial.ReportPerformed(JourneyTutorialAction.Slide);
             artworkLandedAt = -100;
         }
         if (IsSlideActionActive)
@@ -369,6 +374,7 @@ public class PlayerController : MonoBehaviour
             if (laneElapsed >= laneDuration * 0.5f && LaneIndex != laneTo)
             {
                 LaneIndex = laneTo;
+                JourneyControlTutorial.ReportPerformed(laneTo == 1 ? JourneyTutorialAction.SwipeUp : JourneyTutorialAction.SwipeDown);
                 JourneyLaneHazard.RefreshPlayerCollisions(this);
             }
             if (laneElapsed >= laneDuration) IsChangingLane = false;
@@ -482,6 +488,7 @@ public class PlayerController : MonoBehaviour
 
     public void SetTouchSlide(bool value)
     {
+        if (value && !CanSlide) return;
         if (value && !touchSlide) touchSlidePressed = true;
         touchSlide = value;
     }
@@ -493,7 +500,7 @@ public class PlayerController : MonoBehaviour
 
     public void RequestJump()
     {
-        if (Active)
+        if (Active && CanJump)
             touchJump = true;
     }
 
@@ -581,8 +588,10 @@ public class PlayerController : MonoBehaviour
     {
         if (!Active) return;
         lane = Mathf.Clamp(lane, 0, 1);
+        var lesson = lane == 1 ? JourneyTutorialAction.SwipeUp : JourneyTutorialAction.SwipeDown;
+        if (!JourneyControlTutorial.Allows(lesson)) return;
         if (IsChangingLane || IsSlideActionActive) { queuedLane = lane; return; }
-        if (lane == LaneIndex) return;
+        if (lane == LaneIndex) { JourneyControlTutorial.ReportPerformed(lesson); return; }
         laneFrom = LaneIndex;
         laneTo = lane;
         laneElapsed = 0;

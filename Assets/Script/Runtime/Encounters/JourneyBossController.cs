@@ -103,28 +103,35 @@ public class JourneyBossController : MonoBehaviour
         float rightMin = Mathf.Min(Definition.viewportMinX, Definition.viewportMaxX);
         float rightMax = Mathf.Max(Definition.viewportMinX, Definition.viewportMaxX);
         float viewportX = Mathf.Lerp(rightMin, rightMax, .5f + .5f*Mathf.Sin(lifeTime * Definition.horizontalSway));
-        // The combat root follows the viewport, not the player's lane or X offset.
-        float targetX = camera != null ? camera.transform.position.x + (viewportX-.5f)*halfWidth*2 : player.transform.position.x+6;
-        float x = targetX;
         float visualHeight = presentation != null ? presentation.VisualHeight : Definition.visualHeight;
-        float y = player.GetLaneHeight(0) + visualHeight * .5f + 0.12f * Mathf.Sin(lifeTime * 2);
-        if (Phase == JourneyDemonPhase.Arriving)
+        float y = player.GetLaneHeight(0) + visualHeight * .5f + Definition.verticalOffset + 0.12f * Mathf.Sin(lifeTime * 2);
+        if (Phase == JourneyDemonPhase.Departing)
+        {
+            alpha *= 1 - departure;
+            scale = Mathf.Lerp(1, 0.08f, departure);
+            y -= departure * visualHeight * 0.4f;
+        }
+        else if (Phase == JourneyDemonPhase.Telegraph) scale = 1 + 0.04f * Mathf.Sin(phaseTime * 9);
+        var tint = new Color(Definition.tint.r, Definition.tint.g, Definition.tint.b, alpha);
+        if (presentation != null) presentation.SetDisplay(scale, tint);
+        else { transform.localScale = Vector3.one * size * scale; visual.color = tint; }
+        // Follow the viewport. Edge anchoring measures the current visible sprite, so
+        // enlarging or mirroring it does not place half the Boss beyond the screen.
+        float targetX = camera != null ? camera.transform.position.x + (viewportX-.5f)*halfWidth*2 : player.transform.position.x+6;
+        if (camera != null && Definition.anchorToRightEdge)
+        {
+            float rightEdge = camera.transform.position.x + halfWidth - Mathf.Clamp(Definition.rightEdgeInset, 0, .45f)*halfWidth*2;
+            var visibleBounds = presentation != null ? presentation.VisibleBounds : visual.bounds;
+            targetX = rightEdge - (visibleBounds.max.x - transform.position.x);
+        }
+        float x = targetX;
+        if (Phase == JourneyDemonPhase.Arriving && !journey.Course.BossRevealInsideScreen)
         {
             float outsideX = camera != null ? camera.transform.position.x + halfWidth + visualHeight : targetX+10;
             x = Mathf.Lerp(outsideX, targetX, Mathf.SmoothStep(0, 1, arrival));
         }
-        else if (Phase == JourneyDemonPhase.Departing)
-        {
-            alpha *= 1 - departure;
-            scale = Mathf.Lerp(1, 0.08f, departure);
-            x += departure * 3;
-            y -= departure * visualHeight * 0.4f;
-        }
-        else if (Phase == JourneyDemonPhase.Telegraph) scale = 1 + 0.04f * Mathf.Sin(phaseTime * 9);
+        else if (Phase == JourneyDemonPhase.Departing) x += departure * 3;
         transform.position = new Vector3(x, y, 0);
-        var tint = new Color(Definition.tint.r, Definition.tint.g, Definition.tint.b, alpha);
-        if (presentation != null) presentation.SetDisplay(scale, tint);
-        else { transform.localScale = Vector3.one * size * scale; visual.color = tint; }
     }
     void PrepareAttack()
     {

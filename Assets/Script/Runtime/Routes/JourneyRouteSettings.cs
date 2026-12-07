@@ -12,6 +12,8 @@ public class JourneyRouteDefinition
     public string cardTitle;
     [TextArea] public string cardQuote;
     public Sprite cardSprite;
+    [Tooltip("正式图鉴使用的可编辑角色卡预制体。只提供收藏卡面，不改变跑道中的角色外观。")]
+    public JourneyCollectionCardView collectionCard;
     public Sprite characterSprite;
     public RuntimeAnimatorController characterAnimator;
     [Tooltip("仅含视觉的预制体。不要放控制器、刚体或碰撞器。为空则使用角色图片。")]
@@ -19,6 +21,13 @@ public class JourneyRouteDefinition
     [Tooltip("原型期间复用少年样例立绘。替换为正式方向角色后关闭。")]
     public bool usesPreviewArt;
     public Color accent = new Color(0.3f, 0.55f, 0.8f, 1);
+
+    public string CollectionTitle => collectionCard != null && collectionCard.cardTitle != null
+        ? collectionCard.cardTitle.text : cardTitle;
+    public string CollectionQuote => collectionCard != null && collectionCard.quote != null
+        ? collectionCard.quote.text : cardQuote;
+    public Sprite CollectionPortrait => collectionCard != null && collectionCard.portrait != null
+        ? collectionCard.portrait.sprite : characterSprite;
 }
 
 [CreateAssetMenu(menuName = "Life Journey/人生走向与闪卡", fileName = "JourneyRouteSettings")]
@@ -51,6 +60,8 @@ public class JourneyRouteSettings : ScriptableObject
             if ((int)item.stage < 1 || (int)item.stage > 4) errors.Add("走向只允许童年到中年：" + item.routeId);
             if (string.IsNullOrWhiteSpace(item.title) || string.IsNullOrWhiteSpace(item.cardTitle)) errors.Add("走向或闪卡名称缺失：" + item.routeId);
             if (item.characterSprite == null && item.characterVisualPrefab == null) errors.Add("走向未配置角色视觉：" + item.routeId);
+            if (item.collectionCard != null && item.collectionCard.previewStage != item.stage)
+                errors.Add("图鉴卡面时期与走向不一致：" + item.routeId);
         }
         return errors;
     }

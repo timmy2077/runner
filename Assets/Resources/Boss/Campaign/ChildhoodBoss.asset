@@ -15,9 +15,10 @@ MonoBehaviour:
   title: "\u9ED1\u5F71\u602A"
   forms:
   - title: "\u9ED1\u5F71\u602A"
-    maxHealth: 12
+    maxHealth: 10
     sprite: {fileID: 21300000, guid: 98b7a6cdc154d984184c1041c830a2e0, type: 3}
-    visualHeight: 2.2
+    visualHeight: 4.4
+    flipX: 1
     transformationSeconds: 1
     warningSeconds: 2
     attackSeconds: 1.6
