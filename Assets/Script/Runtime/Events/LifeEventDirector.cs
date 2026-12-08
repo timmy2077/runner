@@ -41,14 +41,7 @@ public class LifeEventDirector : MonoBehaviour
         if (journey.StageIndex < 1 || journey.StageIndex > 4) return;
         if (Settings != null && Settings.scheduleByProgress)
         {
-            LifeEventDefinition next = null;
-            foreach (var item in Settings.events)
-                if (item != null && (int)item.stage == journey.StageIndex && !journey.Run.lifeEvents.HasChoice(item.eventId)
-                    && (next == null || item.triggerProgress < next.triggerProgress)) next = item;
-            string error;
-            if (next != null && journey.Progress >= next.triggerProgress && next.IsValid(out error)
-                && PlayerController.Instance != null && PlayerController.Instance.IsGrounded)
-                Trigger(next, "安全路段");
+            TryOpenScheduledEvent();
             return;
         }
         foreach (var trigger in requests)
@@ -62,10 +55,26 @@ public class LifeEventDirector : MonoBehaviour
                     Debug.LogWarning("人生事件点 " + trigger.name + " 无法触发：" + (error ?? "事件 ID 不存在/重复、阶段不匹配或碰撞器未启用。"), trigger);
                 continue;
             }
-            if (trigger.requireGrounded && (PlayerController.Instance == null || !PlayerController.Instance.IsGrounded)) continue;
+            if (!LifeEventSettings.IsDue(item, journey.Course != null ? journey.Course.Progress : journey.Progress, EnteredBossArena)) continue;
             Trigger(item, trigger.name);
             break;
         }
+    }
+
+    bool EnteredBossArena => journey.Course != null && (journey.Course.HasBossArena
+        ? journey.Course.IsInBossArena : journey.Encounter?.Definition != null
+            && journey.Course.Progress >= journey.Encounter.Definition.startProgress);
+
+    // Also called by the encounter before it starts warning/reveal. Entry is the
+    // player's world position, never the ahead-of-camera prefab spawn callback.
+    public bool TryOpenScheduledEvent()
+    {
+        if (!journey.IsPlaying || journey.Run == null || Pending != null || Settings == null || !Settings.scheduleByProgress) return false;
+        var next = LifeEventSettings.NextScheduled(Settings.events, journey.StageIndex, journey.Run.lifeEvents,
+            journey.Course != null ? journey.Course.Progress : journey.Progress, EnteredBossArena);
+        if (next == null || !next.IsValid(out _)) return false;
+        Trigger(next, next.kind == LifeChoiceKind.Direction ? "进入Boss关卡片段" : "关卡进度50%");
+        return true;
     }
 
     void Trigger(LifeEventDefinition item, string source)

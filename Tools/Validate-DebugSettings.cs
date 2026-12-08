@@ -160,7 +160,11 @@ public static class DebugSettingsValidation
                 Check(session.Run.tutorialUnlockMask == 0 && !tools.SkipControlTutorials && !player.CanJump && !player.CanSlide, "Reset button clears actual tutorial unlocks and bypass");
                 var skill = session.UI.HUDView.GetComponentInChildren<JourneyStageSkillButtonView>(true);
                 Check(skill != null, "Actual HUD has skill component");
-                skill.StartCooldown(); Check(skill.RemainingCooldown > 0, "Skill cooling before reset");
+                skill.StartCooldown(); Check(skill.RemainingCooldown == 0 && !skill.gameObject.activeSelf, "Ordinary form has no skill cooldown");
+                var route = Array.Find(session.Events.Routes.Settings.routes, item => (int)item.stage == session.StageIndex);
+                Check(route != null && session.Events.Routes.Apply(new LifeEventOption { routeId = route.routeId }, route.stage), "Choose actual route before testing cooldown");
+                session.UI.RefreshRouteSkill();
+                skill.StartCooldown(); Check(skill.RemainingCooldown > 0, "Route skill cooling before reset");
                 extra.resetCooldown.onClick.Invoke();
                 Check(skill.RemainingCooldown == 0 && session.State == JourneyState.Paused, "Actual reset button clears cooldown without resuming");
                 var tutorial = session.UI.ControlTutorial;

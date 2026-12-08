@@ -24,6 +24,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
         public JourneyCollectionCardView artwork;
         public Color tint = Color.white;
         public bool unlocked;
+        public bool isBaseForm;
     }
 
     public void Initialize(JourneyRouteRuntime owner)
@@ -189,7 +190,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
             {
                 foreach (var baseCard in View.book.baseCards ?? new JourneyCollectionBookView.BaseCard[0])
                     if (baseCard != null && baseCard.stage == groupStage)
-                        data.Add(new BookEntry { title = baseCard.title, stage = groupStage, portrait = baseCard.portrait,
+                        data.Add(new BookEntry { title = baseCard.title, stage = groupStage, portrait = baseCard.portrait, isBaseForm = true,
                             description = baseCard.description, quote = baseCard.description, hint = "走进" + BookStageTitle(groupStage) + "，收录这一时期的自己。",
                             unlocked = JourneyFlashcardCollection.Data.Contains("stage_" + (int)groupStage) });
                 foreach (var route in routes.Settings.routes ?? new JourneyRouteDefinition[0])
@@ -293,6 +294,13 @@ public class JourneyFlashcardPanel : MonoBehaviour
             return;
         }
         view.ApplyStage(entry.stage);
+        if (entry.isBaseForm)
+        {
+            // Ordinary forms have no weapon; keep the separate stage badge intact.
+            view.applySkinOnEnable = false;
+            if (view.itemIcon != null) { view.itemIcon.sprite = null; view.itemIcon.enabled = false; }
+            if (view.itemName != null) view.itemName.text = "无";
+        }
         if (view.cardTitle != null) view.cardTitle.text = entry.title;
         if (view.stage != null) view.stage.text = BookStageTitle(entry.stage);
         view.portrait.sprite = entry.portrait; view.portrait.color = entry.tint;

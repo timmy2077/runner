@@ -28,7 +28,8 @@ public class LifeEventDefinition
     public string eventId;
     public LifeStage stage;
     public LifeChoiceKind kind;
-    [Range(0.05f, 0.9f)] public float triggerProgress = 0.15f;
+    // Kept for existing serialized assets; current milestones are fixed by kind.
+    [HideInInspector] public float triggerProgress = 0.5f;
     public string title;
     [TextArea(2, 6)] public string prompt;
     public LifeEventOption[] options = new LifeEventOption[3];
@@ -56,7 +57,8 @@ public class LifeEventSettings : ScriptableObject
 {
     [Header("全部事件：ID 区分大小写，发布后保持稳定")]
     public LifeEventDefinition[] events = new LifeEventDefinition[0];
-    [Tooltip("自动在各时期15%、35%、58%的安全路段触发；关闭后使用场景中的事件触发器。")]
+    public const float ChoiceProgress = 0.5f;
+    [Tooltip("开启：总进度50%触发一次抉择，进入Boss片段立即触发走向，不等待落地。关闭仅供手动触发调试。")]
     public bool scheduleByProgress = true;
     [Header("UI 预制体（双击资源可编辑界面）")]
     public JourneyEventPanelView panelPrefab;
@@ -72,6 +74,27 @@ public class LifeEventSettings : ScriptableObject
     public Font fontOverride;
 
     public static LifeEventSettings Load() => Resources.Load<LifeEventSettings>("LifeEventSettings");
+
+    public static bool IsDue(LifeEventDefinition item, float progress, bool enteredBossArena)
+        => item != null && (item.kind == LifeChoiceKind.StageBenefit ? progress >= ChoiceProgress
+            : item.kind == LifeChoiceKind.Direction && enteredBossArena);
+
+    // Shared by automatic play and validation. Serialized legacy progress values
+    // and deprecated third events cannot move or add a milestone.
+    public static LifeEventDefinition NextScheduled(LifeEventDefinition[] events, int stage,
+        LifeEventState history, float progress, bool enteredBossArena)
+    {
+        if (stage < 1 || stage > 4 || history == null || history.pending != null) return null;
+        LifeEventDefinition direction = null;
+        foreach (var item in events ?? new LifeEventDefinition[0])
+        {
+            if (item == null || (int)item.stage != stage || history.HasChoice(item.eventId)
+                || !IsDue(item, progress, enteredBossArena)) continue;
+            if (item.kind == LifeChoiceKind.StageBenefit) return item;
+            direction = item;
+        }
+        return direction;
+    }
 
     public LifeEventDefinition Find(string id)
     {
@@ -103,16 +126,18 @@ public class LifeEventSettings : ScriptableObject
                 if (option != null && !optionIds.Add(option.optionId ?? ""))
                     errors.Add("全局选项 ID 重复：" + option.optionId);
             if ((int)item.stage < 1 || (int)item.stage > 4) errors.Add("幼年和老年不安排抉择：" + item.eventId);
+            if (item.kind != LifeChoiceKind.StageBenefit && item.kind != LifeChoiceKind.Direction)
+                errors.Add("每期只保留一次抉择和一次走向，已停用第三次事件：" + item.eventId);
             foreach (var option in item.options ?? new LifeEventOption[0])
             {
                 if (option == null) continue;
                 if (item.kind == LifeChoiceKind.Direction && string.IsNullOrWhiteSpace(option.routeId)) errors.Add("走向选项缺少走向 ID：" + option.optionId);
-                if (item.kind != LifeChoiceKind.Direction && !string.IsNullOrWhiteSpace(option.routeId)) errors.Add("只有第二次抉择可以解锁走向：" + option.optionId);
+                if (item.kind != LifeChoiceKind.Direction && !string.IsNullOrWhiteSpace(option.routeId)) errors.Add("只有走向事件可以解锁走向：" + option.optionId);
                 if (item.kind != LifeChoiceKind.Direction && option.benefit == LifeBenefit.None) errors.Add("增益选项尚未配置效果：" + option.optionId);
             }
         }
         for (int stage = 1; stage <= 4; stage++)
-            for (int kind = 0; kind < 3; kind++)
+            for (int kind = 0; kind < 2; kind++)
             {
                 int count = 0;
                 foreach (var item in events ?? new LifeEventDefinition[0])

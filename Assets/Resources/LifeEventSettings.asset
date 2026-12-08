@@ -16,7 +16,7 @@ MonoBehaviour:
   - eventId: C01
     stage: 1
     kind: 0
-    triggerProgress: 0.15
+    triggerProgress: 0.5
     title: "给自己一份支持"
     prompt: "每个人都可以有自己的节奏。选择一份陪你走过这段时期的帮助。"
     options:
@@ -50,7 +50,7 @@ MonoBehaviour:
   - eventId: C02
     stage: 1
     kind: 1
-    triggerProgress: 0.35
+    triggerProgress: 0.5
     title: "这一次，走向哪里"
     prompt: "三条路都值得认真走过。你的选择会改变这一时期的角色，并留下一张闪卡。"
     options:
@@ -81,44 +81,10 @@ MonoBehaviour:
       routeId: "C_sport"
       benefit: 0
       benefitAmount: 0
-  - eventId: C03
-    stage: 1
-    kind: 2
-    triggerProgress: 0.58
-    title: "走过心魔之前"
-    prompt: "前方的影子正在靠近。你想怎样照顾此刻的自己？"
-    options:
-    - optionId: C03_A
-      answer: "允许别人帮助我"
-      traitName: "一次守护"
-      plannedEffect: "本期抵挡一次障碍接触，随后短暂保护。"
-      resultText: "这一次，你选择了允许别人帮助我。"
-      narrativeFlag: ""
-      routeId: ""
-      benefit: 1
-      benefitAmount: 1
-    - optionId: C03_B
-      answer: "先看清前面的路"
-      traitName: "多一点观察"
-      plannedEffect: "本期 Boss 危险预告延长0.5秒。"
-      resultText: "这一次，你选择了先看清前面的路。"
-      narrativeFlag: ""
-      routeId: ""
-      benefit: 2
-      benefitAmount: 0.5
-    - optionId: C03_C
-      answer: "留一点喘息的时间"
-      traitName: "从容起步"
-      plannedEffect: "本期每次抉择后继续前行，保护3秒。"
-      resultText: "这一次，你选择了留一点喘息的时间。"
-      narrativeFlag: ""
-      routeId: ""
-      benefit: 3
-      benefitAmount: 3
   - eventId: T01
     stage: 2
     kind: 0
-    triggerProgress: 0.15
+    triggerProgress: 0.5
     title: "给自己一份支持"
     prompt: "每个人都可以有自己的节奏。选择一份陪你走过这段时期的帮助。"
     options:
@@ -152,7 +118,7 @@ MonoBehaviour:
   - eventId: T02
     stage: 2
     kind: 1
-    triggerProgress: 0.35
+    triggerProgress: 0.5
     title: "这一次，走向哪里"
     prompt: "三条路都值得认真走过。你的选择会改变这一时期的角色，并留下一张闪卡。"
     options:
@@ -183,44 +149,10 @@ MonoBehaviour:
       routeId: "T_literature"
       benefit: 0
       benefitAmount: 0
-  - eventId: T03
-    stage: 2
-    kind: 2
-    triggerProgress: 0.58
-    title: "走过心魔之前"
-    prompt: "前方的影子正在靠近。你想怎样照顾此刻的自己？"
-    options:
-    - optionId: T03_A
-      answer: "允许别人帮助我"
-      traitName: "一次守护"
-      plannedEffect: "本期抵挡一次障碍接触，随后短暂保护。"
-      resultText: "这一次，你选择了允许别人帮助我。"
-      narrativeFlag: ""
-      routeId: ""
-      benefit: 1
-      benefitAmount: 1
-    - optionId: T03_B
-      answer: "先看清前面的路"
-      traitName: "多一点观察"
-      plannedEffect: "本期 Boss 危险预告延长0.5秒。"
-      resultText: "这一次，你选择了先看清前面的路。"
-      narrativeFlag: ""
-      routeId: ""
-      benefit: 2
-      benefitAmount: 0.5
-    - optionId: T03_C
-      answer: "留一点喘息的时间"
-      traitName: "从容起步"
-      plannedEffect: "本期每次抉择后继续前行，保护3秒。"
-      resultText: "这一次，你选择了留一点喘息的时间。"
-      narrativeFlag: ""
-      routeId: ""
-      benefit: 3
-      benefitAmount: 3
   - eventId: Y01
     stage: 3
     kind: 0
-    triggerProgress: 0.15
+    triggerProgress: 0.5
     title: "给自己一份支持"
     prompt: "每个人都可以有自己的节奏。选择一份陪你走过这段时期的帮助。"
     options:
@@ -254,7 +186,7 @@ MonoBehaviour:
   - eventId: Y02
     stage: 3
     kind: 1
-    triggerProgress: 0.35
+    triggerProgress: 0.5
     title: "这一次，走向哪里"
     prompt: "三条路都值得认真走过。你的选择会改变这一时期的角色，并留下一张闪卡。"
     options:
@@ -285,44 +217,10 @@ MonoBehaviour:
       routeId: "Y_creator"
       benefit: 0
       benefitAmount: 0
-  - eventId: Y03
-    stage: 3
-    kind: 2
-    triggerProgress: 0.58
-    title: "走过心魔之前"
-    prompt: "前方的影子正在靠近。你想怎样照顾此刻的自己？"
-    options:
-    - optionId: Y03_A
-      answer: "允许别人帮助我"
-      traitName: "一次守护"
-      plannedEffect: "本期抵挡一次障碍接触，随后短暂保护。"
-      resultText: "这一次，你选择了允许别人帮助我。"
-      narrativeFlag: ""
-      routeId: ""
-      benefit: 1
-      benefitAmount: 1
-    - optionId: Y03_B
-      answer: "先看清前面的路"
-      traitName: "多一点观察"
-      plannedEffect: "本期 Boss 危险预告延长0.5秒。"
-      resultText: "这一次，你选择了先看清前面的路。"
-      narrativeFlag: ""
-      routeId: ""
-      benefit: 2
-      benefitAmount: 0.5
-    - optionId: Y03_C
-      answer: "留一点喘息的时间"
-      traitName: "从容起步"
-      plannedEffect: "本期每次抉择后继续前行，保护3秒。"
-      resultText: "这一次，你选择了留一点喘息的时间。"
-      narrativeFlag: ""
-      routeId: ""
-      benefit: 3
-      benefitAmount: 3
   - eventId: M01
     stage: 4
     kind: 0
-    triggerProgress: 0.15
+    triggerProgress: 0.5
     title: "给自己一份支持"
     prompt: "每个人都可以有自己的节奏。选择一份陪你走过这段时期的帮助。"
     options:
@@ -356,7 +254,7 @@ MonoBehaviour:
   - eventId: M02
     stage: 4
     kind: 1
-    triggerProgress: 0.35
+    triggerProgress: 0.5
     title: "这一次，走向哪里"
     prompt: "三条路都值得认真走过。你的选择会改变这一时期的角色，并留下一张闪卡。"
     options:
@@ -387,40 +285,6 @@ MonoBehaviour:
       routeId: "M_balance"
       benefit: 0
       benefitAmount: 0
-  - eventId: M03
-    stage: 4
-    kind: 2
-    triggerProgress: 0.58
-    title: "走过心魔之前"
-    prompt: "前方的影子正在靠近。你想怎样照顾此刻的自己？"
-    options:
-    - optionId: M03_A
-      answer: "允许别人帮助我"
-      traitName: "一次守护"
-      plannedEffect: "本期抵挡一次障碍接触，随后短暂保护。"
-      resultText: "这一次，你选择了允许别人帮助我。"
-      narrativeFlag: ""
-      routeId: ""
-      benefit: 1
-      benefitAmount: 1
-    - optionId: M03_B
-      answer: "先看清前面的路"
-      traitName: "多一点观察"
-      plannedEffect: "本期 Boss 危险预告延长0.5秒。"
-      resultText: "这一次，你选择了先看清前面的路。"
-      narrativeFlag: ""
-      routeId: ""
-      benefit: 2
-      benefitAmount: 0.5
-    - optionId: M03_C
-      answer: "留一点喘息的时间"
-      traitName: "从容起步"
-      plannedEffect: "本期每次抉择后继续前行，保护3秒。"
-      resultText: "这一次，你选择了留一点喘息的时间。"
-      narrativeFlag: ""
-      routeId: ""
-      benefit: 3
-      benefitAmount: 3
   scheduleByProgress: 1
   panelPrefab: {fileID: 7214867167279014633, guid: 6dbaa7473260c96468cb3b5f31d4e918, type: 3}
   keyboardShortcuts: 1

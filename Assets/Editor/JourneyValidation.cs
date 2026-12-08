@@ -307,14 +307,16 @@ public static class JourneyValidation
             CheckPrefabCourse(journey.Course);
             journey.BeginStage();
             bool restartedSameStage = false;
-            for (int node = 0; node < 3; node++)
+            for (int node = 0; node < 2; node++)
             {
                 LifeEventDefinition next = null;
                 foreach (var item in journey.Events.Settings.events)
-                    if ((int)item.stage == stage && !journey.Run.lifeEvents.HasChoice(item.eventId)
-                        && (next == null || item.triggerProgress < next.triggerProgress)) next = item;
-                Check(next != null, "Stage is missing one of its three decisions.");
-                journey.Course.SeekProgress(next.triggerProgress + 0.002f);
+                    if ((int)item.stage == stage && (int)item.kind == node && !journey.Run.lifeEvents.HasChoice(item.eventId)) next = item;
+                Check(next != null, "Stage is missing its midpoint choice or Boss-entry direction.");
+                float eventProgress = node == 0 ? LifeEventSettings.ChoiceProgress : journey.Course.HasBossArena
+                    ? (journey.Course.BossStartX-journey.Course.StartX)/journey.Course.TotalDistance
+                    : journey.Encounter.Definition.startProgress;
+                journey.Course.SeekProgress(eventProgress + 0.002f);
                 Debug.Log("SMOKE decision seek stage=" + stage + " node=" + node + " x/y=" + player.transform.position + " ground=" + journey.Course.GroundTop + " progress=" + journey.Course.Progress);
                 yield return (Func<bool>)(() => journey.State == JourneyState.EventChoice);
                 Debug.Log("SMOKE decision opened stage=" + stage + " node=" + node);

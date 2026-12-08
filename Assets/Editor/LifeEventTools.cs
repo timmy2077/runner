@@ -60,7 +60,7 @@ public static class LifeEventTools
         if (errors.Count == 0) Debug.Log("人生事件校验通过：事件 " + settings.events.Length + " 个，当前场景触发器 " + count + " 个（自动进度模式不依赖场景触发器数量）。");
     }
 
-    [MenuItem("Life Journey/人生事件/在当前场景添加三处示例点")]
+    [MenuItem("Life Journey/人生事件/在当前场景添加两处调试点")]
     public static void AddRecommendedPoints()
     {
         if (Application.isPlaying) { Debug.LogWarning("请退出播放后再布置场景点。"); return; }
@@ -72,14 +72,14 @@ public static class LifeEventTools
         if (UnityEngine.Object.FindObjectsOfType<LifeEventTrigger>(true).Length > 0)
         { Debug.LogWarning("场景已有事件点，不重复添加。可手动使用 GameObject 菜单新增。"); return; }
         var root = new GameObject("Life Event Points");
-        Undo.RegisterCreatedObjectUndo(root, "添加三处人生事件点");
+        Undo.RegisterCreatedObjectUndo(root, "添加两处人生事件调试点");
         var profile = campaign.stages[stage];
         float length = JourneyRoutePlan.SegmentLength(profile);
         int count = JourneyRoutePlan.SegmentCount(profile, 1f);
         float origin = player.transform.position.x - 2;
         string prefix = new[] { "I", "C", "T", "Y", "M", "O" }[stage];
-        float[] referencePositions = { 0.12f, 0.32f, 0.78f };
-        for (int i = 0; i < 3; i++)
+        float[] referencePositions = { 0.5f, 0.9f };
+        for (int i = 0; i < 2; i++)
         {
             var child = new GameObject(prefix + "0" + (i + 1) + " Event Point");
             child.transform.SetParent(root.transform, false);
@@ -90,7 +90,7 @@ public static class LifeEventTools
         }
         EditorSceneManager.MarkSceneDirty(root.scene);
         Selection.activeGameObject = root;
-        Debug.Log("已创建三个可自由移动的示例触发器。自动进度模式下以配置的 Trigger Progress 为准；手动触发模式请将点放到安全地面。请保存场景。", root);
+        Debug.Log("已创建两个调试触发器。正式流程固定在总进度50%出现抉择、进入Boss片段出现走向；手动模式也不能提前触发。请保存场景。", root);
     }
 
     // Invoked only in the isolated QA project, or explicitly from a command line.
@@ -134,7 +134,7 @@ public class LifeEventTriggerEditor : Editor
         EditorGUILayout.PropertyField(id, new GUIContent("事件 ID"));
         DrawPropertiesExcluding(serializedObject, "m_Script", "eventId");
         serializedObject.ApplyModifiedProperties();
-        EditorGUILayout.HelpBox("移动 Transform 设置抽卡位置；修改 BoxCollider2D 的 Size / Offset 设置范围。每个事件 ID 每轮人生只确认一次。默认按阶段进度自动触发；关闭 Schedule By Progress 后使用场景触发器。第一抉择为阶段增益，第二为角色走向与闪卡，第三为心魔帮助。", MessageType.Info);
+        EditorGUILayout.HelpBox("每期仅一次抉择与一次走向。正式流程：总进度50%触发抉择、进入Boss片段立即触发走向，不等待落地。关闭自动触发后，本组件仅作手动调试，仍不能早于对应节点触发；同一ID每轮人生仅完成一次。", MessageType.Info);
         var definition = settings != null ? settings.Find(point.eventId) : null;
         string error = null;
         if (definition == null || !definition.IsValid(out error))
@@ -187,7 +187,7 @@ public class LifeEventSettingsEditor : Editor
     int stageFilter;
     bool advanced;
     static readonly string[] StageNames = { "幼年期", "童年期", "少年期", "青年期", "中年期", "老年期" };
-    static readonly string[] ChoiceNames = { "第1次：阶段增益", "第2次：走向与闪卡", "第3次：Boss帮助" };
+    static readonly string[] ChoiceNames = { "抉择：总进度50%", "走向：进入Boss片段", "已停用：第三次事件" };
     static readonly string[] BenefitNames = { "无", "守护次数", "提前预警", "恢复保护" };
     public static string StageName(LifeStage stage) => (int)stage >= 0 && (int)stage < StageNames.Length ? StageNames[(int)stage] : "未知时期";
     public static string ChoiceName(LifeChoiceKind kind) => (int)kind >= 0 && (int)kind < ChoiceNames.Length ? ChoiceNames[(int)kind] : "未知抉择";
@@ -195,12 +195,12 @@ public class LifeEventSettingsEditor : Editor
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
-        EditorGUILayout.HelpBox("按中文时期分组，每期三次：阶段增益 → 走向与闪卡 → Boss帮助。展开对应抉择可改位置、文案与三个选项。幼年和老年没有正式抉择。", MessageType.Info);
+        EditorGUILayout.HelpBox("童年到中年每期一次抉择＋一次走向。抉择固定在总进度50%，走向固定在角色进入Boss预制体的瞬间；不等待落地。展开可改文案与三个选项，幼年与老年没有正式抉择。", MessageType.Info);
         var automatic = serializedObject.FindProperty("scheduleByProgress");
-        Field(automatic, "按关卡进度触发", "Schedule By Progress：开启按百分比；关闭后各时期都使用场景 LifeEventTrigger。导航标签不会修改事件 ID。");
+        Field(automatic, "自动触发正式节点", "开启固定节点；关闭仅供场景 LifeEventTrigger 手动调试。导航标签不会修改事件 ID。");
         EditorGUILayout.HelpBox(automatic.boolValue
-            ? "触发位置填百分比，例如 50 = 走到本时期总距离的一半。达到进度后等待角色落地。"
-            : "当前使用场景触发器：移动 LifeEventTrigger 并配置事件 ID。下面的进度百分比暂不参与触发。", MessageType.None);
+            ? "总进度50%弹抉择；跨入Boss片段弹走向，完成选择后才开始Boss预警。预加载Boss片段不会提前触发。"
+            : "手动调试：场景点仍受50%/Boss入口节点限制，不会触发已停用的第三次事件。", MessageType.None);
         stageFilter = GUILayout.SelectionGrid(stageFilter, new[] { "全部时期", "童年期", "少年期", "青年期", "中年期" }, 3);
         var events = serializedObject.FindProperty("events");
         EditorGUILayout.LabelField("事件总数", events.arraySize.ToString());
@@ -253,24 +253,18 @@ public class LifeEventSettingsEditor : Editor
     {
         var stage = item.FindPropertyRelative("stage");
         var kind = item.FindPropertyRelative("kind");
-        var progress = item.FindPropertyRelative("triggerProgress");
         var id = item.FindPropertyRelative("eventId");
         EditorGUILayout.BeginVertical(EditorStyles.helpBox);
         string summary = StageName((LifeStage)stage.intValue) + " · " + ChoiceName((LifeChoiceKind)kind.intValue)
-            + " [" + id.stringValue + "] · " + (progress.floatValue * 100).ToString("0.#") + "%";
+            + " [" + id.stringValue + "]";
         item.isExpanded = EditorGUILayout.Foldout(item.isExpanded, new GUIContent(summary, item.FindPropertyRelative("title").stringValue), true);
         if (item.isExpanded)
         {
             EditorGUI.indentLevel++;
             stage.intValue = EditorGUILayout.IntPopup("所属时期", stage.intValue, StageNames, new[] { 0, 1, 2, 3, 4, 5 });
-            kind.intValue = EditorGUILayout.IntPopup("抉择次序与用途", kind.intValue, ChoiceNames, new[] { 0, 1, 2 });
+            kind.intValue = EditorGUILayout.IntPopup("事件用途", kind.intValue, new[] { ChoiceNames[0], ChoiceNames[1] }, new[] { 0, 1 });
             Field(id, "事件 ID（关联用）", "用于触发器和选择记录。不要仅为改显示名称而改 ID。");
-            using (new EditorGUI.DisabledScope(!automatic))
-            {
-                EditorGUI.BeginChangeCheck();
-                float percent = EditorGUILayout.Slider(new GUIContent("出现进度（%）", "直接填写百分数：35 表示 35%，存储为 Trigger Progress = 0.35。"), progress.floatValue * 100, 5, 90);
-                if (EditorGUI.EndChangeCheck()) progress.floatValue = percent / 100;
-            }
+            EditorGUILayout.LabelField("触发节点", kind.intValue == 0 ? "总进度50%（固定）" : "进入Boss预制体（固定）");
             Field(item.FindPropertyRelative("title"), "抉择标题");
             Field(item.FindPropertyRelative("prompt"), "问题正文");
             var options = item.FindPropertyRelative("options");

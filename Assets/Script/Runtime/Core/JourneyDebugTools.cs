@@ -358,6 +358,8 @@ public class JourneyDebugTools : MonoBehaviour
             ? journey.UI.HUDView.GetComponentInChildren<JourneyStageSkillButtonView>(true) : null;
         if (!Available || !journey.IsStageScene || skill == null || journey.State == JourneyState.Loading)
         { status = "请先进入带技能按钮的时期。"; return; }
+        if (!skill.HasSelectedRoute)
+        { status = "普通形态没有技能按钮；先在走向卡中确认选择走向。"; return; }
         skill.ResetCooldown();
         skill.Refresh();
         status = "当前角色技能冷却已清除，关闭测试台后可以再次使用。";

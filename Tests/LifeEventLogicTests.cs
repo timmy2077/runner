@@ -60,6 +60,32 @@ public static class LifeEventLogicTests
         check(!collection.Unlock("Y_doctor") && collection.unlocked.Count == 2, "repeated direction cannot duplicate a card or grant a stacking reward");
         var freshLife = new LifeEventState();
         check(freshLife.choices.Count == 0 && collection.Contains("Y_doctor"), "rebirth clears life choices while the separate collection remains");
+        // Fixed milestone scheduling must survive obsolete percentages, array
+        // reordering, preloaded arenas and repeat visits to a looping Boss chunk.
+        for (int stage = 0; stage < 6; stage++)
+        {
+            var midpoint = new LifeEventDefinition { eventId = "mid", stage = (LifeStage)stage,
+                kind = LifeChoiceKind.StageBenefit, triggerProgress = .15f };
+            var direction = new LifeEventDefinition { eventId = "route", stage = (LifeStage)stage,
+                kind = LifeChoiceKind.Direction, triggerProgress = .35f };
+            var retired = new LifeEventDefinition { eventId = "old-third", stage = (LifeStage)stage,
+                kind = LifeChoiceKind.DemonBenefit, triggerProgress = .58f };
+            var events = new[] { direction, retired, midpoint };
+            var history = new LifeEventState();
+            bool active = stage >= 1 && stage <= 4;
+            check(LifeEventSettings.NextScheduled(events, stage, history, .4999f, false) == null, "no early midpoint or route");
+            check(LifeEventSettings.NextScheduled(events, stage, history, .5f, false) == (active ? midpoint : null), "midpoint boundary inclusive only in four stages");
+            history.pending = new LifeEventPending();
+            check(LifeEventSettings.NextScheduled(events, stage, history, 1, true) == null, "pending event blocks another popup");
+            history.pending = null;
+            history.choices.Add(new LifeEventChoiceRecord { eventId = "mid" });
+            check(LifeEventSettings.NextScheduled(events, stage, history, .99f, false) == null, "progress alone cannot open route before arena entry");
+            check(LifeEventSettings.NextScheduled(events, stage, history, .7f, true) == (active ? direction : null), "entering Boss chunk opens direction");
+            history.choices.Add(new LifeEventChoiceRecord { eventId = "route" });
+            check(LifeEventSettings.NextScheduled(events, stage, history, 1, true) == null, "looping Boss chunk cannot duplicate route or open retired event");
+            history.choices.Clear();
+            check(LifeEventSettings.NextScheduled(events, stage, history, .9f, true) == (active ? midpoint : null), "jump across both milestones retains midpoint first");
+        }
         return assertions;
     }
 }

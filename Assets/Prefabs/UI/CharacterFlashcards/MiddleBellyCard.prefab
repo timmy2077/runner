@@ -55,10 +55,10 @@ PrefabInstance:
     - target: {fileID: 3197932404572519803, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 21300000, guid: 2ab727bd34a74b0cbce8574b2bbe6c24, type: 3}
     - target: {fileID: 3197932404572519803, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4206947096326083878, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_text

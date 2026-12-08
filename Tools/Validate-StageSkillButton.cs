@@ -30,9 +30,9 @@ public static class StageSkillButtonValidation
                 Check(node.Find("Icon").GetComponent<RectTransform>().sizeDelta==new Vector2(80,80),name+" icon 80x80");
             }
             var view=group.GetChild(0).GetComponent<JourneyStageSkillButtonView>();
-            Check(view.stageIcons.Length==6 && view.cooldownSeconds==5,"Stage icons and duration");
-            string[] items={"奶瓶","风车","足球","电脑","公文包","拐杖"};
-            for(int i=0;i<6;i++)Check(AssetDatabase.GetAssetPath(view.stageIcons[i])=="Assets/Resources/JourneyUI/CardDeck/"+items[i]+".png","Original item "+i);
+            Check(!view.gameObject.activeSelf && view.icon.sprite==null && !view.icon.enabled,"Prefab hidden without default weapon");
+            Check(view.cooldownSeconds==5,"Existing cooldown duration");
+            Check(group.GetComponent<HorizontalLayoutGroup>().childAlignment==TextAnchor.MiddleRight,"Right aligned authored layout");
             Check(view.cooldownFill.type==Image.Type.Filled && view.cooldownFill.fillMethod==Image.FillMethod.Radial360,"Radial360");
             Check(!view.cooldownFill.raycastTarget && !view.cooldownText.raycastTarget,"Overlays do not intercept input");
             Check(view.GetComponent<Button>().onClick.GetPersistentEventCount()==0,"Skill does not reuse jump binding");
@@ -61,23 +61,58 @@ public static class StageSkillButtonValidation
                 skill.onSkillClicked.AddListener(()=>clicks++);
                 skill.Refresh();
                 for(int i=0;i<6;i++){
-                    Set(session,"StageIndex",i);skill.Refresh();
-                    Check(skill.icon.sprite==skill.stageIcons[i],"Runtime stage "+i);
+                    Stage(session,i); skill.UseSkill(); skill.StartCooldown();
+                    Check(!skill.gameObject.activeSelf && !skill.HasSelectedRoute && skill.icon.sprite==null,"Ordinary form hidden "+i);
+                    Check(clicks==0 && skill.RemainingCooldown==0,"Ordinary form cannot activate "+i);
                 }
-                Set(session,"StageIndex",2);skill.Refresh();
-                Capture(session.UI.HUDView,"ready-1600x900.png",1600,900);
-                Capture(session.UI.HUDView,"ready-2340x1080.png",2340,1080);
-                Capture(session.UI.HUDView,"ready-2400x1080.png",2400,1080);
+                Stage(session,2);
+                JourneyFlashcardCollection.UnlockAllConfiguredForTesting(session.Settings,session.Events.Routes.Settings);
+                var debug=session.GetComponent<JourneyDebugTools>(); Check(debug!=null,"F8 tools present");
+                debug.SetAllSkillsUnlocked(true);session.UI.RefreshRouteSkill();
+                Check(!skill.gameObject.activeSelf,"Collection and F8 unlock do not select route");debug.SetAllSkillsUnlocked(false);
+                session.Events.Routes.Apply(new LifeEventOption{benefit=LifeBenefit.Protection,benefitAmount=1},(LifeStage)2);
+                session.UI.RefreshRouteSkill();Check(!skill.gameObject.activeSelf,"Non-route benefit stays hidden");
+                Capture(session.UI.HUDView,"ordinary-no-skill.png",1600,900);
+                var routes=session.Events.Routes.Settings.routes;Check(routes.Length==12,"Twelve configured routes");
+                foreach(var route in routes){
+                    Stage(session,(int)route.stage);Check(!skill.gameObject.activeSelf,"Before choice "+route.routeId);
+                    Choose(session,route);
+                    Check(skill.gameObject.activeInHierarchy && skill.HasSelectedRoute,"Inactive button reactivated "+route.routeId);
+                    var source=route.collectionCard.itemIcon;
+                    Check(source!=null && source.enabled && source.sprite!=null,"Configured weapon "+route.routeId);
+                    Check(skill.icon.enabled && skill.icon.sprite==source.sprite && AssetDatabase.GetAssetPath(source.sprite).EndsWith("Weapon.png"),"Exact card weapon "+route.routeId);
+                }
+                Stage(session,(int)routes[0].stage);Choose(session,routes[0]);
+                group.Find("JumpButton").gameObject.SetActive(true);group.Find("SlideButton").gameObject.SetActive(true);
+                Canvas.ForceUpdateCanvases();
+                var jumpAt=group.Find("JumpButton").localPosition;var slideAt=group.Find("SlideButton").localPosition;
+                Capture(session.UI.HUDView,"route-weapon-1600x900.png",1600,900);
+                Capture(session.UI.HUDView,"route-weapon-2400x1080.png",2400,1080);
+                var sourceIcon=routes[0].collectionCard.itemIcon;var saved=sourceIcon.sprite;
+                try{
+                    sourceIcon.sprite=null;skill.Refresh();Check(!skill.icon.enabled && skill.icon.sprite==null,"Missing weapon has no default fallback");
+                    sourceIcon.sprite=saved;sourceIcon.enabled=false;skill.Refresh();Check(!skill.icon.enabled,"Disabled source respected");
+                }finally{sourceIcon.sprite=saved;sourceIcon.enabled=true;skill.Refresh();}
                 skill.GetComponent<Button>().onClick.Invoke();skill.UseSkill();
                 Check(clicks==1 && !skill.GetComponent<Button>().interactable,"One event; repeated use blocked");
                 Check(skill.cooldownFill.gameObject.activeSelf && skill.cooldownText.text=="5","Cooldown starts with seconds");
+                Choose(session,routes[0]);Check(skill.RemainingCooldown==5,"Same route reapply retains cooldown");
+                Choose(session,routes[1]);Check(skill.RemainingCooldown==0 && skill.icon.sprite==routes[1].collectionCard.itemIcon.sprite,"Different route resets timer and weapon");
+                Choose(session,routes[0]);skill.StartCooldown();
                 typeof(JourneyStageSkillButtonView).GetField("remainingCooldown",Private).SetValue(skill,2.5f);skill.Refresh();
                 Check(Mathf.Abs(skill.cooldownFill.fillAmount-.5f)<.001f && skill.cooldownText.text=="3","Half circle and rounded seconds");
                 Capture(session.UI.HUDView,"cooldown-1600x900.png",1600,900);
+                session.UI.ShowHUD();Check(skill.RemainingCooldown==2.5f,"Reopening same stage retains timer");
                 session.TogglePause();skill.Refresh();skill.UseSkill();
                 Check(clicks==1 && !skill.GetComponent<Button>().interactable,"Paused use blocked");
                 float before=skill.RemainingCooldown;Call(skill,"Update");Check(skill.RemainingCooldown==before,"Pause freezes timer");
                 Call(session,"SetState",JourneyState.Playing);session.UI.ShowHUD();tutorial.enabled=false;
+                group.Find("JumpButton").gameObject.SetActive(true);group.Find("SlideButton").gameObject.SetActive(true);
+                session.Events.Routes.ResetForStage();session.UI.RefreshRouteSkill();Canvas.ForceUpdateCanvases();
+                Check(!skill.gameObject.activeSelf && skill.icon.sprite==null && skill.RemainingCooldown==0,"Reset clears button, stale weapon and timer");
+                Check(Vector3.Distance(group.Find("JumpButton").localPosition,jumpAt)<.01f && Vector3.Distance(group.Find("SlideButton").localPosition,slideAt)<.01f,"Jump and slide stay in place when skill hidden: "+jumpAt+" / "+group.Find("JumpButton").localPosition+"; "+slideAt+" / "+group.Find("SlideButton").localPosition);
+                Choose(session,routes[0]);Set(session,"StageIndex",5);session.UI.RefreshRouteSkill();Check(!skill.gameObject.activeSelf,"Stale route for different stage stays hidden");
+                Stage(session,(int)routes[0].stage);Choose(session,routes[0]);
                 skill.cooldownSeconds=.08f;skill.ResetCooldown();skill.Refresh();skill.UseSkill();
                 Check(clicks==2,"Reset permits next activation");
                 waitAt=EditorApplication.timeSinceStartup;step=1;return;
@@ -86,11 +121,23 @@ public static class StageSkillButtonValidation
                 skill.Refresh();Check(skill.RemainingCooldown==0 && skill.GetComponent<Button>().interactable,"Timer expires and restores click");
                 Check(!skill.cooldownFill.gameObject.activeSelf && !skill.cooldownText.gameObject.activeSelf,"Ready hides overlays");
                 skill.gameObject.SetActive(false);skill.gameObject.SetActive(true);skill.UseSkill();Check(clicks==3,"Re-enable does not duplicate listeners");
-                skill.cooldownSeconds=5;skill.StartCooldown();Set(session,"StageIndex",3);skill.Refresh();Check(skill.RemainingCooldown==0,"New stage resets cooldown");
+                skill.cooldownSeconds=5;skill.StartCooldown();Stage(session,3);Check(!skill.gameObject.activeSelf && skill.RemainingCooldown==0,"New stage/life hides skill and resets cooldown");
                 var size=skill.icon.rectTransform.sizeDelta=new Vector2(72,74);skill.Refresh();Check(skill.icon.rectTransform.sizeDelta==size,"Inspector layout remains authored");
-                Finish(true,"STAGE SKILL PASS: "+checks+" assertions. Real HUD, original six item assets, 80x80 jump/slide icons, Radial360/seconds, cooldown expiry, repeated input, pause, stage reset, re-enable, editable layout; 4 screenshots. Android device not tested.");
+                Finish(true,"ROUTE SKILL PASS: "+checks+" assertions. Six ordinary forms hidden; twelve exact route weapon icons; F8/collection not a route; inactive node reactivation; Radial360 cooldown, pause, expiry, route/stage reset; authored layout preserved; four screenshots. Android device not tested.");
             }
         }catch(Exception e){Finish(false,"step="+step+"\n"+e);}
+    }
+    static void Stage(LifeJourneySession session,int index)
+    {
+        session.Events.Routes.ResetForStage();
+        Set(session,"Run",new JourneyRunState{stageIndex=index,tutorialUnlockMask=15});
+        Set(session,"Profile",session.Settings.stages[index]);Set(session,"StageIndex",index);
+        Call(session,"SetState",JourneyState.Playing);session.UI.ShowHUD();session.UI.ControlTutorial.enabled=false;
+    }
+    static void Choose(LifeJourneySession session,JourneyRouteDefinition route)
+    {
+        Check(session.Events.Routes.Apply(new LifeEventOption{routeId=route.routeId},route.stage),"Applied route "+route.routeId);
+        session.UI.RefreshRouteSkill();
     }
     static void Capture(JourneyScreenView view,string file,int width,int height)
     {

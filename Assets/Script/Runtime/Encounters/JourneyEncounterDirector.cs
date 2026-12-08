@@ -29,6 +29,7 @@ public class JourneyEncounterDirector : MonoBehaviour
     void Update()
     {
         if (journey == null || !journey.IsPlaying || journey.Course == null || Definition == null || IsResolved) return;
+        if (journey.Events != null && journey.Events.TryOpenScheduledEvent()) return;
         bool entered = journey.Course.HasBossArena ? journey.Course.IsInBossArena : journey.Course.Progress >= Definition.startProgress;
         if (State == JourneyEncounterState.Dormant && entered)
         {

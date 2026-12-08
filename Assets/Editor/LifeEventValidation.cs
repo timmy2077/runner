@@ -26,6 +26,6 @@ public static class LifeEventValidation
             }
         }
         if (errors.Count > 0) throw new InvalidOperationException(string.Join("\n", errors));
-        Debug.Log("LIFE EVENT VALIDATION PASSED: 12 choices / 36 options, direction references and card appearances.");
+        Debug.Log("LIFE EVENT VALIDATION PASSED: 8 events / 24 options, midpoint choice and Boss-entry direction, card references.");
     }
 }

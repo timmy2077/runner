@@ -24,6 +24,7 @@ public class JourneyUI : MonoBehaviour
     float messageUntil, hazardUntil;
     bool countingDown;
     public JourneyBossWarningView BossWarningView { get; private set; }
+    JourneyStageSkillButtonView routeSkill;
     float audibleVolume = 0.8f;
 
     void Awake()
@@ -102,6 +103,7 @@ public class JourneyUI : MonoBehaviour
     {
         var hud = HUDView;
         if (journey == null || hud == null || !hud.gameObject.activeSelf) return;
+        RefreshRouteSkill();
         if (journey.Profile != null && hud.stage != null)
             hud.stage.text = journey.Profile.title + (journey.IsTestRun ? "    测试人生" : "") + "    "
                 + (PlayerController.Instance != null && PlayerController.Instance.LaneIndex == 1 ? "远道" : "近道")
@@ -220,8 +222,16 @@ public class JourneyUI : MonoBehaviour
         SetActionVisible(view, JourneyUIAction.Sprint, player != null ? player.CanSprint : journey.Profile.canSprint);
         SetActionVisible(view, JourneyUIAction.Slide, player != null ? player.HasSlideAbility : journey.Profile.canSlide);
         if (view.touchControls != null) view.touchControls.SetActive(Application.isMobilePlatform || journey.Settings.showTouchControls);
+        RefreshRouteSkill();
         ControlTutorial?.RefreshPresentation();
         view.GetComponent<JourneyLevelHUDView>()?.Refresh(journey);
+    }
+
+    public void RefreshRouteSkill()
+    {
+        if (routeSkill == null && HUDView != null)
+            routeSkill = HUDView.GetComponentInChildren<JourneyStageSkillButtonView>(true);
+        if (routeSkill != null) routeSkill.Refresh();
     }
 
     public void ShowDeath(string text)

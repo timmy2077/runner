@@ -1,4 +1,4 @@
-"""One-time, explicit installer. Reuses project items; never regenerates an existing HUD."""
+"""One-time, explicit installer. Route weapons come from cards; never regenerates an existing HUD."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 from collections import deque
@@ -51,7 +51,8 @@ def install(path, refs):
             img=re.sub(r'(m_fontColor32: \{[^\n]+\})\n    serializedVersion: 2\n    rgba: \d+',r'\1',img)
         else:
             img=clone(1199898020817227745,ids[3],{3064237929916295522:ids[0]})
-            img=value(value(value(img,'m_Sprite',f'{{fileID: 21300000, guid: {sprite}, type: 3}}'),'m_RaycastTarget','0'),'m_Color',color)
+            img=value(value(value(img,'m_Sprite',f'{{fileID: 21300000, guid: {sprite}, type: 3}}' if sprite else '{fileID: 0}'),'m_RaycastTarget','0'),'m_Color',color)
+            if sprite is None: img=value(img,'m_Enabled','0')
             if radial:
                 for key,val in {'m_Type':'3','m_FillMethod':'4','m_FillOrigin':'2','m_FillAmount':'0'}.items(): img=value(img,key,val)
         added.extend([go,rt,cr,img]);return ids
@@ -68,9 +69,10 @@ def install(path, refs):
         text=clone(a,z,mapping)
         if a==old[0]:
             text=value(text,'m_Name','SkillButton').replace('  m_Layer: 5','  - component: {fileID: '+str(skill[6])+'}\n  m_Layer: 5')
+            text=value(text,'m_IsActive','0')
         if a==old[1]: text=re.sub(r'  m_Children:\n  - \{fileID: \d+\}', '  m_Children: []',text)
         added.append(text)
-    icon=image_node(8201000000000000300,'Icon',skill[1],refs['items'][0],80,color='{r: 1, g: 1, b: 1, a: 1}')
+    icon=image_node(8201000000000000300,'Icon',skill[1],None,80,color='{r: 1, g: 1, b: 1, a: 1}')
     fill=image_node(8201000000000000400,'CooldownFill',skill[1],refs['CooldownDisc'],106,0,'{r: 0.1, g: 0.075, b: 0.05, a: 0.7}',True)
     tmp_id=next(k for k,v in byid.items() if 'm_text: 12/12\n' in v)
     label=image_node(8201000000000000500,'CooldownText',skill[1],None,100,0,text_template=tmp_id)
@@ -78,11 +80,14 @@ def install(path, refs):
         if text.startswith('--- !u!224 &'+str(skill[1])+'\n'):
             added[n]=text.replace('  m_Children: []','  m_Children:\n'+''.join('  - {fileID: '+str(i)+'}\n' for i in [icon[1],fill[1],label[1]]).rstrip())
     component=b(8100000000000000001).replace('&8100000000000000001','&'+str(skill[6])).replace('fileID: 3064237929916295522}', 'fileID: '+str(skill[0])+'}').replace('bb03c8d63afe4a1e9cda6cfa24f78914',refs['script'])
-    component=component[:component.index('  soundKey:')]+f'  icon: {{fileID: {icon[3]}}}\n  stageIcons:\n'+''.join(f'  - {{fileID: 21300000, guid: {g}, type: 3}}\n' for g in refs['items'])+f'  onSkillClicked:\n    m_PersistentCalls:\n      m_Calls: []\n  cooldownSeconds: 5\n  cooldownFill: {{fileID: {fill[3]}}}\n  cooldownText: {{fileID: {label[3]}}}\n'
+    component=component[:component.index('  soundKey:')]+f'  icon: {{fileID: {icon[3]}}}\n  onSkillClicked:\n    m_PersistentCalls:\n      m_Calls: []\n  cooldownSeconds: 5\n  cooldownFill: {{fileID: {fill[3]}}}\n  cooldownText: {{fileID: {label[3]}}}\n'
     added.append(component)
     parent=b(2342735234489150448)
     parent=parent.replace('  m_Children:\n','  m_Children:\n  - {fileID: '+str(skill[1])+'}\n').replace('m_SizeDelta: {x: 256, y: 116}','m_SizeDelta: {x: 402, y: 116}')
     byid['2342735234489150448']=parent
+    for key,text in byid.items():
+        if 'guid: 30649d3a9faa99c48a7b1166b86bf2a0' in text and 'fileID: 2342735234489150448}' in text:
+            byid[key]=value(text,'m_ChildAlignment','5')
     result=blocks[0]+''.join(byid[re.search(r'&(-?\d+)', x)[1]] for x in blocks[1:])+''.join(added)
     backup=OUT/('GameHUD-'+('main' if path==HUD else 'active')+'-before.prefab')
     if backup.exists(): raise RuntimeError('Backup already exists')
@@ -130,7 +135,6 @@ if __name__=='__main__':
     if not scriptmeta.exists():
         scriptmeta.write_text((ROOT/'Assets/Script/Runtime/UI/JourneyMobileControls.cs.meta').read_text().replace('dbf20facfd8e4dbbbe33bb481e606fe1',uuid.uuid4().hex),encoding='utf-8')
     refs['script']=guid(SCRIPT)
-    refs['items']=[guid(ROOT/'Assets/Resources/JourneyUI/CardDeck'/f'{n}.png') for n in ['奶瓶','风车','足球','电脑','公文包','拐杖']]
     install(HUD,refs)
     (OUT/'installed-references.json').write_text(json.dumps(refs,indent=2),encoding='utf-8')
-    print('Installed editable HUD, existing item references, 80x80 action icons and cooldown.')
+    print('Installed editable HUD, hidden route skill, 80x80 action icons and cooldown.')

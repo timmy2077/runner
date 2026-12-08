@@ -1,5 +1,16 @@
 # 浮生六阶脚本功能与配置索引
 
+## 2026-12-08 跨电脑 URP 依赖恢复
+
+仓库 URP 声明为 `14.2.0-t1`，实际缓存与 Unity 2022.3.62f1 使用 `14.0.12`，跨电脑缺包时会连带材质／Shader 缺失。现统一 manifest 和 lock 中的 URP 版本为 `14.0.12`，保留材质 GUID、2D Renderer 与现有视觉配置。另一台编辑器为中国版 `2022.3.62f1c1`，需要该机实际重新导入确认。说明及恢复步骤见 [跨电脑URP依赖与粉色材质排查](跨电脑URP依赖与粉色材质排查.md)。
+
+| 工具／配置 | 用途 |
+| --- | --- |
+| `Packages/manifest.json`、`packages-lock.json` | 统一 URP 包声明为实际使用的 14.0.12，避免依赖旧项目缓存。 |
+| `Tools/Prepare-RenderPortability.py` | 仅从 Git HEAD 导出源码，加本次包修复，使用长路径安全解压，拒绝覆盖已有验证工程。 |
+| `Tools/Test-RenderPortability.ps1` | 启动不复制项目 Library／PackageCache 的新导入验证；参数 PythonPath 指定 Python 3。 |
+| `Tools/Validate-RenderPortability.cs` | 检查编译、URP 版本、2D Renderer、Sprite Shader、材质及预制体／构建场景的 Renderer 引用，报告在 outputs/render-portability。 |
+
 ## 2026-12-07 滑铲障碍前后分层
 
 将用户的乒乓球桌、足球训练门顶层／底层切图接到现有 4 个 Near／Far 预制体。复用 `JourneyPassageLayers.cs`，Background 在角色后方，Foreground 同道遮挡、异道退后；保留原碰撞和预制体 GUID。`Tools/Align-SlideObstacleLayers.py` 只做配准，`Configure-SlideObstacleLayers.py` 备份后显式迁移并同步活动 QA；`Test-SlideObstacleLayers.ps1`／`Validate-SlideObstacleLayers.cs` 在隔离工程验证遮挡与净空。编辑入口、文件位置和检查边界见 [滑铲障碍前后分层说明](滑铲障碍前后分层说明.md)。
@@ -1034,3 +1045,19 @@ JourneyUI 与 JourneyLevelHUDView 对已手动删除的旧 HUD 控件、路线�
 | `Tools/Install-CharacterFlashcardIntegration.py` | 验证通过后仅插入 12 条正式 Collection Card 引用，原字段变化时拒绝覆盖。 |
 
 配置与映射见 [角色闪卡12张配置指引](角色闪卡12张配置指引.md)。
+
+## 2026-12-08 角色闪卡专武补齐
+
+十二张角色卡的专武现已齐备。本次新增十张 256×256 透明切图，并只更新对应卡的 ItemIcon 引用及启用状态；图鉴与 3D 使用既有复制逻辑。来源对照与编辑入口见 [角色闪卡12张配置指引](角色闪卡12张配置指引.md)。
+
+| 工具 | 用途 |
+| --- | --- |
+| `Tools/Prepare-CardWeaponIcons.py` | 识别已提供的十张专武，等比缩小为现有尺寸，备份卡片并只准备 Sprite／Enabled 覆盖。 |
+| `Tools/Validate-CardWeaponIcons.cs`、`Tools/Test-CardWeaponIcons.ps1` | 隔离 Unity 检查全部 12 张武器引用、尺寸、正式图鉴和 3D 复制。 |
+| `Tools/Install-CardWeaponIcons.py` | 验证成功且卡片源哈希未变化后安装，保护用户后续编辑。 |
+
+## 2026-12-08 六时期普通形态无专武
+
+`JourneyFlashcardPanel.cs` 的 BookEntry.isBaseForm 仅标记六张普通卡；SetBookCard 在应用时期配色后将 ItemIcon 清空并隐藏、ItemName 设为“无”，关闭自动重新套皮以保持重复启用后的显示。特殊卡、Boss 卡与时期徽章不受此规则影响，无预制体布局改动。配置见 [角色闪卡12张配置指引](角色闪卡12张配置指引.md)。
+
+`Tools/Validate-BaseFormsNoWeapon.cs`／`Tools/Test-BaseFormsNoWeapon.ps1` 在隔离 Unity 验证六时期普通卡的文本、图片隐藏、重复启用及 3D 点击，同时回归十二张特殊卡专武。结果和六页预览在 outputs/base-forms-no-weapon。

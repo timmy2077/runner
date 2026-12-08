@@ -381,7 +381,10 @@ public class LifeCourseGenerator : MonoBehaviour
         var eventSettings = journey.Events != null ? journey.Events.Settings : null;
         if (eventSettings != null && eventSettings.scheduleByProgress && eventSettings.events != null)
             foreach (var point in eventSettings.events)
-                if (point != null && point.stage == profile.stage && Mathf.Abs(index - Mathf.FloorToInt(count * point.triggerProgress)) <= 1)
+                if (point != null && point.stage == profile.stage
+                    && (point.kind == LifeChoiceKind.StageBenefit || point.kind == LifeChoiceKind.Direction)
+                    && Mathf.Abs(index - Mathf.FloorToInt(count * (point.kind == LifeChoiceKind.StageBenefit
+                        ? LifeEventSettings.ChoiceProgress : journey.Encounter?.Definition != null ? journey.Encounter.Definition.startProgress : .72f))) <= 1)
                     return true;
         if (eventPoints != null)
             foreach (var point in eventPoints)
