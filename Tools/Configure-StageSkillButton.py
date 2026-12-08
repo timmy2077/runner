@@ -83,7 +83,7 @@ def install(path, refs):
     component=component[:component.index('  soundKey:')]+f'  icon: {{fileID: {icon[3]}}}\n  onSkillClicked:\n    m_PersistentCalls:\n      m_Calls: []\n  cooldownSeconds: 5\n  cooldownFill: {{fileID: {fill[3]}}}\n  cooldownText: {{fileID: {label[3]}}}\n'
     added.append(component)
     parent=b(2342735234489150448)
-    parent=parent.replace('  m_Children:\n','  m_Children:\n  - {fileID: '+str(skill[1])+'}\n').replace('m_SizeDelta: {x: 256, y: 116}','m_SizeDelta: {x: 402, y: 116}')
+    parent=parent.replace('  m_Children:\n','  m_Children:\n  - {fileID: '+str(skill[1])+'}\n').replace('m_SizeDelta: {x: 256, y: 116}','m_SizeDelta: {x: 408, y: 116}')
     byid['2342735234489150448']=parent
     for key,text in byid.items():
         if 'guid: 30649d3a9faa99c48a7b1166b86bf2a0' in text and 'fileID: 2342735234489150448}' in text:

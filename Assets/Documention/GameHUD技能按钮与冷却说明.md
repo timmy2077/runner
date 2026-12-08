@@ -18,7 +18,7 @@
 
 跳跃与滑铲小人是从原有按钮图片拆出的透明图，不重新绘制。底框与点击区域仍为 116×116。Icon 的 Preserve Aspect 保持人物比例，因此滑铲人物的实际高度会小于 80；80×80 是图片显示框。
 
-`ActionButtons` 使用 Horizontal Layout Group，Child Alignment 为 Middle Right。按钮间距在 Spacing 修改（目前 30），组宽为 402；技能按钮出现／隐藏时，跳跃与滑铲靠右排列，位置不会随之左右跳动。
+`ActionButtons` 使用 Horizontal Layout Group，Child Alignment 为 Middle Right。按钮间距在 Spacing 修改（目前 30），组宽为 408（116×3＋30×2）；技能按钮出现／隐藏时，跳跃与滑铲靠右排列，位置不会随之左右跳动。原组宽 402 比三个按钮总宽少 6，会导致显隐时偏移，现已补齐。
 
 ## 走向专武配置
 

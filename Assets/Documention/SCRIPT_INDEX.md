@@ -941,9 +941,9 @@ JourneyUI 与 JourneyLevelHUDView 对已手动删除的旧 HUD 控件、路线�
 
 | 脚本／工具 | 用途 |
 | --- | --- |
-| `Assets/Script/Runtime/UI/JourneyStageSkillButtonView.cs` | 引用六时期现有道具，提供技能事件、可配置秒数冷却、Radial360 遮罩和 TMP 秒数；暂停冻结、新时期清空，保留预制体视觉编辑。 |
+| `Assets/Script/Runtime/UI/JourneyStageSkillButtonView.cs` | 仅当前时期已确认走向时显示，读取对应 Collection Card 的 Item Icon 专武；普通形态隐藏。提供技能事件、可配置秒数冷却、Radial360 遮罩和 TMP 秒数；暂停冻结、新时期／走向清空，保留预制体视觉编辑。 |
 | `Tools/Configure-StageSkillButton.py` | 首次显式建立技能节点并拆出原跳跃／滑铲图标；备份 HUD，已有节点拒绝覆盖。 |
-| `Tools/Validate-StageSkillButton.cs` | 隔离 Unity 验证现有道具引用、80×80 图标、冷却／输入／暂停／时期重置与三种横屏截图。 |
+| `Tools/Validate-StageSkillButton.cs` | 隔离 Unity 验证六普通形态隐藏、12 个走向专武、收藏／F8 不触发、隐藏节点重新激活、冷却／输入／暂停／时期重置与横屏截图。 |
 | `Tools/Test-StageSkillButton.ps1` | 同步到关闭的 AudioIntegrationQA 并启动验证，保留其他打开的工程。 |
 
 | `Tools/Sync-StageSkillButtonToOpenQA.py` | 将新增技能分支与两个 Icon 的定向改动合入当前 QA，逐节点保留其他 HUD 用户编辑并备份；拒绝重复覆盖。 |
@@ -1061,3 +1061,17 @@ JourneyUI 与 JourneyLevelHUDView 对已手动删除的旧 HUD 控件、路线�
 `JourneyFlashcardPanel.cs` 的 BookEntry.isBaseForm 仅标记六张普通卡；SetBookCard 在应用时期配色后将 ItemIcon 清空并隐藏、ItemName 设为“无”，关闭自动重新套皮以保持重复启用后的显示。特殊卡、Boss 卡与时期徽章不受此规则影响，无预制体布局改动。配置见 [角色闪卡12张配置指引](角色闪卡12张配置指引.md)。
 
 `Tools/Validate-BaseFormsNoWeapon.cs`／`Tools/Test-BaseFormsNoWeapon.ps1` 在隔离 Unity 验证六时期普通卡的文本、图片隐藏、重复启用及 3D 点击，同时回归十二张特殊卡专武。结果和六页预览在 outputs/base-forms-no-weapon。
+
+## 2026-12-08 技能按钮仅跟随已确认走向
+
+| 脚本／资产 | 当前行为 |
+| --- | --- |
+| `JourneyStageSkillButtonView.cs` | 从 CurrentRoute 与当前时期判断显示；六普通形态隐藏，图标读取该走向 Collection Card 的 Item Icon，不回退时期道具。普通形态拒绝 UseSkill／StartCooldown；更换走向／时期／人生清空冷却，同走向重新打开 HUD 保留。 |
+| `JourneyUI.cs` | ShowHUD 与 HUD 更新中调用 RefreshRouteSkill，查找包含未激活节点的组件，使确认走向后能显示原有按钮；不创建或重排 UI。 |
+| `JourneyDebugTools.cs` | 普通形态重置技能冷却时提示先确认走向；F8 技能解锁仍只解锁原操作能力，不代替走向选择。 |
+| `GameHUD.prefab` | SkillButton 默认隐藏、Icon 不预置道具；ActionButtons 采用标准 Middle Right 排列，显隐不挤动右侧跳跃／滑铲。 |
+| `Tools/Validate-StageSkillButton.cs` / `Test-StageSkillButton.ps1` | 隔离 AudioIntegrationQA 验证六普通形态、12 个专武、F8／收藏、显隐／冷却及布局；结果输出 outputs/route-skill-button。 |
+| `Tools/Configure-StageSkillButton.py` | 首次安装初始状态同步为隐藏走向技能；已有预制体仍拒绝重建，不自动运行。 |
+| `Tools/Validate-DebugSettings.cs` | 测试重置冷却前先应用真实走向，补充普通形态不进入冷却断言。 |
+
+编辑入口与配置见 [GameHUD技能按钮与冷却说明](GameHUD技能按钮与冷却说明.md)。
