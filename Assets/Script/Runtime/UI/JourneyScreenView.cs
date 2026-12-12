@@ -4,17 +4,19 @@ using UnityEngine.UI;
 using TMPro;
 using Text = TMPro.TextMeshProUGUI;
 
+// Retired EndingPanel / ChoiceHistoryPanel / FlashcardCollection values stay reserved
+// so deleting their prefabs cannot renumber surviving serialized screen bindings.
 public enum JourneyScreenId
 {
     MainMenu, SettingsPanel, StageIntroduction, GameHUD, PausePanel, ResumeCountdown,
-    DeathPanel, StageTransition, EndingPanel, MemoryPanel, ChoiceHistoryPanel, LoadingPanel,
+    DeathPanel, StageTransition, EndingPanel, ChoiceHistoryPanel = 10, LoadingPanel,
     FlashcardCollection, FirstJourneyIntroduction, NamingPanel, WelcomeLetterPanel
 }
 
 public enum JourneyUIAction
 {
     StartJourney, Collection, Settings, Quit, Back, RestartStage, ReturnToMenu, Pause, Resume,
-    Memories, History, NextStage, Previous, Next, Stop, Jump, Sprint, Slide, SwitchLane,
+    History = 10, NextStage, Previous, Next, Stop, Jump, Sprint, Slide, SwitchLane,
     About, ToggleSound, CloseAbout
 }
 
@@ -32,6 +34,8 @@ public sealed class JourneyScreenView : MonoBehaviour
     }
 
     public JourneyScreenId screen;
+    [Tooltip("场景内仅供编辑预览的界面，运行时自动隐藏；正式界面由 JourneyUI 加载。")]
+    public bool scenePreviewOnly;
     public Canvas canvas;
     public RectTransform safeArea;
     public RectTransform content;
@@ -56,6 +60,11 @@ public sealed class JourneyScreenView : MonoBehaviour
     public Sprite soundOnSprite;
     public Sprite soundOffSprite;
     public GameObject aboutPanel;
+
+    void Awake()
+    {
+        if (scenePreviewOnly && Application.IsPlaying(gameObject)) gameObject.SetActive(false);
+    }
 
     public ActionBinding Find(JourneyUIAction action) => Array.Find(actions, item => item != null && item.action == action);
 }

@@ -9,11 +9,18 @@ public class LifeCourseGenerator : MonoBehaviour
     public int ActiveSegmentCount => segments.Count;
     public int SegmentCount => count;
     public float Length => length;
-    float OrdinaryDistance => edgeLayout != null ? edgeLayout.TotalDistance : count * length;
+    float OrdinaryDistance => authoredOrdinaryDistance > 0 ? authoredOrdinaryDistance
+        : edgeLayout != null ? edgeLayout.TotalDistance : count * length;
     public float TotalDistance => OrdinaryDistance + (HasBossArena ? bossSpan.Width : 0);
     public bool HasBossArena => UsesPrefabChunks && prefabSource.bossChunk != null && profile.HasCombatEncounter;
     public bool IsInBossArena => HasBossArena && player != null && player.transform.position.x >= BossStartX;
     public float BossStartX => origin + OrdinaryDistance;
+    // Choice progress excludes the Boss arena; HUD Progress still covers the whole course.
+    public float OrdinaryRunDistance => HasBossArena ? OrdinaryDistance : TotalDistance *
+        (profile != null && profile.HasCombatEncounter && journey.Encounter?.Definition != null
+            ? Mathf.Clamp01(journey.Encounter.Definition.startProgress) : 1);
+    public float OrdinaryRunProgress => player == null ? 0 : Mathf.Clamp01(
+        (player.transform.position.x - origin) / Mathf.Max(.01f, OrdinaryRunDistance));
     public float BossWarningSeconds => prefabSource != null ? Mathf.Max(.1f, prefabSource.bossWarningSeconds) : 2;
     public float BossRevealProgress => prefabSource != null ? Mathf.Clamp01(prefabSource.bossRevealProgress) : 0;
     public float BossRevealX => BossStartX + bossSpan.Width * BossRevealProgress;
@@ -27,6 +34,7 @@ public class LifeCourseGenerator : MonoBehaviour
 
     public float XAtProgress(float progress) => origin + TotalDistance * progress;
     public float SegmentLeftX(int index) => HasBossArena && index >= count ? BossStartX + (index-count)*bossSpan.Width
+        : LoopOldAge && index >= count ? SegmentLeftX(index % count) + (index / count) * OldAgeLoopWidth
         : edgeLayout != null ? edgeLayout.edges[Mathf.Clamp(index, 0, count)]
         : ChunkBoundaryX + index * length;
     public float ProgressInSegment(int index, float fraction = 0.1f)
@@ -38,10 +46,15 @@ public class LifeCourseGenerator : MonoBehaviour
         float right = edgeLayout != null ? edgeLayout.edges[index + 1] : left + length;
         return Mathf.Clamp01((Mathf.Lerp(left, right, fraction) - origin) / TotalDistance);
     }
-    public JourneyObstacleSpawner Obstacles { get; private set; }
     public bool UsesPrefabChunks => prefabSource != null;
     public int CurrentSegmentIndex => player == null || length <= 0 ? 0 : SegmentIndexAt(player.transform.position.x);
+    bool LoopOldAge => profile != null && profile.stage == LifeStage.OldAge && count > 0;
+    float OldAgeLoopWidth => edgeLayout != null ? edgeLayout.edges[count] - edgeLayout.edges[0] : count * length;
     int SegmentIndexAt(float x) => HasBossArena && x >= BossStartX ? count + Mathf.FloorToInt((x-BossStartX)/bossSpan.Width)
+        : LoopOldAge && x >= ChunkBoundaryX + OldAgeLoopWidth
+            ? Mathf.FloorToInt((x - ChunkBoundaryX) / OldAgeLoopWidth) * count
+                + (edgeLayout != null ? edgeLayout.IndexAt(ChunkBoundaryX + Mathf.Repeat(x - ChunkBoundaryX, OldAgeLoopWidth))
+                    : Mathf.FloorToInt(Mathf.Repeat(x - ChunkBoundaryX, OldAgeLoopWidth) / length))
         : edgeLayout != null ? edgeLayout.IndexAt(x) : Mathf.FloorToInt((x - ChunkBoundaryX) / length);
     public int LastSpawnedGroup { get; private set; } = -1;
     public string LastSpawnedPrefab { get; private set; } = "";
@@ -65,10 +78,9 @@ public class LifeCourseGenerator : MonoBehaviour
     LifeJourneySession journey;
     PlayerController player;
     LifeStageProfile profile;
-    Sprite ground, obstacle, memory;
-    float origin, length, gravity;
+    float origin, length;
+    float authoredOrdinaryDistance;
     int count, nextIndex;
-    LifeEventTrigger[] eventPoints;
     ChunkSpawner prefabSource;
     GameObject[][] prefabGroups;
     int[] groupSizes, groupRepeats;
@@ -77,7 +89,7 @@ public class LifeCourseGenerator : MonoBehaviour
     Transform prefabStorage;
     JourneyChunkLayout edgeLayout;
     JourneyChunkSpan bossSpan;
-    public void Initialize(ChunkSpawner source = null)
+    public void Initialize(ChunkSpawner source)
     {
         journey = LifeJourneySession.Instance;
         player = PlayerController.Instance;
@@ -89,43 +101,33 @@ public class LifeCourseGenerator : MonoBehaviour
 
         profile = journey.Profile;
         prefabSource = source;
-        if (prefabSource != null && !PrepareCatalogue())
+        if (prefabSource == null || !PrepareCatalogue())
         {
-            Debug.LogWarning("预制体目录无效，临时使用程序地形。请在 Chunk Spawner 检查目录与拼接长度。", prefabSource);
-            prefabSource = null;
+            Debug.LogError("关卡预制体目录无效，已停止加载。请检查 Chunk Spawner 的目录与拼接长度。", this);
+            enabled = false;
+            return;
         }
-        eventPoints = FindObjectsOfType<LifeEventTrigger>();
-        length = UsesPrefabChunks ? prefabSource.spawnDistance : JourneyRoutePlan.SegmentLength(profile);
-        count = UsesPrefabChunks ? JourneyPrefabPlan.SegmentCount(groupSizes, groupRepeats)
-            : JourneyRoutePlan.SegmentCount(profile, journey.DurationScale);
+        length = prefabSource.spawnDistance;
+        count = JourneyPrefabPlan.SegmentCount(groupSizes, groupRepeats);
         edgeLayout = UsesPrefabChunks && prefabSource.connectByEdges ? JourneyChunkLayout.Build(prefabSource, journey.Run.routeSeed) : null;
         if (edgeLayout != null) length = edgeLayout.MaxWidth;
         origin = edgeLayout != null ? edgeLayout.StartX : UsesPrefabChunks
             ? prefabSource.initialSpawnPosition.x + prefabSource.chunkStartLocalX + prefabSource.playerStartInset
             : player.transform.position.x;
+        if (UsesPrefabChunks && prefabSource.overrideFinishPoint)
+        {
+            float lastRoot = edgeLayout != null ? edgeLayout.roots[count - 1]
+                : prefabSource.initialSpawnPosition.x + (count - 1) * length;
+            authoredOrdinaryDistance = Mathf.Max(.1f, lastRoot + prefabSource.finishLocalX - origin);
+        }
         if (HasBossArena)
             bossSpan = JourneyChunkBounds.Measure(prefabSource.bossChunk, prefabSource.chunkStartLocalX, prefabSource.spawnDistance);
         GroundTop = player.GetComponent<Collider2D>().bounds.min.y - 0.05f;
-        gravity = player.Gravity;
-        ground = profile.groundSprite != null ? profile.groundSprite : journey.Settings.groundSprite;
-        obstacle = profile.obstacleSprite != null ? profile.obstacleSprite : journey.Settings.obstacleSprite;
-        memory = journey.Settings.memorySprite;
-        Obstacles = gameObject.AddComponent<JourneyObstacleSpawner>();
         player.transform.position = new Vector3(origin, player.transform.position.y, player.transform.position.z);
-        nextIndex = Mathf.Max(UsesPrefabChunks ? 0 : -1, SegmentIndexAt(player.transform.position.x) - 2);
+        nextIndex = Mathf.Max(0, SegmentIndexAt(player.transform.position.x) - 2);
         GenerateAhead();
         if (UsesPrefabChunks) PlacePlayerOnPrefabGround(true);
         journey.RegisterCourse(this);
-        // Authored chunks already include their landscape. Adding another scrolling
-        // landscape here creates a second horizon underneath the real ground.
-        if (!UsesPrefabChunks && profile.backgroundPrefab != null)
-        {
-            var backgroundRoot = new GameObject("Existing stage background");
-            var background = backgroundRoot.AddComponent<InfiniteBackground>();
-            background.backgroundPrefab = profile.backgroundPrefab;
-            background.moveSpeed = profile.moveSpeed * 0.15f;
-        }
-
         if (Camera.main != null)
         {
             if (UsesPrefabChunks)
@@ -134,9 +136,17 @@ public class LifeCourseGenerator : MonoBehaviour
             if (follow != null)
             {
                 if (UsesPrefabChunks)
+                {
                     follow.SetCourseStart(ChunkBoundaryX);
+                    if (!HasBossArena && profile.stage == LifeStage.Infancy)
+                        follow.SetCourseEnd(SegmentLeftX(count));
+                }
                 follow.SnapToTarget(player.transform);
             }
+            var background = profile.backgroundPrefab;
+            var parallax = background != null ? background.GetComponentInChildren<JourneyStageParallax>() : null;
+            if (parallax != null)
+                Instantiate(parallax, transform).Initialize(Camera.main, ChunkBoundaryX, prefabSource.initialSpawnPosition.y);
         }
     }
 
@@ -151,8 +161,7 @@ public class LifeCourseGenerator : MonoBehaviour
         foreach (var segment in segments)
             if (segment.Key < current - keepBehind)
             {
-                if (UsesPrefabChunks) ReleasePrefabSegment(segment.Value);
-                else { Obstacles.ReleaseSegment(segment.Value.transform); segment.Value.SetActive(false); Destroy(segment.Value); }
+                ReleasePrefabSegment(segment.Value);
                 retired.Add(segment.Key);
             }
 
@@ -160,7 +169,8 @@ public class LifeCourseGenerator : MonoBehaviour
             segments.Remove(index);
     }
 
-    // Testing entry point: generate the destination before physics resumes, including backwards seeks.
+
+
     public bool SeekProgress(float progress)
     {
         if ((!JourneyDebugTools.Available) || player == null || journey == null || length <= 0
@@ -168,24 +178,16 @@ public class LifeCourseGenerator : MonoBehaviour
             || journey.Events?.Pending != null || float.IsNaN(progress) || float.IsInfinity(progress)) return false;
         foreach (var segment in segments.Values)
         {
-            if (UsesPrefabChunks) ReleasePrefabSegment(segment);
-            else { Obstacles.ReleaseSegment(segment.transform); segment.SetActive(false); Destroy(segment); }
+            ReleasePrefabSegment(segment);
         }
         segments.Clear();
         float x = XAtProgress(Mathf.Clamp(progress, 0, 0.995f));
         player.ClearInput();
         player.transform.position = new Vector3(x, GroundTop + 1, player.transform.position.z);
         player.GetComponent<Rigidbody2D>().velocity = Vector2.zero;
-        nextIndex = Mathf.Max(UsesPrefabChunks ? 0 : -1, SegmentIndexAt(x) - 2);
+        nextIndex = Mathf.Max(0, SegmentIndexAt(x) - 2);
         GenerateAhead();
-        if (UsesPrefabChunks) PlacePlayerOnPrefabGround(progress <= 0);
-        else
-        {
-            Physics2D.SyncTransforms();
-            var capsule = player.GetComponent<Collider2D>();
-            float feet = player.transform.position.y - capsule.bounds.min.y;
-            player.transform.position = new Vector3(x, GroundTop + feet + 0.05f, player.transform.position.z);
-        }
+        PlacePlayerOnPrefabGround(progress <= 0);
         Physics2D.SyncTransforms();
         journey.Encounter?.SynchronizeProgressForTesting();
         if (Camera.main != null) Camera.main.GetComponent<CameraFollow>()?.SnapToTarget(player.transform);
@@ -202,71 +204,22 @@ public class LifeCourseGenerator : MonoBehaviour
         if (UsesPrefabChunks) ahead = Mathf.Max(ahead, edgeLayout != null
             ? edgeLayout.edges[Mathf.Min(count + 1, Mathf.Clamp(prefabSource.initialChunkCount, 1, 12))]
             : origin + Mathf.Clamp(prefabSource.initialChunkCount, 1, 12) * length);
-        while ((HasBossArena || nextIndex <= count) && SegmentLeftX(nextIndex) < ahead)
+        bool generated = false;
+        while ((HasBossArena || LoopOldAge || nextIndex <= count) && SegmentLeftX(nextIndex) < ahead)
         {
-            if (!segments.ContainsKey(nextIndex)) Generate(nextIndex);
+            if (!segments.ContainsKey(nextIndex))
+            {
+                Generate(nextIndex);
+                generated = true;
+            }
             nextIndex++;
         }
 
-        Physics2D.SyncTransforms();
+        if (generated) Physics2D.SyncTransforms();
     }
 
-    void Generate(int index)
-    {
-        if (UsesPrefabChunks) { GeneratePrefabSegment(index); return; }
-        var root = new GameObject("Journey segment " + index);
-        root.transform.SetParent(transform);
-        segments.Add(index, root);
-        float start = origin + index * length;
-        var definition = journey.Encounter != null ? journey.Encounter.Definition : null;
-        var plan = JourneyRoutePlan.Build(profile, index, count, journey.Settings.checkpointEverySegments, gravity, journey.Run.routeSeed, journey.Settings.generationSettings.tuning, definition != null ? definition.startProgress : 0.45f, definition != null ? definition.arenaEndProgress : 0.7f);
-        if (IsReservedSegment(index)) plan.obstacle = JourneyObstacle.None;
-        foreach (var point in eventPoints)
-        {
-            if (point == null || !point.isActiveAndEnabled || !point.reserveFlatGround) continue;
-            var bounds = point.Area.bounds;
-            if (bounds.max.x + point.safePadding >= start && bounds.min.x - point.safePadding <= start + length)
-            { plan.obstacle = JourneyObstacle.None; break; }
-        }
-        float center = start + length * plan.centerFraction;
-        Sprite obstacleArt = journey.Settings.generationSettings.SpriteFor(plan.obstacle, obstacle);
-        if (plan.obstacle == JourneyObstacle.Gap)
-        {
-            float gapStart = center - plan.gapWidth * 0.5f;
-            Floor(root.transform, start, gapStart - start);
-            Floor(root.transform, gapStart + plan.gapWidth, start + length - gapStart - plan.gapWidth);
-        }
-        else
-            Floor(root.transform, start, length);
-        switch (plan.obstacle)
-        {
-            case JourneyObstacle.Step:
-                Obstacles.Rent(plan.obstacle, root.transform, new Vector2(center, GroundTop + plan.obstacleHeight * 0.5f), new Vector2(Mathf.Max(0.45f, profile.moveSpeed * 0.12f), plan.obstacleHeight), obstacleArt, GroundTop, index);
-                break;
-            case JourneyObstacle.Ceiling:
-                Obstacles.Rent(plan.obstacle, root.transform, new Vector2(center, GroundTop + 1.2f), new Vector2(Mathf.Max(1, profile.moveSpeed * 0.4f), 1.1f), obstacleArt, GroundTop, index);
-                break;
-            case JourneyObstacle.Gate:
-                Obstacles.Rent(plan.obstacle, root.transform, new Vector2(center, GroundTop + 1.3f), new Vector2(0.7f, 2.6f), obstacleArt, GroundTop, index);
-                break;
-        }
+    void Generate(int index) => GeneratePrefabSegment(index);
 
-        if (plan.memorySlot >= 0 && !journey.Run.HasMemory(journey.StageIndex, plan.memorySlot))
-        {
-            var token = new GameObject("Memory " + plan.memorySlot);
-            token.transform.SetParent(root.transform);
-            token.transform.position = new Vector3(start + length * 0.5f, GroundTop + 0.55f, 0);
-            var sprite = token.AddComponent<SpriteRenderer>();
-            sprite.sprite = memory;
-            sprite.sortingOrder = 8;
-            if (memory != null)
-                token.transform.localScale = Vector3.one * (0.5f / Mathf.Max(memory.bounds.size.x, 0.01f));
-            var trigger = token.AddComponent<CircleCollider2D>();
-            trigger.radius = memory != null ? memory.bounds.size.x * 0.6f : 0.35f;
-            trigger.isTrigger = true;
-            token.AddComponent<JourneyMemory>().slot = plan.memorySlot;
-        }
-    }
 
     bool PrepareCatalogue()
     {
@@ -299,11 +252,27 @@ public class LifeCourseGenerator : MonoBehaviour
     {
         // No copied chunk before the first authored piece. The final guard supports the exit only.
         if (index < 0) return;
+        if (!HasBossArena && index >= count && profile.stage == LifeStage.Infancy)
+        {
+            // Only a hidden support collider is needed beyond the final authored
+            // background. Never instantiate another Chunk01 with its scenery/art.
+            var exitGround = new GameObject("StageExitGround");
+            exitGround.transform.SetParent(transform, false);
+            exitGround.layer = 9;
+            float start = SegmentLeftX(count);
+            float halfView = Camera.main != null ? Camera.main.orthographicSize * Camera.main.aspect : 12;
+            float width = Mathf.Max(1, FinishX - start) + halfView * 2 + 10;
+            exitGround.transform.position = new Vector3(start + width * .5f, GroundTop - .4f, 0);
+            exitGround.AddComponent<BoxCollider2D>().size = new Vector2(width + .005f, .8f);
+            segments.Add(index, exitGround);
+            return;
+        }
         int group, item;
-        if (!JourneyPrefabPlan.Resolve(Mathf.Clamp(index, 0, count - 1), groupSizes, groupRepeats,
+        int layoutIndex = LoopOldAge ? index % count : index;
+        if (!JourneyPrefabPlan.Resolve(Mathf.Clamp(layoutIndex, 0, count - 1), groupSizes, groupRepeats,
             prefabSource.shuffleWithinGroups, journey.Run.routeSeed, out group, out item)) return;
         bool bossSegment = HasBossArena && index >= count;
-        var prefab = bossSegment ? prefabSource.bossChunk : edgeLayout != null ? edgeLayout.prefabs[index] : prefabGroups[group][item];
+        var prefab = bossSegment ? prefabSource.bossChunk : edgeLayout != null ? edgeLayout.prefabs[layoutIndex] : prefabGroups[group][item];
         LastSpawnedGroup = group;
         LastSpawnedPrefab = prefab.name;
         if (!prefabPool.TryGetValue(prefab, out var pool))
@@ -316,7 +285,6 @@ public class LifeCourseGenerator : MonoBehaviour
             // before isolation. Source prefab assets and their authored geometry are untouched.
             chunk = Instantiate(prefab, prefabStorage);
             chunk.SetActive(false);
-            JourneyLegacyIsolation.ApplyRoot(chunk);
             foreach (var hazard in chunk.GetComponentsInChildren<JourneyLaneHazard>(true)) hazard.Initialize();
             if (prefabSource.convertObstaclesToLanes) InstallLaneHazards(chunk);
             prefabOrigins.Add(chunk, prefab);
@@ -326,7 +294,8 @@ public class LifeCourseGenerator : MonoBehaviour
         segments.Add(index, root);
         chunk.transform.SetParent(root.transform, false);
         chunk.transform.position = new Vector3(bossSegment ? SegmentLeftX(index)-bossSpan.left
-            : edgeLayout != null ? edgeLayout.roots[index] : prefabSource.initialSpawnPosition.x + index * length,
+            : edgeLayout != null ? edgeLayout.roots[layoutIndex] + (LoopOldAge ? (index / count) * OldAgeLoopWidth : 0)
+                : prefabSource.initialSpawnPosition.x + index * length,
             prefabSource.initialSpawnPosition.y, prefab.transform.position.z);
         // Keep authored terrain, gaps and art. Whole-chunk safety replacement used to
         // erase every short course and make three distinct prefabs look like one bridge.
@@ -335,30 +304,6 @@ public class LifeCourseGenerator : MonoBehaviour
             hazard.Configure(JourneyLaneHazard.ResolveLane(prefabSource.laneAssignment, index, hazardIndex++, journey.Run.routeSeed), player.LaneSpacing, false);
         chunk.SetActive(true);
         AlignExistingBackgrounds(chunk);
-        foreach (var coin in chunk.GetComponentsInChildren<Coin>(true)) coin.gameObject.SetActive(true);
-        Physics2D.SyncTransforms();
-        // Memories remain part of the new journey, placed on actual authored ground.
-        for (int slot = 0; !bossSegment && slot < 3; slot++)
-            if (index == Mathf.FloorToInt(count * (0.2f + slot * 0.3f)) && !journey.Run.HasMemory(journey.StageIndex, slot))
-            {
-                float x = edgeLayout != null ? (edgeLayout.edges[index] + edgeLayout.edges[index + 1]) * 0.5f
-                    : origin + index * length + length * 0.5f;
-                var hit = Physics2D.Raycast(new Vector2(x, GroundTop + 5), Vector2.down, 30, 1 << 9);
-                if (hit.collider != null)
-                {
-                    var token = new GameObject("Memory " + slot);
-                    token.transform.SetParent(root.transform);
-                    token.transform.position = new Vector3(x, hit.point.y + 0.55f, 0);
-                    var art = token.AddComponent<SpriteRenderer>();
-                    art.sprite = memory;
-                    art.sortingOrder = 8;
-                    if (memory != null) token.transform.localScale = Vector3.one * (0.5f / Mathf.Max(memory.bounds.size.x, 0.01f));
-                    var trigger = token.AddComponent<CircleCollider2D>();
-                    trigger.radius = memory != null ? memory.bounds.size.x * 0.6f : 0.35f;
-                    trigger.isTrigger = true;
-                    token.AddComponent<JourneyMemory>().slot = slot;
-                }
-            }
     }
 
     static void InstallLaneHazards(GameObject chunk)
@@ -374,31 +319,7 @@ public class LifeCourseGenerator : MonoBehaviour
         }
     }
 
-    bool IsReservedSegment(int index)
-    {
-        if (index < 2 || index >= count - 2) return true;
-        if (!profile.HasCombatEncounter) return false;
-        var eventSettings = journey.Events != null ? journey.Events.Settings : null;
-        if (eventSettings != null && eventSettings.scheduleByProgress && eventSettings.events != null)
-            foreach (var point in eventSettings.events)
-                if (point != null && point.stage == profile.stage
-                    && (point.kind == LifeChoiceKind.StageBenefit || point.kind == LifeChoiceKind.Direction)
-                    && Mathf.Abs(index - Mathf.FloorToInt(count * (point.kind == LifeChoiceKind.StageBenefit
-                        ? LifeEventSettings.ChoiceProgress : journey.Encounter?.Definition != null ? journey.Encounter.Definition.startProgress : .72f))) <= 1)
-                    return true;
-        if (eventPoints != null)
-            foreach (var point in eventPoints)
-            {
-                if (point == null || !point.isActiveAndEnabled || !point.reserveFlatGround) continue;
-                float startX = origin + index * length;
-                var bounds = point.Area.bounds;
-                if (bounds.max.x + point.safePadding >= startX && bounds.min.x - point.safePadding <= startX + length) return true;
-            }
-        var definition = journey.Encounter != null ? journey.Encounter.Definition : null;
-        float start = definition != null ? definition.startProgress : 0.72f;
-        float end = definition != null ? definition.arenaEndProgress : 0.94f;
-        return index >= Mathf.FloorToInt(count * start) - 1 && index <= Mathf.CeilToInt(count * end);
-    }
+
 
     void AlignExistingBackgrounds(GameObject chunk)
     {
@@ -460,31 +381,5 @@ public class LifeCourseGenerator : MonoBehaviour
         Debug.LogWarning("预制体出生位置附近没有找到 Ground 层地面，请检查预制体地面和 Initial Spawn Position。", prefabSource);
     }
 
-    void Floor(Transform parent, float start, float width)
-    {
-        if (width < 0.01f)
-            return;
-        // Tile the existing floor sprite rather than stretching an entire level prefab.
-        var floor = new GameObject("Ground");
-        floor.layer = 9;
-        floor.transform.SetParent(parent);
-        floor.transform.position = new Vector3(start + width * 0.5f, GroundTop - 0.4f, 0);
-        var collider = floor.AddComponent<BoxCollider2D>();
-        collider.size = new Vector2(width + 0.005f, 0.8f);
-        if (ground == null)
-            return;
-        float tileWidth = Mathf.Max(0.5f, ground.bounds.size.x);
-        int tiles = Mathf.CeilToInt(width / tileWidth);
-        for (int i = 0; i < tiles; i++)
-        {
-            float w = Mathf.Min(tileWidth, width - i * tileWidth);
-            var tile = new GameObject("Floor tile");
-            tile.transform.SetParent(floor.transform);
-            tile.transform.localPosition = new Vector3(-width * 0.5f + i * tileWidth + w * 0.5f, 0, 0);
-            tile.transform.localScale = new Vector3(w / ground.bounds.size.x, 0.8f / ground.bounds.size.y, 1);
-            var renderer = tile.AddComponent<SpriteRenderer>();
-            renderer.sprite = ground;
-            renderer.sortingOrder = 1;
-        }
-    }
+
 }

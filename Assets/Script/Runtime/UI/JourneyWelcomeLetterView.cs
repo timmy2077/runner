@@ -29,19 +29,27 @@ public sealed class JourneyWelcomeLetterView : MonoBehaviour
     public bool IsReady { get; private set; }
     public bool IsWaitingForSeal { get; private set; }
     public bool IsExiting { get; private set; }
+    [Tooltip("开场信支持回车继续；包含输入框的信封应关闭。")]
+    public bool useContinueShortcut = true;
+    public event Action Opened;
     Action completed;
     int readyFrame;
     float presentedAt;
     float exitElapsed;
     Vector2 exitStartPosition;
+    Vector2 presentationRestPosition;
 
     void Awake()
     {
+        if (presentationRoot != null) presentationRestPosition = presentationRoot.anchoredPosition;
         continueButton.onClick.AddListener(ContinueJourney);
         if(giftSealButton!=null)giftSealButton.onClick.AddListener(OpenEnvelope);
     }
     public void Present(string playerName, Action callback)
     {
+        IsExiting = false;
+        exitElapsed = 0;
+        if (presentationRoot != null) presentationRoot.anchoredPosition = presentationRestPosition;
         completed = callback; IsPresenting = true; IsReady = false;
         recipient.text = "TO：" + playerName;
         message.text = messageTemplate.Replace("{name}", playerName);
@@ -117,8 +125,9 @@ public sealed class JourneyWelcomeLetterView : MonoBehaviour
             IsReady = true; readyFrame = Time.frameCount; continueButton.interactable = true;
             JourneyAudio.Play("Letter_Pull");
             if (continueGroup != null) { continueGroup.alpha = 1; continueGroup.blocksRaycasts = true; }
+            Opened?.Invoke();
         }
-        if (IsReady && Time.frameCount > readyFrame && Input.GetKeyDown(KeyCode.Return)) ContinueJourney();
+        if (useContinueShortcut && IsReady && Time.frameCount > readyFrame && Input.GetKeyDown(KeyCode.Return)) ContinueJourney();
     }
 
     public void ContinueJourney()
@@ -134,5 +143,12 @@ public sealed class JourneyWelcomeLetterView : MonoBehaviour
     {
         if (presentationRoot != null && clip != null) clip.SampleAnimation(presentationRoot.gameObject, seconds);
     }
-    void OnDisable() { IsPresenting = IsReady = IsWaitingForSeal = IsEntering = IsExiting = false; completed = null; if(animator!=null)animator.speed=1; if(continueGroup!=null)continueGroup.alpha=0; }
+    void OnDisable()
+    {
+        if (presentationRoot != null) presentationRoot.anchoredPosition = presentationRestPosition;
+        IsPresenting = IsReady = IsWaitingForSeal = IsEntering = IsExiting = false;
+        completed = null;
+        if (animator != null) animator.speed = 1;
+        if (continueGroup != null) continueGroup.alpha = 0;
+    }
 }

@@ -21,13 +21,11 @@ MonoBehaviour:
   - {fileID: 5913794051132134747, guid: 11f0e7213bf70684bad916d43738e589, type: 3}
   - {fileID: 960283668041044739, guid: eb44fe6e7fe679b49aadbe49dbdf3ed8, type: 3}
   - {fileID: 978321830245266353, guid: 52ac9c80c9ed93f4cbf4ff58bdb79e4b, type: 3}
-  - {fileID: 2249132213897622985, guid: b1294b7c7921ab84db6ca70a5a2dc793, type: 3}
-  - {fileID: 559152410750995745, guid: abf16b97271504e48b2ae13444fbfe58, type: 3}
-  - {fileID: 3463090079503398244, guid: 2774d0d3e7468614db8d1b430a0dd624, type: 3}
   - {fileID: 898068053273559612, guid: 01a14c1455869624e85329d43fb68962, type: 3}
   - {fileID: 6907916018368293208, guid: 4fa472130037dc141a9a902cdd3291c7, type: 3}
   - {fileID: 5999628996185131397, guid: 7146a4af02ca69c43977e0a7d8562849, type: 3}
   - {fileID: 3588930855078178534, guid: bdedba4b437ee124586cabbcc0029ea6, type: 3}
   - {fileID: 5506077578939756063, guid: 547a54a808b637e4484d4260dccf9d4a, type: 3}
-  flashcardItem: {fileID: 4011130952398401337, guid: 4d2bd4a9c81790b4dbe9206ff0062c1b, type: 3}
+  flashcardItem: {fileID: 0}
   bossWarning: {fileID: 705227950877465053, guid: bd88e30df8c75ab4ab8d3b02eb0bdd5d, type: 3}
+  cardPreviewRig: {fileID: 1645585911619445018, guid: ffd95f7c42336c547bbaf65933a7fdbe, type: 3}

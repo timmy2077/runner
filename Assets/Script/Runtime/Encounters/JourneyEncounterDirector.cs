@@ -76,7 +76,7 @@ public class JourneyEncounterDirector : MonoBehaviour
     }
     public void CancelAttacks() { if (Actor != null) Actor.CancelAttacks(); }
 
-    // Called by the development course scrubber, never by the normal life flow.
+
     public void SynchronizeProgressForTesting()
     {
         if (journey == null || journey.Run == null) return;

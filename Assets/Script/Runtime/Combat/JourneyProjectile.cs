@@ -11,6 +11,7 @@ public class JourneyProjectile : MonoBehaviour
     BoxCollider2D hitbox;
     Rigidbody2D body;
     Transform artwork;
+    SpriteRenderer visual;
     float speed, lifetime;
 
     public void Initialize(LifeJourneySession session, JourneyDemonAttack attack, Sprite sprite, int lane, float travelSpeed, float height)
@@ -29,29 +30,32 @@ public class JourneyProjectile : MonoBehaviour
         var art = new GameObject("Water art");
         art.transform.SetParent(transform, false);
         artwork = art.transform;
-        RefreshLane();
-        var visual = art.AddComponent<SpriteRenderer>();
+        visual = art.AddComponent<SpriteRenderer>();
         visual.sprite = sprite;
         visual.sortingLayerID = SortingLayer.NameToID("item");
-        visual.sortingOrder = 13;
         visual.color = Color.white;
         if (sprite != null)
             art.transform.localScale = new Vector3(1.25f / Mathf.Max(0.01f, sprite.bounds.size.x), Mathf.Max(0.55f, height) / Mathf.Max(0.01f, sprite.bounds.size.y), 1);
+        RefreshLane();
     }
     void LateUpdate() { RefreshLane(); }
     void RefreshLane()
     {
         if (artwork != null)
             artwork.localPosition = new Vector3(0, PlayerController.Instance != null ? PlayerController.Instance.GetLaneVisualOffset(LaneIndex) : LaneIndex * 1.25f, 0);
+        if (visual != null) visual.sortingOrder = JourneyDemonAttack.LaneSortingOrder(LaneIndex, 13, -1);
     }
     void FixedUpdate()
     {
         if (journey == null || !journey.IsPlaying || body == null) return;
         lifetime += Time.fixedDeltaTime;
         body.MovePosition(body.position + Vector2.left * speed * Time.fixedDeltaTime);
-        var player = PlayerController.Instance;
-        if (owner == null || lifetime > 4 || (player != null && transform.position.x < player.transform.position.x - 8))
-            Dispose();
+        var camera = Camera.main;
+        // Do not expire on the Boss's attack timer or player-relative distance.
+        // The tail (right edge) must clear the left viewport before disposal.
+        bool outside = camera != null && visual != null
+            && visual.bounds.max.x < camera.transform.position.x - camera.orthographicSize * camera.aspect - .3f;
+        if (owner == null || outside || (camera == null && lifetime > 30)) Dispose();
     }
     void OnTriggerEnter2D(Collider2D other) { Touch(other); }
     void OnTriggerStay2D(Collider2D other) { Touch(other); }

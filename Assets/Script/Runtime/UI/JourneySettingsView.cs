@@ -6,13 +6,13 @@ using TMPro;
 public sealed class JourneySettingsView : MonoBehaviour
 {
     public Slider musicVolume, effectsVolume;
-    public Button chinese, english, contact, manual, clearSave, manualSave, exitGame;
+    public Button chinese, english, contact, manual, clearSave, exitGame, debugTools;
     public GameObject infoPanel;
     public TextMeshProUGUI infoTitle, infoText;
     public ScrollRect infoScroll;
     public Button closeInfo;
     [TextArea] public string contactText = "联系方式尚未配置。";
-    [TextArea] public string manualText = "角色自动前进；↑ / W 进入远道，↓ / S 回近道，Tab 换道。\n空格跳跃，Shift 冲刺，C 滑铲，Z 停下，Esc 暂停。\n可用能力随年龄变化。\n点击事件卡片选择，再按确定；确认后点击继续。\n本游戏不存档，人生与图鉴只在本次运行有效，退出后重置。";
+    [TextArea] public string manualText = "角色自动前进；↑ / W 进入远道，↓ / S 回近道，Tab 换道。\n空格跳跃，Shift 冲刺，C 滑铲，Z 停下，Esc 暂停。\n可用能力随年龄变化。\n点击事件卡片选择，再点一次继续即可生效并回到游戏。\n本游戏不存档，人生与图鉴只在本次运行有效，退出后重置。";
     JourneyUI owner;
 
     public void Initialize(JourneyUI ui)
@@ -25,7 +25,7 @@ public sealed class JourneySettingsView : MonoBehaviour
         Bind(contact, () => ShowInfo("联系我们", contactText));
         Bind(manual, () => ShowInfo("游戏手册", manualText));
         Bind(clearSave, () => ShowInfo("清空存档", "当前版本不创建存档，无需清除。退出游戏后，本次人生和图鉴会自动重置。"));
-        Bind(manualSave, JourneyDebugTools.ToggleEntryFromSettings);
+        Bind(debugTools, JourneyDebugTools.ToggleEntryFromSettings);
         Bind(exitGame, () => {
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;

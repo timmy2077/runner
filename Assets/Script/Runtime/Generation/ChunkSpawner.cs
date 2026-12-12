@@ -40,9 +40,10 @@ public class ChunkSpawner : MonoBehaviour
     [Range(1, 6)]
     [Tooltip("保留玩家身后的片段数量，超出后回收到对象池。")]
     public int keepBehindChunks = 2;
-    [Header("关卡来源")]
-    [Tooltip("启用：使用上方原始 Chunk 预制体；关闭：使用程序生成地形。")]
-    public bool usePrefabChunks = true;
+    [Header("关卡终点（最后一块预制体内的坐标）")]
+    [Tooltip("关闭时按最后一块背景边缘结束；开启后使用 Finish Local X，可让伸出背景的高台下坡走完再结束。")]
+    public bool overrideFinishPoint;
+    public float finishLocalX;
     [Header("Boss 专属循环关卡")]
     [Tooltip("普通片段走完后进入此片段，触发心魔预警；击败 Boss 前无限拼接同一预制体。幼年与老年留空。不要放进上方普通目录。")]
     public GameObject bossChunk;
@@ -61,18 +62,12 @@ public class ChunkSpawner : MonoBehaviour
         if (session != null && session.IsStageScene)
         {
             var course = GetComponent<LifeCourseGenerator>();
-            if (course == null)
-                course = gameObject.AddComponent<LifeCourseGenerator>();
-            course.Initialize(usePrefabChunks ? this : null);
+            if (course == null) course = gameObject.AddComponent<LifeCourseGenerator>();
+            course.Initialize(this);
         }
-        else
-        {
-            var legacy = gameObject.AddComponent<LegacyChunkStreamer>();
-            legacy.Initialize(this);
-        }
-
         enabled = false;
     }
+
 
     void OnValidate()
     {

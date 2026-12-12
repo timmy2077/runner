@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -12,15 +11,16 @@ public class JourneyUI : MonoBehaviour
     public float EffectsVolume { get; private set; } = .8f;
     public JourneyScreenView CurrentView { get; private set; }
     public JourneyScreenView HUDView => GetView(JourneyScreenId.GameHUD);
+    public bool IsBossControlMode => journey != null && journey.IsStageScene
+        && ((journey.Course != null && journey.Course.IsInBossArena)
+            || (journey.Encounter != null && journey.Encounter.IsPresent));
     public JourneyControlTutorialView ControlTutorial => HUDView != null ? HUDView.GetComponent<JourneyControlTutorialView>() : null;
     public bool BeginControlTutorial(JourneyTutorialAction action) => ControlTutorial != null && ControlTutorial.Begin(action);
     readonly Dictionary<JourneyScreenId, JourneyScreenView> views = new Dictionary<JourneyScreenId, JourneyScreenView>();
     LifeJourneySession journey;
-    Action onBack;
     Action settingsReturn;
     CanvasGroup settingsBackdrop;
     bool backdropInteractable, backdropBlocksRaycasts;
-    int memoryStage, historyIndex;
     float messageUntil, hazardUntil;
     bool countingDown;
     public JourneyBossWarningView BossWarningView { get; private set; }
@@ -34,7 +34,9 @@ public class JourneyUI : MonoBehaviour
         if (assets == null) { Debug.LogError("Missing Assets/Resources/JourneyUIPrefabs.asset", this); return; }
         foreach (JourneyScreenId id in Enum.GetValues(typeof(JourneyScreenId)))
         {
-            if (id == JourneyScreenId.FlashcardCollection) continue;
+            // Retired screen IDs keep their serialized numbers; current ending uses StageIntroduction.
+            if (id == JourneyScreenId.FlashcardCollection || id == JourneyScreenId.EndingPanel
+                || id == JourneyScreenId.ChoiceHistoryPanel) continue;
             var prefab = assets.Find(id);
             if (prefab == null) { Debug.LogError("Missing UI prefab: " + id, assets); continue; }
             var view = Instantiate(prefab, transform, false);
@@ -86,7 +88,7 @@ public class JourneyUI : MonoBehaviour
         countingDown = id == JourneyScreenId.ResumeCountdown;
         if (CurrentView == null) throw new InvalidOperationException("UI prefab is not configured: " + id);
         CurrentView.gameObject.SetActive(true);
-        if (id == JourneyScreenId.SettingsPanel || id == JourneyScreenId.MemoryPanel || id == JourneyScreenId.ChoiceHistoryPanel)
+        if (id == JourneyScreenId.SettingsPanel)
             JourneyAudio.Play("UI_Open");
         if (CurrentView.aboutPanel != null) CurrentView.aboutPanel.SetActive(false);
         RefreshSoundIcon();
@@ -106,10 +108,9 @@ public class JourneyUI : MonoBehaviour
         RefreshRouteSkill();
         if (journey.Profile != null && hud.stage != null)
             hud.stage.text = journey.Profile.title + (journey.IsTestRun ? "    测试人生" : "") + "    "
-                + (PlayerController.Instance != null && PlayerController.Instance.LaneIndex == 1 ? "远道" : "近道")
-                + (PlayerController.Instance != null && PlayerController.Instance.DebugAllSkillsUnlocked ? "    全技能测试" : "");
+                + (PlayerController.Instance != null && PlayerController.Instance.LaneIndex == 1 ? "远道" : "近道");
         string distance = journey.Course != null ? "   " + journey.Course.TravelledDistance.ToString("0.#") + " / " + journey.Course.TotalDistance.ToString("0.#") + " 米" : "";
-        if (hud.progress != null) hud.progress.text = Mathf.FloorToInt(journey.Progress * 100) + "%" + distance + "   ·   回忆 " + (journey.Run != null ? journey.Run.MemoryCount : 0) + "/18";
+        if (hud.progress != null) hud.progress.text = Mathf.FloorToInt(journey.Progress * 100) + "%" + distance;
         if (hud.progressFill != null) hud.progressFill.fillAmount = journey.Progress;
         if (hud.notification != null) hud.notification.gameObject.SetActive(Time.unscaledTime < messageUntil);
         if (hud.hazard != null) hud.hazard.gameObject.SetActive(Time.unscaledTime < hazardUntil && journey.IsPlaying);
@@ -152,15 +153,11 @@ public class JourneyUI : MonoBehaviour
 
     public void ShowIntroduction(LifeStageProfile profile, Action completed = null)
     {
-        string change = "";
-        if (profile.stage == LifeStage.YoungAdult) change = "\n\n冲刺离开了。你仍然能跳，也可以停下来等待。";
-        if (profile.stage == LifeStage.MiddleAge) change = "\n\n二段跳离开了。接下来的路，一次落稳，再迈一步。";
-        if (profile.stage == LifeStage.OldAge) change = "\n\n脚步慢了，跳跃也变小了。这段路，允许你慢慢走。";
         var view = Open(JourneyScreenId.StageIntroduction);
         var start = view.Find(JourneyUIAction.RestartStage)?.button;
         if (start != null) start.gameObject.SetActive(true);
         view.title.text = profile.title;
-        view.body.text = profile.introduction + change;
+        view.body.text = profile.introduction;
         var presenter = view.GetComponent<JourneyStageIntroductionView>();
         if (presenter == null)
         {
@@ -219,7 +216,6 @@ public class JourneyUI : MonoBehaviour
         if (view.fearShade != null) view.fearShade.gameObject.SetActive(false);
         var player = PlayerController.Instance;
         SetActionVisible(view, JourneyUIAction.Jump, player != null ? player.EffectiveJumpForce > 0 : journey.Profile.CanJump);
-        SetActionVisible(view, JourneyUIAction.Sprint, player != null ? player.CanSprint : journey.Profile.canSprint);
         SetActionVisible(view, JourneyUIAction.Slide, player != null ? player.HasSlideAbility : journey.Profile.canSlide);
         if (view.touchControls != null) view.touchControls.SetActive(Application.isMobilePlatform || journey.Settings.showTouchControls);
         RefreshRouteSkill();
@@ -227,8 +223,27 @@ public class JourneyUI : MonoBehaviour
         view.GetComponent<JourneyLevelHUDView>()?.Refresh(journey);
     }
 
+    public void ShowFarewellHUD()
+    {
+        ShowHUD();
+        if (HUDView.touchControls != null) HUDView.touchControls.SetActive(false);
+    }
+
     public void RefreshRouteSkill()
     {
+        var hud = HUDView;
+        if (hud != null)
+        {
+            var player = PlayerController.Instance;
+            bool canSprint = journey != null && journey.Profile != null
+                && (player != null ? player.CanSprint : journey.Profile.canSprint);
+            SetActionVisible(hud, JourneyUIAction.Sprint, canSprint && !journey.IsStageExiting);
+            var sprint = hud.Find(JourneyUIAction.Sprint)?.button;
+            if (sprint != null)
+                sprint.interactable = journey != null && journey.IsPlaying && !journey.IsStageExiting
+                    && (ControlTutorial == null || ControlTutorial.CurrentStep == JourneyTutorialAction.None)
+                    && (player == null || player.IsSprinting || player.SprintCooldownRemaining <= 0);
+        }
         if (routeSkill == null && HUDView != null)
             routeSkill = HUDView.GetComponentInChildren<JourneyStageSkillButtonView>(true);
         if (routeSkill != null) routeSkill.Refresh();
@@ -244,7 +259,7 @@ public class JourneyUI : MonoBehaviour
     public void ShowPause()
     {
         var view = Open(JourneyScreenId.PausePanel);
-        view.body.text = journey.Profile.title + "    回忆 " + journey.Run.MemoryCount + "/18\n" + journey.Profile.Controls;
+        if (view.body != null) view.body.text = journey.Profile.title + "\n" + journey.Profile.Controls;
         view.GetComponent<JourneyStageProgressView>()?.Refresh(journey, false);
     }
 
@@ -281,42 +296,6 @@ public class JourneyUI : MonoBehaviour
         view.GetComponent<JourneyStageIntroductionView>()?.Present(null);
     }
 
-    public void ShowEventHistory(int index, Action back)
-    {
-        onBack = back;
-        var view = Open(JourneyScreenId.ChoiceHistoryPanel);
-        var records = journey.Run?.lifeEvents?.choices;
-        bool hasRecords = records != null && records.Count > 0;
-        historyIndex = hasRecords ? Mathf.Clamp(index, 0, records.Count - 1) : 0;
-        SetActionVisible(view, JourneyUIAction.Previous, hasRecords && historyIndex > 0);
-        SetActionVisible(view, JourneyUIAction.Next, hasRecords && historyIndex + 1 < records.Count);
-        if (!hasRecords)
-        {
-            view.title.text = "人生抉择";
-            view.body.text = "还没有记下的选择。走进人生事件点，留下你的回答。";
-            return;
-        }
-        var item = records[historyIndex];
-        view.title.text = "人生抉择 " + (historyIndex + 1) + "/" + records.Count + " · " + item.title;
-        view.body.text = item.prompt + "\n\n你的回答：" + item.answer + "\n经历：" + item.traitName
-            + "\n" + item.plannedEffect + "\n\n选择与阶段效果已记录。";
-    }
-
-    void ShowMemoryPage(int stage, Action back)
-    {
-        onBack = back;
-        memoryStage = Mathf.Clamp(stage, 0, journey.Settings.stages.Length - 1);
-        var profile = journey.Settings.stages[memoryStage];
-        var text = new StringBuilder();
-        for (int i = 0; i < 3; i++)
-            text.AppendLine(journey.Run != null && journey.Run.HasMemory(memoryStage, i) ? profile.memories[i] : "—— 还有一个瞬间，留在那段路上。 ——").AppendLine();
-        var view = Open(JourneyScreenId.MemoryPanel);
-        view.title.text = profile.title + " · 回忆";
-        view.body.text = text.ToString();
-        SetActionVisible(view, JourneyUIAction.Previous, memoryStage > 0);
-        SetActionVisible(view, JourneyUIAction.Next, memoryStage + 1 < journey.Settings.stages.Length);
-    }
-
     public void ShowLoading()
     {
         Open(JourneyScreenId.LoadingPanel);
@@ -331,7 +310,8 @@ public class JourneyUI : MonoBehaviour
         if (view != null && view.progressFill != null) view.progressFill.fillAmount = Mathf.Clamp01(progress);
     }
     public bool IsShowingDialog => (CurrentView != null && CurrentView.screen != JourneyScreenId.GameHUD && CurrentView.gameObject.activeSelf)
-        || journey.State == JourneyState.EventChoice || journey.State == JourneyState.EventResult;
+        || journey.State == JourneyState.EventChoice || journey.State == JourneyState.EventResult
+        || journey.State == JourneyState.ReflectionInput;
 
     public void HideModal()
     {
@@ -372,7 +352,6 @@ public class JourneyUI : MonoBehaviour
         if (action == JourneyUIAction.Back || action == JourneyUIAction.ReturnToMenu) JourneyAudio.Play("UI_Back");
         else if (action == JourneyUIAction.About) JourneyAudio.Play("UI_Open");
         else if (action == JourneyUIAction.CloseAbout) JourneyAudio.Play("UI_Close");
-        else if (action == JourneyUIAction.Previous || action == JourneyUIAction.Next) JourneyAudio.Play("Book_Page_01");
         // Common button feedback is authored on JourneyButtonClickSound; avoid a second click here.
         switch (action)
         {
@@ -383,7 +362,7 @@ public class JourneyUI : MonoBehaviour
             case JourneyUIAction.CloseAbout: if (CurrentView.aboutPanel != null) CurrentView.aboutPanel.SetActive(false); break;
             case JourneyUIAction.ToggleSound: SetVolume(Volume > 0 ? 0 : audibleVolume); break;
             case JourneyUIAction.Quit: Application.Quit(); break;
-            case JourneyUIAction.Back: if (CurrentView.screen == JourneyScreenId.SettingsPanel) CloseSettings(); else onBack?.Invoke(); break;
+            case JourneyUIAction.Back: if (CurrentView != null && CurrentView.screen == JourneyScreenId.SettingsPanel) CloseSettings(); break;
             case JourneyUIAction.RestartStage:
                 if (CurrentView != null && CurrentView.screen == JourneyScreenId.StageIntroduction) journey.BeginStage();
                 else journey.RestartCurrentStage();
@@ -391,22 +370,14 @@ public class JourneyUI : MonoBehaviour
             case JourneyUIAction.ReturnToMenu: journey.ReturnToMenu(); break;
             case JourneyUIAction.Pause: journey.TogglePause(); break;
             case JourneyUIAction.Resume: journey.Resume(); break;
-            case JourneyUIAction.Memories: ShowMemoryPage(CurrentView.screen == JourneyScreenId.EndingPanel ? 0 : journey.StageIndex, CurrentView.screen == JourneyScreenId.EndingPanel ? (Action)ShowEnding : ShowPause); break;
-            case JourneyUIAction.History: ShowEventHistory(0, CurrentView.screen == JourneyScreenId.EndingPanel ? (Action)ShowEnding : ShowPause); break;
             case JourneyUIAction.NextStage: journey.NextStage(); break;
-            case JourneyUIAction.Previous: Page(-1); break;
-            case JourneyUIAction.Next: Page(1); break;
             case JourneyUIAction.Jump: PlayerController.Instance?.RequestJump(); break;
             case JourneyUIAction.Slide: PlayerController.Instance?.RequestSlide(); break;
             case JourneyUIAction.SwitchLane: PlayerController.Instance?.ToggleLane(); break;
         }
     }
 
-    void Page(int direction)
-    {
-        if (CurrentView.screen == JourneyScreenId.MemoryPanel) ShowMemoryPage(memoryStage + direction, onBack);
-        else ShowEventHistory(historyIndex + direction, onBack);
-    }
+
 
     void Hold(JourneyUIAction action, bool held)
     {

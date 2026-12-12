@@ -27,8 +27,11 @@ Material:
     m_Floats:
     - _Curvature: 0.9
     - _Iridescence: 1
+    - _PurpleMode: 0
     - _Sharpness: 40
     - _Strength: 0.32
     m_Colors:
+    - _PurpleHigh: {r: 1, g: 0.65, b: 1, a: 1}
+    - _PurpleLow: {r: 0.47, g: 0.12, b: 0.83, a: 1}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

@@ -11,6 +11,7 @@ public static class LifeEventTools
     public const string PrefabPath = "Assets/Prefabs/Events/LifeEventTrigger.prefab";
 
     [MenuItem("Life Journey/人生事件/打开事件配置")]
+    [MenuItem("浮生六阶/抉择/配置出现时机")]
     public static void OpenSettings()
     {
         Selection.activeObject = AssetDatabase.LoadAssetAtPath<LifeEventSettings>(SettingsPath);
@@ -60,59 +61,6 @@ public static class LifeEventTools
         if (errors.Count == 0) Debug.Log("人生事件校验通过：事件 " + settings.events.Length + " 个，当前场景触发器 " + count + " 个（自动进度模式不依赖场景触发器数量）。");
     }
 
-    [MenuItem("Life Journey/人生事件/在当前场景添加两处调试点")]
-    public static void AddRecommendedPoints()
-    {
-        if (Application.isPlaying) { Debug.LogWarning("请退出播放后再布置场景点。"); return; }
-        var campaign = LifeJourneySettings.Load();
-        int stage = campaign != null ? campaign.FindStage(SceneManager.GetActiveScene().name) : -1;
-        var player = UnityEngine.Object.FindObjectOfType<PlayerController>();
-        if (stage < 0 || player == null) { Debug.LogWarning("请打开包含玩家的六个正式关卡之一。"); return; }
-        if (stage == 0 || stage == 5) { Debug.Log("幼年与老年不安排人生抉择。"); return; }
-        if (UnityEngine.Object.FindObjectsOfType<LifeEventTrigger>(true).Length > 0)
-        { Debug.LogWarning("场景已有事件点，不重复添加。可手动使用 GameObject 菜单新增。"); return; }
-        var root = new GameObject("Life Event Points");
-        Undo.RegisterCreatedObjectUndo(root, "添加两处人生事件调试点");
-        var profile = campaign.stages[stage];
-        float length = JourneyRoutePlan.SegmentLength(profile);
-        int count = JourneyRoutePlan.SegmentCount(profile, 1f);
-        float origin = player.transform.position.x - 2;
-        string prefix = new[] { "I", "C", "T", "Y", "M", "O" }[stage];
-        float[] referencePositions = { 0.5f, 0.9f };
-        for (int i = 0; i < 2; i++)
-        {
-            var child = new GameObject(prefix + "0" + (i + 1) + " Event Point");
-            child.transform.SetParent(root.transform, false);
-            child.transform.position = new Vector3(origin + length * Mathf.Max(1, Mathf.FloorToInt(count * referencePositions[i])) + 2,
-                player.transform.position.y + 0.5f, 0);
-            var point = child.AddComponent<LifeEventTrigger>();
-            point.eventId = prefix + "0" + (i + 1);
-        }
-        EditorSceneManager.MarkSceneDirty(root.scene);
-        Selection.activeGameObject = root;
-        Debug.Log("已创建两个调试触发器。正式流程固定在总进度50%出现抉择、进入Boss片段出现走向；手动模式也不能提前触发。请保存场景。", root);
-    }
-
-    // Invoked only in the isolated QA project, or explicitly from a command line.
-    public static void InstallExamplesAndPrefab()
-    {
-        if (!AssetDatabase.IsValidFolder("Assets/Prefabs/Events")) AssetDatabase.CreateFolder("Assets/Prefabs", "Events");
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null)
-        {
-            var root = new GameObject("Life Event Point");
-            root.AddComponent<LifeEventTrigger>();
-            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
-            UnityEngine.Object.DestroyImmediate(root);
-        }
-        var campaign = LifeJourneySettings.Load();
-        foreach (var profile in campaign.stages)
-        {
-            var scene = EditorSceneManager.OpenScene("Assets/Scenes/" + profile.sceneName + ".unity");
-            AddRecommendedPoints();
-            EditorSceneManager.SaveScene(scene);
-        }
-        AssetDatabase.SaveAssets();
-    }
 }
 
 [CustomEditor(typeof(LifeEventTrigger))]
@@ -134,7 +82,7 @@ public class LifeEventTriggerEditor : Editor
         EditorGUILayout.PropertyField(id, new GUIContent("事件 ID"));
         DrawPropertiesExcluding(serializedObject, "m_Script", "eventId");
         serializedObject.ApplyModifiedProperties();
-        EditorGUILayout.HelpBox("每期仅一次抉择与一次走向。正式流程：总进度50%触发抉择、进入Boss片段立即触发走向，不等待落地。关闭自动触发后，本组件仅作手动调试，仍不能早于对应节点触发；同一ID每轮人生仅完成一次。", MessageType.Info);
+        EditorGUILayout.HelpBox("事件设为场景触发区，或关闭事件库自动触发后，进入本范围立即弹出，不再受50%或Boss入口限制。同一ID每轮人生只完成一次。", MessageType.Info);
         var definition = settings != null ? settings.Find(point.eventId) : null;
         string error = null;
         if (definition == null || !definition.IsValid(out error))
@@ -187,7 +135,7 @@ public class LifeEventSettingsEditor : Editor
     int stageFilter;
     bool advanced;
     static readonly string[] StageNames = { "幼年期", "童年期", "少年期", "青年期", "中年期", "老年期" };
-    static readonly string[] ChoiceNames = { "抉择：总进度50%", "走向：进入Boss片段", "已停用：第三次事件" };
+    static readonly string[] ChoiceNames = { "第一次抉择：本期增益", "第二次抉择：人生走向", "已停用：第三次事件" };
     static readonly string[] BenefitNames = { "无", "守护次数", "提前预警", "恢复保护" };
     public static string StageName(LifeStage stage) => (int)stage >= 0 && (int)stage < StageNames.Length ? StageNames[(int)stage] : "未知时期";
     public static string ChoiceName(LifeChoiceKind kind) => (int)kind >= 0 && (int)kind < ChoiceNames.Length ? ChoiceNames[(int)kind] : "未知抉择";
@@ -195,12 +143,12 @@ public class LifeEventSettingsEditor : Editor
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
-        EditorGUILayout.HelpBox("童年到中年每期一次抉择＋一次走向。抉择固定在总进度50%，走向固定在角色进入Boss预制体的瞬间；不等待落地。展开可改文案与三个选项，幼年与老年没有正式抉择。", MessageType.Info);
+        EditorGUILayout.HelpBox("童年到中年每期两次抉择；展开对应事件可分别设置出现时机。支持普通路程百分比、起点距离、Boss入口、场景触发区。幼年与老年没有正式抉择。", MessageType.Info);
         var automatic = serializedObject.FindProperty("scheduleByProgress");
-        Field(automatic, "自动触发正式节点", "开启固定节点；关闭仅供场景 LifeEventTrigger 手动调试。导航标签不会修改事件 ID。");
+        Field(automatic, "自动触发正式节点", "开启按每项出现时机执行；关闭后全部由场景 LifeEventTrigger 触发。");
         EditorGUILayout.HelpBox(automatic.boolValue
-            ? "总进度50%弹抉择；跨入Boss片段弹走向，完成选择后才开始Boss预警。预加载Boss片段不会提前触发。"
-            : "手动调试：场景点仍受50%/Boss入口节点限制，不会触发已停用的第三次事件。", MessageType.None);
+            ? "每项独立配置。默认：第一次普通路程50%，第二次Boss入口。百分比不包含Boss片段。"
+            : "场景触发：移动 LifeEventTrigger 决定出现位置，没有50%或Boss入口限制。", MessageType.None);
         stageFilter = GUILayout.SelectionGrid(stageFilter, new[] { "全部时期", "童年期", "少年期", "青年期", "中年期" }, 3);
         var events = serializedObject.FindProperty("events");
         EditorGUILayout.LabelField("事件总数", events.arraySize.ToString());
@@ -246,7 +194,6 @@ public class LifeEventSettingsEditor : Editor
             foreach (var error in errors) Debug.LogError(error, target);
             if (errors.Count == 0) Debug.Log("事件库校验通过。", target);
         }
-        if (GUILayout.Button("打开调试面板")) LifeEventDebugWindow.Open();
     }
 
     static void DrawEvent(SerializedProperty item, bool automatic)
@@ -256,7 +203,7 @@ public class LifeEventSettingsEditor : Editor
         var id = item.FindPropertyRelative("eventId");
         EditorGUILayout.BeginVertical(EditorStyles.helpBox);
         string summary = StageName((LifeStage)stage.intValue) + " · " + ChoiceName((LifeChoiceKind)kind.intValue)
-            + " [" + id.stringValue + "]";
+            + " [" + id.stringValue + "] · " + TimingLabel(item);
         item.isExpanded = EditorGUILayout.Foldout(item.isExpanded, new GUIContent(summary, item.FindPropertyRelative("title").stringValue), true);
         if (item.isExpanded)
         {
@@ -264,7 +211,18 @@ public class LifeEventSettingsEditor : Editor
             stage.intValue = EditorGUILayout.IntPopup("所属时期", stage.intValue, StageNames, new[] { 0, 1, 2, 3, 4, 5 });
             kind.intValue = EditorGUILayout.IntPopup("事件用途", kind.intValue, new[] { ChoiceNames[0], ChoiceNames[1] }, new[] { 0, 1 });
             Field(id, "事件 ID（关联用）", "用于触发器和选择记录。不要仅为改显示名称而改 ID。");
-            EditorGUILayout.LabelField("触发节点", kind.intValue == 0 ? "总进度50%（固定）" : "进入Boss预制体（固定）");
+            var timing = item.FindPropertyRelative("timing");
+            timing.intValue = EditorGUILayout.IntPopup("出现时机", timing.intValue,
+                new[] { "沿用默认时机", "普通路程百分比", "从起点前进的距离", "进入Boss片段", "进入场景触发区" }, new[] { 0, 1, 2, 3, 4 });
+            int effective = timing.intValue == 0 ? (kind.intValue == 0 ? 1 : 3) : timing.intValue;
+            if (effective == 1)
+            {
+                var progress = item.FindPropertyRelative("triggerProgress");
+                progress.floatValue = EditorGUILayout.Slider("普通路程百分比（%）", progress.floatValue * 100, 0, 100) / 100;
+            }
+            if (effective == 2) Field(item.FindPropertyRelative("triggerDistance"), "前进距离（世界单位）");
+            if (!automatic || effective == 4) EditorGUILayout.HelpBox("需在对应关卡放置 LifeEventTrigger，并关联本事件ID。进入范围即触发。", MessageType.Info);
+            if (effective == 2) EditorGUILayout.HelpBox("距离过大、超出可到达路程时不会触发；请结合 Chunk Spawner 的路程配置。", MessageType.None);
             Field(item.FindPropertyRelative("title"), "抉择标题");
             Field(item.FindPropertyRelative("prompt"), "问题正文");
             var options = item.FindPropertyRelative("options");
@@ -297,52 +255,16 @@ public class LifeEventSettingsEditor : Editor
         EditorGUILayout.EndVertical();
     }
 
+    static string TimingLabel(SerializedProperty item)
+    {
+        int timing = item.FindPropertyRelative("timing").intValue;
+        if (timing == 0) timing = item.FindPropertyRelative("kind").intValue == 0 ? 1 : 3;
+        if (timing == 1) return "普通路程 " + (item.FindPropertyRelative("triggerProgress").floatValue * 100).ToString("0.#") + "%";
+        if (timing == 2) return "前进 " + item.FindPropertyRelative("triggerDistance").floatValue.ToString("0.##") + " 单位";
+        return timing == 3 ? "Boss入口" : "场景触发区";
+    }
+
     static void Field(SerializedProperty property, string label, string tooltip = null)
         => EditorGUILayout.PropertyField(property, new GUIContent(label, tooltip), true);
 }
 
-public class LifeEventDebugWindow : EditorWindow
-{
-    string eventId = "Y02";
-    Vector2 scroll;
-    [MenuItem("Life Journey/人生事件/调试面板")]
-    public static void Open() { GetWindow<LifeEventDebugWindow>("人生事件调试"); }
-
-    void OnInspectorUpdate() { Repaint(); }
-    void OnGUI()
-    {
-        EditorGUILayout.HelpBox("预览可跨阶段、反复选卡，不改玩家选择记录。真实触发请使用场景里的触发器。", MessageType.Info);
-        var settings = LifeEventSettings.Load();
-        if (settings?.events != null)
-        {
-            var labels = new List<string> { "选择抉择（当前：" + eventId + "）" };
-            foreach (var item in settings.events)
-                labels.Add(item != null ? LifeEventSettingsEditor.StageName(item.stage) + " · "
-                    + LifeEventSettingsEditor.ChoiceName(item.kind) + " [" + item.eventId + "]" : "空事件");
-            int selected = EditorGUILayout.Popup("按时期选择", 0, labels.ToArray());
-            if (selected > 0 && settings.events[selected - 1] != null) eventId = settings.events[selected - 1].eventId;
-        }
-        eventId = EditorGUILayout.TextField("事件 ID（关联用）", eventId);
-        var journey = LifeJourneySession.Instance;
-        using (new EditorGUI.DisabledScope(!Application.isPlaying || journey == null))
-        {
-            if (GUILayout.Button("打开三卡预览"))
-            {
-                string error;
-                if (!journey.Events.Preview(eventId, out error)) Debug.LogWarning(error);
-            }
-            if (GUILayout.Button("关闭预览")) journey.Events.ClosePreview();
-        }
-        if (GUILayout.Button("打开配置资产")) LifeEventTools.OpenSettings();
-        if (journey == null) return;
-        EditorGUILayout.LabelField("流程状态", journey.State.ToString());
-        EditorGUILayout.LabelField("最近操作", journey.Events.LastStatus, EditorStyles.wordWrappedLabel);
-        var data = journey.Run?.lifeEvents;
-        EditorGUILayout.LabelField("待选事件", data?.pending?.snapshot?.eventId ?? "无");
-        EditorGUILayout.LabelField("已记录选择", (data?.choices?.Count ?? 0).ToString());
-        scroll = EditorGUILayout.BeginScrollView(scroll);
-        if (data?.choices != null)
-            foreach (var item in data.choices) EditorGUILayout.LabelField(item.eventId + " / " + item.optionId + " / " + item.answer, EditorStyles.wordWrappedLabel);
-        EditorGUILayout.EndScrollView();
-    }
-}

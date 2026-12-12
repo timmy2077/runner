@@ -3,12 +3,12 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 using TMPro;
 
-// Route data and click event only. The editable artwork/layout lives in GameHUD.prefab.
+// Route skill damages the active Boss; editable artwork/layout lives in GameHUD.prefab.
 [DisallowMultipleComponent, RequireComponent(typeof(Button))]
 public sealed class JourneyStageSkillButtonView : MonoBehaviour
 {
     public Image icon;
-    [Tooltip("在 Inspector 绑定实际技能效果；不默认复用跳跃或滑铲操作。")]
+    [Tooltip("成功命中Boss并进入冷却后触发的额外反馈；默认伤害由玩家攻击逻辑处理，无需重复绑定扣血。")]
     public UnityEvent onSkillClicked = new UnityEvent();
     [Header("冷却（秒）")]
     [Min(0)] public float cooldownSeconds = 5f;
@@ -38,6 +38,7 @@ public sealed class JourneyStageSkillButtonView : MonoBehaviour
     void Update()
     {
         var session = LifeJourneySession.Instance;
+        TryBeginSkillTutorial(session);
         if (session != null && session.IsPlaying && !session.IsStageExiting
             && session.UI != null && !session.UI.IsShowingDialog)
             remainingCooldown = Mathf.Max(0, remainingCooldown - Time.deltaTime);
@@ -65,8 +66,9 @@ public sealed class JourneyStageSkillButtonView : MonoBehaviour
             icon.enabled = icon.sprite != null;
         }
         // JourneyUI refreshes this component even while its authored node is inactive.
-        // A collected card or F8 skill unlock does not constitute a selected route.
-        if (gameObject.activeSelf != (route != null)) gameObject.SetActive(route != null);
+        // A collected card does not constitute a selected route.
+        bool visible = route != null && session.UI != null && session.UI.IsBossControlMode;
+        if (gameObject.activeSelf != visible) gameObject.SetActive(visible);
         button.interactable = remainingCooldown <= 0 && CanUse(session);
         bool cooling = remainingCooldown > 0;
         if (cooldownFill != null)
@@ -86,14 +88,30 @@ public sealed class JourneyStageSkillButtonView : MonoBehaviour
         if (session == null || !session.IsPlaying || session.IsStageExiting || session.UI == null || session.UI.IsShowingDialog)
             return false;
         if (!isActiveAndEnabled || SelectedRoute(session) == null) return false;
+        var player = PlayerController.Instance;
+        if (player == null || !player.CanAttackBoss) return false;
         var tutorial = GetComponentInParent<JourneyControlTutorialView>();
-        return tutorial == null || tutorial.CurrentStep == JourneyTutorialAction.None;
+        if (tutorial != null && tutorial.CurrentStep != JourneyTutorialAction.None
+            && tutorial.CurrentStep != JourneyTutorialAction.Skill) return false;
+        return session.Profile.stage != LifeStage.Childhood || JourneyControlTutorial.Allows(JourneyTutorialAction.Skill);
+    }
+
+    void TryBeginSkillTutorial(LifeJourneySession session)
+    {
+        if (session == null || session.Profile.stage != LifeStage.Childhood || !session.IsPlaying || session.IsStageExiting
+            || session.UI == null || session.UI.IsShowingDialog || remainingCooldown > 0 || SelectedRoute(session) == null
+            || JourneyControlTutorial.DebugBypassActive || JourneyControlTutorial.IsUnlocked(JourneyTutorialAction.Skill)) return;
+        var player = PlayerController.Instance;
+        if (player != null && player.CanAttackBoss)
+            session.UI.ControlTutorial?.Begin(JourneyTutorialAction.Skill, true);
     }
 
     public void UseSkill()
     {
         Refresh();
         if (remainingCooldown > 0 || !CanUse(LifeJourneySession.Instance)) return;
+        if (!PlayerController.Instance.TryAttackBoss()) return;
+        JourneyControlTutorial.ReportPerformed(JourneyTutorialAction.Skill);
         StartCooldown();
         onSkillClicked.Invoke();
     }

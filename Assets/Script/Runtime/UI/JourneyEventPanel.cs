@@ -16,6 +16,7 @@ public class JourneyEventPanel : MonoBehaviour
     string authoredConfirm;
     Image[] cardFrames;
     Sprite[] authoredFrames;
+    Vector3[] authoredScales;
     public JourneyEventPanelView View { get; private set; }
 
     public void Initialize(LifeEventDirector owner, LifeJourneySession session)
@@ -41,6 +42,7 @@ public class JourneyEventPanel : MonoBehaviour
         authoredSelection = View.selection.text;
         cardFrames = new Image[View.choices.Length];
         authoredFrames = new Sprite[View.choices.Length];
+        authoredScales = new Vector3[View.choices.Length];
         for (int i = 0; i < View.choices.Length; i++)
         {
             int index = i;
@@ -48,6 +50,7 @@ public class JourneyEventPanel : MonoBehaviour
             View.choices[i].defaultArtwork = View.choices[i].artwork.sprite;
             cardFrames[i] = View.choices[i].button.targetGraphic as Image;
             if (cardFrames[i] != null) authoredFrames[i] = cardFrames[i].sprite;
+            authoredScales[i] = View.choices[i].button.transform.localScale;
         }
         View.confirm.onClick.AddListener(() => { if (director.Pending != null && director.Pending.committed) director.Continue(); else director.Confirm(); });
         if (View.leave != null) View.leave.onClick.AddListener(director.ReturnToMenu);
@@ -91,12 +94,14 @@ public class JourneyEventPanel : MonoBehaviour
             for (int i = 0; i < 3; i++)
             {
                 var card = View.choices[i]; var option = item.options[i];
+                bool routeChoice = !string.IsNullOrWhiteSpace(option.routeId);
                 card.title.text = option.traitName;
-                if (card.answer != null) card.answer.text = option.answer;
-                card.effect.text = (card.answer == null ? option.answer + "\n" : "") + HighlightNumbers(option.plannedEffect);
+                if (card.answer != null) card.answer.text = routeChoice ? "" : option.answer;
+                card.effect.text = (card.answer == null && !routeChoice ? option.answer + "\n" : "") + HighlightNumbers(option.plannedEffect);
                 var route = View.useRouteArtwork && !string.IsNullOrWhiteSpace(option.routeId) && director.Routes.Settings != null
                     ? director.Routes.Settings.Find(option.routeId) : null;
-                card.artwork.sprite = route != null ? (route.characterSprite != null ? route.characterSprite : route.cardSprite) : card.defaultArtwork;
+                card.artwork.sprite = route != null ? (route.CollectionPortrait != null ? route.CollectionPortrait : route.cardSprite)
+                    : View.IconForBenefit(option.benefit) ?? card.defaultArtwork;
                 if (card.scroll != null) { card.scroll.StopMovement(); card.scroll.verticalNormalizedPosition = 1; }
             }
             if (View.leaveCaption != null) View.leaveCaption.text = director.IsPreview ? "关闭预览" : authoredLeave;
@@ -110,12 +115,12 @@ public class JourneyEventPanel : MonoBehaviour
             var option = item.options[pending.selectedIndex];
             var route = !string.IsNullOrWhiteSpace(option.routeId) && director.Routes.Settings != null ? director.Routes.Settings.Find(option.routeId) : null;
             View.resultArtwork.gameObject.SetActive(route != null);
-            if (route != null) View.resultArtwork.sprite = route.cardSprite != null ? route.cardSprite : route.characterSprite;
+            if (route != null) View.resultArtwork.sprite = route.CollectionPortrait != null ? route.CollectionPortrait : route.cardSprite;
             View.resultText.text = "你选择了：" + option.answer + "\n\n"
                 + (string.IsNullOrWhiteSpace(option.resultText) ? "你记下了这一次选择。" : option.resultText)
                 + "\n\n经历：" + option.traitName + "\n" + option.plannedEffect
                 + "\n\n" + (director.IsPreview ? "预览不改变角色、图鉴或本次人生。" : route != null
-                    ? (director.Routes.LastCardWasNew ? "新闪卡已加入图鉴：" : "再次遇见这张闪卡：") + route.cardTitle + "\n" + route.cardQuote
+                    ? (director.Routes.LastCardWasNew ? "新闪卡已加入图鉴：" : "再次遇见这张闪卡：") + route.CollectionTitle + "\n" + route.CollectionQuote
                         + (route.usesPreviewArt ? "\n方向角色目前使用样例立绘。" : "")
                     : "本期增益已生效，成长后自然放下。");
             if (View.continueCaption != null) View.continueCaption.text = director.IsPreview ? "结束预览 · Enter" : authoredContinue;
@@ -145,6 +150,8 @@ public class JourneyEventPanel : MonoBehaviour
         {
             bool selected = director.SelectedIndex == i;
             View.choices[i].selectedOutline.enabled = selected;
+            View.choices[i].selectedOutline.effectColor = View.SelectionColor(director.Pending.snapshot.stage);
+            View.choices[i].button.transform.localScale = authoredScales[i] * (selected ? View.selectedScale : 1);
             if (View.choices[i].selectedMark != null) View.choices[i].selectedMark.SetActive(selected);
         }
         View.confirm.interactable = director.SelectedIndex >= 0;

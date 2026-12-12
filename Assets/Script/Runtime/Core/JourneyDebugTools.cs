@@ -4,7 +4,7 @@ using UnityEngine.UI;
 using TMPro;
 using Text = TMPro.TextMeshProUGUI;
 
-// Automatic in editor/development builds; settings can explicitly enable it on mobile.
+// Editor entry stays visible; packaged builds expose it through the settings toggle.
 [DisallowMultipleComponent]
 public class JourneyDebugTools : MonoBehaviour
 {
@@ -12,27 +12,34 @@ public class JourneyDebugTools : MonoBehaviour
         (LifeJourneySession.Instance != null && LifeJourneySession.Instance.GetComponent<JourneyDebugTools>() != null);
     public bool EntryVisible => entry != null && entry.gameObject.activeSelf;
 
+    // Keep existing serialized callers on the same entry-toggle behavior.
+    public static void OpenFromSettings() => ToggleEntryFromSettings();
+
     public static void ToggleEntryFromSettings()
     {
         var session = LifeJourneySession.Instance;
         if (session == null) return;
         var tools = session.GetComponent<JourneyDebugTools>();
-        // A normal mobile build creates the dormant test interface only on explicit request.
-        if (tools == null) session.gameObject.AddComponent<JourneyDebugTools>();
+        // Creation does not open the panel; explicitly show the new packaged-build entry.
+        if (tools == null)
+        {
+            tools = session.gameObject.AddComponent<JourneyDebugTools>();
+            tools.SetEntryVisible(true);
+        }
         else tools.SetEntryVisible(!tools.EntryVisible);
     }
 
     public void SetEntryVisible(bool show)
     {
+        show |= keepEntryVisible;
         if (!show) Visible = false;
         if (entry != null) entry.gameObject.SetActive(show);
     }
 
-    public bool AllSkillsUnlocked { get; private set; }
     bool? tutorialBypassOverride;
-    // Direct stage testing is playable by default; normal new games retain teaching locks.
+    // Infancy and childhood contain authored lessons, including in direct/F8 stage tests.
     public bool SkipControlTutorials => tutorialBypassOverride ??
-        ((journey != null && journey.IsTestRun) || AllSkillsUnlocked);
+        (journey != null && journey.StageIndex > (int)LifeStage.Childhood && journey.IsTestRun);
     public bool Visible
     {
         get => panel != null && panel.gameObject.activeSelf;
@@ -66,12 +73,15 @@ public class JourneyDebugTools : MonoBehaviour
     TMP_FontAsset font;
     Text currentLabel, progressLabel, statusLabel;
     Slider progressSlider;
-    Button entry, skillsButton, tutorialButton, unlockFlashcardsButton;
+    Button entry, tutorialButton, unlockFlashcardsButton, damageCheatButton, noclipButton;
+    public bool DamageCheatEnabled { get; private set; }
+    public bool InvincibleNoclipEnabled { get; private set; }
     PlayerController lastPlayer;
     Button[] stageButtons;
     int stage;
     float progress;
     bool resumeWhenClosed;
+    bool keepEntryVisible;
     RectTransform eventActions;
     int eventStage = int.MinValue;
     bool debugInvulnerable;
@@ -80,6 +90,7 @@ public class JourneyDebugTools : MonoBehaviour
     void Awake()
     {
         journey = GetComponent<LifeJourneySession>();
+        keepEntryVisible = Application.isEditor;
         font = JourneyUIFont.Regular;
         canvas = Rect("Journey Test Interface", transform);
         var layer = canvas.gameObject.AddComponent<Canvas>();
@@ -96,6 +107,7 @@ public class JourneyDebugTools : MonoBehaviour
         entryRect.anchoredPosition = new Vector2(-150, -24);
         entryRect.sizeDelta = new Vector2(130, 42);
         entry = MakeButton(entryRect, "测试 · F8", () => Visible = !Visible);
+        entry.gameObject.SetActive(keepEntryVisible);
         panel = Rect("测试台", canvas);
         Stretch(panel);
         panel.gameObject.AddComponent<Image>().color = new Color(0.025f, 0.035f, 0.045f, 0.98f);
@@ -127,15 +139,20 @@ public class JourneyDebugTools : MonoBehaviour
         if (player != null && player != lastPlayer)
         {
             lastPlayer = player;
-            player.SetDebugAllSkills(AllSkillsUnlocked);
+            player.SetDebugObstacleNoclip(InvincibleNoclipEnabled);
             if (debugInvulnerable) player.DebugInvulnerable = true;
         }
         if (!Visible) return;
+        if (noclipButton != null)
+            noclipButton.GetComponentInChildren<Text>().text = InvincibleNoclipEnabled
+                ? "无敌穿透：开启（点击关闭）" : "无敌穿透：关闭（点击开启）";
+        if (damageCheatButton != null)
+            damageCheatButton.GetComponentInChildren<Text>().text = DamageCheatEnabled
+                ? "开挂伤害：20（点击关闭）" : "开挂伤害：关闭（点击变为20）";
         currentLabel.text = "当前：" + (journey.Profile != null ? journey.Profile.title : "主界面") +
             "  ·  " + Mathf.RoundToInt(journey.Progress * 100) + "%";
         progressLabel.text = "当前关卡传送进度：" + Mathf.RoundToInt(progress * 100) + "%";
         statusLabel.text = status;
-        skillsButton.GetComponentInChildren<Text>().text = AllSkillsUnlocked ? "恢复时期技能限制（已解锁全部）" : "一键解锁全部技能（跳跃 / 冲刺等）";
         tutorialButton.GetComponentInChildren<Text>().text = SkipControlTutorials
             ? "恢复教学限制（当前已跳过教学）" : "跳过教学，恢复按键 / 按钮";
         for (int i = 0; i < stageButtons.Length; i++)
@@ -195,7 +212,6 @@ public class JourneyDebugTools : MonoBehaviour
         progressSlider.value = progress;
         progressSlider.onValueChanged.AddListener(value => progress = value);
         Button(body, "重新开始当前时期（从关卡起点）", () => EnterStage(stage));
-        skillsButton = Button(body, "一键解锁全部技能（跳跃 / 冲刺等）", () => SetAllSkillsUnlocked(!AllSkillsUnlocked));
         if (unlockFlashcardsButton == null)
         {
             var prefab = Resources.Load<GameObject>("JourneyUI/DebugTools/UnlockAllFlashcardsButton");
@@ -225,6 +241,19 @@ public class JourneyDebugTools : MonoBehaviour
             else status = "先进入童年、少年、青年或中年；幼年和老年没有 Boss。";
         });
         actions = Row(body, "辅助");
+        noclipButton = Button(body, "无敌穿透：关闭（点击开启）", () =>
+        {
+            InvincibleNoclipEnabled = !InvincibleNoclipEnabled;
+            PlayerController.Instance?.SetDebugObstacleNoclip(InvincibleNoclipEnabled);
+            status = InvincibleNoclipEnabled ? "无敌穿透已开启：免伤并穿过障碍物，地面碰撞保留。" : "无敌穿透已关闭：恢复障碍碰撞；免伤开关保持独立。";
+        });
+        noclipButton.gameObject.name = "InvincibleNoclipButton";
+        damageCheatButton = Button(actions, "开挂伤害：关闭（点击变为20）", () =>
+        {
+            DamageCheatEnabled = !DamageCheatEnabled;
+            status = DamageCheatEnabled ? "开挂伤害已开启：每次命中20点伤害。" : "开挂伤害已关闭：恢复角色原有伤害。";
+        });
+        damageCheatButton.gameObject.name = "DamageCheatButton";
         Button(actions, "切换测试免伤", () =>
         {
             var player = PlayerController.Instance;
@@ -290,15 +319,6 @@ public class JourneyDebugTools : MonoBehaviour
         Visible = false;
     }
 
-    public void SetAllSkillsUnlocked(bool unlocked)
-    {
-        if (!Available) return;
-        AllSkillsUnlocked = unlocked;
-        PlayerController.Instance?.SetDebugAllSkills(unlocked);
-        status = unlocked ? "已解锁跳跃、二段跳、冲刺和滑铲；切换时期继续生效。空格跳跃，Shift 冲刺。"
-            : "已恢复各时期原有能力限制。";
-    }
-
     public void UnlockAllFlashcards()
     {
         if (!Available) return;
@@ -334,7 +354,7 @@ public class JourneyDebugTools : MonoBehaviour
         { status = "请先开始一个时期，完成当前弹窗或过场后再预览教学。"; return; }
         if ((action == JourneyTutorialAction.Jump && player.EffectiveJumpForce <= 0)
             || (action == JourneyTutorialAction.Slide && !player.HasSlideAbility))
-        { status = "当前时期不支持这个动作；请切换时期或先开启全部技能。"; return; }
+        { status = "当前时期不支持这个动作；请切换到支持该动作的时期。"; return; }
         SetSkipControlTutorials(false);
         resumeWhenClosed = false;
         Visible = false;
@@ -349,7 +369,7 @@ public class JourneyDebugTools : MonoBehaviour
         journey.Run.tutorialUnlockMask = 0;
         journey.UI?.ControlTutorial?.CancelTutorial();
         SetSkipControlTutorials(false);
-        status = "已清空本轮四种操作的教学解锁；可用上方按钮逐项重新测试。";
+        status = "已清空本轮基本操作和童年技能的教学解锁；基本操作可逐项预览，童年技能在Boss入场后自动教学。";
     }
 
     public void ResetSkillCooldown()

@@ -1,3 +1,5 @@
+> 2026-12-09更新：旧Tools生成／验证工具、程序地形和蘑菇回忆系统已移除；F8测试工具已恢复，现行操作见《F8测试工具使用说明》。原有可编辑资产请结合当前Inspector使用，目录以《当前资源清理与动画目录说明》为准。
+
 # 通用 Boss 预制体与多形态配置
 
 所有 Boss 共用 **UniversalBoss.prefab**。每个 Boss 使用独立的 **BossDefinition 配置资源**，配置中的 `forms` 数组决定形态数量：1 个元素为单形态，2 个为双形态，3 个为三形态。不同 Boss 不需要复制脚本或制作新的 Animator Controller。
@@ -7,7 +9,7 @@
 | 内容 | 项目路径 |
 | --- | --- |
 | 通用预制体 | `Assets/Resources/Boss/UniversalBoss.prefab` |
-| 公用动画控制器 | `Assets/Animation/Boss/UniversalBoss.controller` |
+| 公用动画控制器 | `Assets/Animations/Boss/UniversalBoss.controller` |
 | 单形态示例 | `Assets/Resources/Boss/Examples/OneFormBoss.asset` |
 | 双形态示例 | `Assets/Resources/Boss/Examples/TwoFormBoss.asset` |
 | 三形态示例 | `Assets/Resources/Boss/Examples/ThreeFormBoss.asset` |
@@ -123,6 +125,8 @@ UniversalBoss
 正式关卡目前已绑定四个时期的 Campaign Boss 配置，并使用 X 攻击与击败后的退场流程。童年的大小、朝向、右边距与出现进度配置见[Boss专属关卡与过场流程](Boss专属关卡与过场流程.md)。
 
 当前攻击类型仍由 `JourneyDemonPatterns` 生成；本次支持按形态调整攻击节奏和外观，没有新增各形态的专属招式 AI。
+
+2026-12-09：童年喷水已改为近道先发、1 秒后远道再发，每道一颗；间隔在 `JourneyDemonSettings → Projectile Interval Seconds` 编辑，第一颗仍遵循形态的 `Projectile Release Normalized`。走向技能按钮直接接入 `TryAttackBoss`，童年首用技能加入操作教学，命中才扣血并启动冷却。
 
 ## 受伤与玩家攻击接入
 

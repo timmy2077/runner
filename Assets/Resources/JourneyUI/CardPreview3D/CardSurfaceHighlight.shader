@@ -7,6 +7,9 @@ Shader "LifeJourney/Card Surface Highlight"
         _Curvature ("Highlight Spread", Range(0.2, 2)) = 0.9
         _Iridescence ("Rainbow Saturation", Range(0, 1)) = 1
         _Tint ("Highlight Tint", Color) = (1, 1, 1, 1)
+        _PurpleMode ("Purple Holographic Mode", Range(0, 1)) = 0
+        _PurpleLow ("Purple Shadow", Color) = (0.47, 0.12, 0.83, 1)
+        _PurpleHigh ("Purple Gleam", Color) = (1, 0.65, 1, 1)
     }
     SubShader
     {
@@ -26,8 +29,8 @@ Shader "LifeJourney/Card Surface Highlight"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                float _Strength, _Sharpness, _Curvature, _Iridescence;
-                float4 _Tint;
+                float _Strength, _Sharpness, _Curvature, _Iridescence, _PurpleMode;
+                float4 _Tint, _PurpleLow, _PurpleHigh;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
             struct Varyings
@@ -64,7 +67,10 @@ Shader "LifeJourney/Card Surface Highlight"
                 float phase = input.uv.y * .85 + input.uv.x * .25
                     + dot(view,input.horizontalWS) * .6 + dot(view,input.verticalWS) * .2 + .08;
                 float3 spectrum = saturate(abs(frac(phase + float3(0, .666667, .333333)) * 6 - 3) - 1);
-                float3 tint = lerp(float3(1,1,1),spectrum,saturate(_Iridescence))*_Tint.rgb;
+                float purpleShift = .5 + .5 * sin(phase * 12.56637);
+                float3 purple = lerp(_PurpleLow.rgb, _PurpleHigh.rgb, purpleShift);
+                float3 rainbow = lerp(float3(1,1,1),spectrum,saturate(_Iridescence));
+                float3 tint = lerp(rainbow,purple,saturate(_PurpleMode))*_Tint.rgb;
                 float intensity = saturate(specular * _Strength * _Tint.a);
                 return half4(saturate(tint * intensity), 0);
             }

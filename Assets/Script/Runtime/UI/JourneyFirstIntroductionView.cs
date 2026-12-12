@@ -48,6 +48,7 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
     [Min(.1f)] public float seekSeconds = 2;
     public bool keyboardNavigation = true;
     [Min(.1f)] public float controlsHoldSeconds = 2.5f;
+    [Min(0)] public float resumeAfterDragSeconds = 1;
     public bool alwaysShowNavigation;
     [HideInInspector] public bool animationConfigured;
     [HideInInspector] public bool goldenNavigationConfigured;
@@ -60,6 +61,7 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
     public bool CanEnter => IsPresenting && Elapsed >= Mathf.Min(enterAt,Duration);
     Action completed;
     bool syncing, userPaused, resumeOnClick;
+    float resumeAt = float.PositiveInfinity;
     float controlsUntil;
 
     void Awake()
@@ -74,6 +76,7 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
 
     public void Play(Action onCompleted)
     {
+        resumeAt = float.PositiveInfinity;
         completed=onCompleted;IsPresenting=true;IsAutoPlaying=autoPlayOnOpen;
         userPaused=false;controlsUntil=0;
         Canvas.ForceUpdateCanvases();
@@ -83,6 +86,8 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
     void Update()
     {
         if(!IsPresenting)return;
+        if (Time.unscaledTime >= resumeAt)
+            ResumePlayback();
         if(IsAutoPlaying)
         {
             ApplyTime(Elapsed+Time.unscaledDeltaTime,true);
@@ -103,6 +108,20 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
         if(data.button!=PointerEventData.InputButton.Left || !IsPresenting)return;
         resumeOnClick=!IsAutoPlaying;PausePlayback();
     }
+
+    internal void BeginTimelineDrag()
+    {
+        resumeOnClick = false;
+        PausePlayback();
+    }
+
+    internal void EndTimelineDrag()
+    {
+        if (!IsPresenting) return;
+        horizontalScroll.StopMovement();
+        resumeAt = Time.unscaledTime + Mathf.Max(0, resumeAfterDragSeconds);
+    }
+
     public void OnPointerClick(PointerEventData data)
     {
         if(data.button==PointerEventData.InputButton.Left && resumeOnClick)ResumePlayback();
@@ -120,6 +139,7 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
 
     public void SetBrowseProgress(float progress)
     {
+        resumeAt = float.PositiveInfinity;
         IsAutoPlaying=false;userPaused=true;ShowControls();
         ApplyTime(Mathf.Clamp01(progress)*Duration,true);
     }
@@ -127,6 +147,7 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
     // Deterministic sampling for authoring/QA; hides controls to match the original movie.
     public void Sample(float seconds)
     {
+        resumeAt = float.PositiveInfinity;
         IsAutoPlaying=false;userPaused=false;controlsUntil=0;
         ApplyTime(seconds,true);RefreshControlsVisibility();
     }
@@ -173,6 +194,7 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
     public void PausePlayback()
     {
         if(!IsPresenting)return;
+        resumeAt = float.PositiveInfinity;
         IsAutoPlaying=false;userPaused=true;
         if(horizontalScroll!=null)horizontalScroll.StopMovement();
         ShowControls();RefreshControlsVisibility();
@@ -180,6 +202,7 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
     public void ResumePlayback()
     {
         if(!IsPresenting)return;
+        resumeAt = float.PositiveInfinity;
         if(Elapsed>=Duration)ApplyTime(0,true);
         IsAutoPlaying=true;userPaused=false;ShowControls();RefreshControlsVisibility();
     }
@@ -204,6 +227,7 @@ public sealed class JourneyFirstIntroductionView : MonoBehaviour, IPointerDownHa
     }
     void OnDisable()
     {
+        resumeAt = float.PositiveInfinity;
         IsPresenting=IsAutoPlaying=false;completed=null;userPaused=false;
         if(horizontalScroll!=null)horizontalScroll.StopMovement();
     }

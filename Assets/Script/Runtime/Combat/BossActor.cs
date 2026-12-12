@@ -72,6 +72,7 @@ public sealed class BossActor : MonoBehaviour
     public bool TakeDamage(int amount)
     {
         if (!CanTakeDamage || !health.TakeDamage(amount)) return false;
+        presentation.FlashHit();
         if (health.IsTransforming)
         {
             hurtRemaining = 0;
@@ -81,7 +82,7 @@ public sealed class BossActor : MonoBehaviour
         else if (health.IsDefeated)
         {
             hurtRemaining = 0;
-            presentation.Play(BossAnimationState.Death);
+            presentation.FreezeDefeatedPose();
         }
         else if (CurrentForm.animations != null && CurrentForm.animations.hurt != null)
         {

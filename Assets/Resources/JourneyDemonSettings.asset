@@ -18,6 +18,8 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 98b7a6cdc154d984184c1041c830a2e0, type: 3}
     boss: {fileID: 11400000, guid: aea4e809dd92431499ea04eac4f9fa79, type: 2}
     projectileSprite: {fileID: 21300000, guid: e09cef311f1c431dbb31bffb52ae6abf, type: 3}
+    projectileIntervalSeconds: 1
+    skillTelegraphPrefab: {fileID: 114, guid: c3807e3cb6024265ab4b3b6f0a67bfc2, type: 3}
     tint: {r: 1, g: 1, b: 1, a: 1}
     startProgress: 0.72
     arenaEndProgress: 0.94
@@ -28,7 +30,7 @@ MonoBehaviour:
     activeSeconds: 1.6
     recoverySeconds: 3
     secondPhaseRecovery: 2
-    introduction: "\u5148\u770B\u53F9\u53F7\u6240\u5728\u7684\u8DD1\u9053\u3002\u6C34\u5F39\u53EF\u4EE5\u8DF3\u8FC7\uFF0C\u4E5F\u53EF\u4EE5\u6362\u9053\u907F\u5F00\u3002"
+    introduction: "\u8fd1\u9053\u5148\u53d1\u5c04\u6c34\u5f39\uff0c1\u79d2\u540e\u8fdc\u9053\u518d\u53d1\u5c04\u3002\u8df3\u8dc3\u6216\u770b\u51c6\u65f6\u673a\u6362\u9053\u8eb2\u907f\uff1b\u7a81\u88ad\u65f6\u7559\u610f\u9884\u8b66\u5e76\u6362\u9053\u3002"
     resolution: "\u4F60\u6218\u80DC\u4E86\u9ED1\u5F71\u602A\uFF0C\u53EF\u4EE5\u7EE7\u7EED\u5411\u524D\u4E86\u3002"
     viewportMinX: 0.73
     viewportMaxX: 0.88
@@ -41,6 +43,10 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 0ec8a9d89e5a01a498fc4ef5219bdc11, type: 3}
     boss: {fileID: 11400000, guid: 493974180abbaa848ba1161a2517eb52, type: 2}
     projectileSprite: {fileID: 21300000, guid: e09cef311f1c431dbb31bffb52ae6abf, type: 3}
+    projectileIntervalSeconds: 1
+    skillTelegraphPrefab: {fileID: 114, guid: c3807e3cb6024265ab4b3b6f0a67bfc2, type: 3}
+    skillVisualOffsetY: 0.35
+    shadowWidthMultiplier: 2
     tint: {r: 1, g: 1, b: 1, a: 1}
     startProgress: 0.72
     arenaEndProgress: 0.94
@@ -56,11 +62,16 @@ MonoBehaviour:
     viewportMinX: 0.73
     viewportMaxX: 0.88
     horizontalSway: 0.6
+    anchorToRightEdge: 1
+    rightEdgeInset: 0.05
+    verticalOffset: 3
   - demon: 3
     title: "\u8DEF\u724C\u5DE8\u4EBA"
     sprite: {fileID: 21300000, guid: 1f8fa6ca77f7f9147bbb05b82c2848c8, type: 3}
     boss: {fileID: 11400000, guid: 034833ac46846cd4ea9d46a4fb733eba, type: 2}
     projectileSprite: {fileID: 21300000, guid: e09cef311f1c431dbb31bffb52ae6abf, type: 3}
+    projectileIntervalSeconds: 1
+    skillTelegraphPrefab: {fileID: 114, guid: c3807e3cb6024265ab4b3b6f0a67bfc2, type: 3}
     tint: {r: 1, g: 1, b: 1, a: 1}
     startProgress: 0.72
     arenaEndProgress: 0.94
@@ -75,12 +86,17 @@ MonoBehaviour:
     resolution: "\u4F60\u6218\u80DC\u4E86\u8DEF\u724C\u5DE8\u4EBA\uFF0C\u53EF\u4EE5\u7EE7\u7EED\u5411\u524D\u4E86\u3002"
     viewportMinX: 0.73
     viewportMaxX: 0.88
-    horizontalSway: 0.6
+    horizontalSway: 0
+    anchorToRightEdge: 1
+    rightEdgeInset: 0.04
+    playerViewportX: 0.3
   - demon: 4
     title: "\u65F6\u95F4\u65CB\u98CE"
     sprite: {fileID: 21300000, guid: c949e9e43280a4040aed7053ecbe8a52, type: 3}
     boss: {fileID: 11400000, guid: f6874036c29a4fb4c8047fa5cefd1b5d, type: 2}
     projectileSprite: {fileID: 21300000, guid: e09cef311f1c431dbb31bffb52ae6abf, type: 3}
+    projectileIntervalSeconds: 1
+    skillTelegraphPrefab: {fileID: 114, guid: c3807e3cb6024265ab4b3b6f0a67bfc2, type: 3}
     tint: {r: 1, g: 1, b: 1, a: 1}
     startProgress: 0.72
     arenaEndProgress: 0.94
@@ -95,4 +111,7 @@ MonoBehaviour:
     resolution: "\u4F60\u6218\u80DC\u4E86\u65F6\u95F4\u65CB\u98CE\uFF0C\u53EF\u4EE5\u7EE7\u7EED\u5411\u524D\u4E86\u3002"
     viewportMinX: 0.73
     viewportMaxX: 0.88
-    horizontalSway: 0.6
+    horizontalSway: 0
+    anchorToRightEdge: 1
+    rightEdgeInset: 0.05
+    verticalSway: 0

@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99fa66f121714cbf8e591ae0c88fbded, type: 3}
+  m_Name: PlayerSkills
+  m_EditorClassIdentifier: 
+  skills:
+  - routeId: C_explorer
+    stage: 1
+    frames:
+    - {fileID: 21300000, guid: f8dd8144003b573d84a2e999406082d2, type: 3}
+    - {fileID: 21300000, guid: 3bc75629b88856c9956b52487dbdec53, type: 3}
+    - {fileID: 21300000, guid: 804c57d94c755f3396cc23a38e12a13e, type: 3}
+    - {fileID: 21300000, guid: 2b3b58fa2f4a5a2c87b50eca319bbdd5, type: 3}
+    - {fileID: 21300000, guid: 66f2353df50d53819555e049270a06fd, type: 3}
+    frameSeconds: 0.1
+    releaseFrame: 2
+    flight: 0
+    projectile: {fileID: 21300000, guid: b0c2b9646f7d44d5b5de9ae9b74a8ee5, type: 3}
+    flightSeconds: 0.4
+    projectileHeight: 0.5
+    arcHeight: 0
+    handAnchor: {x: 0.78, y: 0.6}
+    dropHeight: 4
+    spinDegrees: 0
+  - routeId: T_literature
+    stage: 2
+    frames:
+    - {fileID: 21300000, guid: 36f5bc8793f751d5b7f1c31b557c55c7, type: 3}
+    - {fileID: 21300000, guid: 4400370f43df54d8ad06ed4897c10033, type: 3}
+    - {fileID: 21300000, guid: 57c0919cddb85d4f9ab00c4a2350e818, type: 3}
+    - {fileID: 21300000, guid: a4c5b892602659bb92165d50ca7294a4, type: 3}
+    - {fileID: 21300000, guid: d88950d3ef435addacd4f5be04aee0f9, type: 3}
+    frameSeconds: 0.1
+    releaseFrame: 2
+    flight: 1
+    projectile: {fileID: 21300000, guid: f33b8124aac54be382b90651a5bfa834, type: 3}
+    flightSeconds: 0.65
+    projectileHeight: 0.8
+    arcHeight: 2
+    handAnchor: {x: 0.78, y: 0.6}
+    dropHeight: 4
+    spinDegrees: 540
+  - routeId: Y_doctor
+    stage: 3
+    frames:
+    - {fileID: 21300000, guid: 57e8a4854cfa5d4ca3ffdb4872d27444, type: 3}
+    - {fileID: 21300000, guid: f03ab5868b915170a035b49cf0504d64, type: 3}
+    - {fileID: 21300000, guid: ad95f54cf0c45762bd583ff469742f07, type: 3}
+    - {fileID: 21300000, guid: 6534f140eb055914901ad52b391b60bf, type: 3}
+    - {fileID: 21300000, guid: 12ade97fc4315f86b97fa0bc6275f29a, type: 3}
+    frameSeconds: 0.1
+    releaseFrame: 2
+    flight: 2
+    projectile: {fileID: 21300000, guid: de08127a1dce4d70ae28d140776b5e93, type: 3}
+    flightSeconds: 0.6
+    projectileHeight: 1.2
+    arcHeight: 0
+    handAnchor: {x: 0.78, y: 0.6}
+    dropHeight: 4
+    spinDegrees: 0
+  - routeId: M_professional
+    stage: 4
+    frames:
+    - {fileID: 21300000, guid: 665f1bfe6cca51babf17dbbc5fa4bd53, type: 3}
+    - {fileID: 21300000, guid: 00433577c1d25ca5a11b1ca6c7f50de5, type: 3}
+    - {fileID: 21300000, guid: 9bfba0eba98e51e897cb9db2765f3a78, type: 3}
+    - {fileID: 21300000, guid: 69276a8f0adc5756bf5a5eb3a0d240ab, type: 3}
+    - {fileID: 21300000, guid: 2cf65b32cf7e599c9763648393c809d5, type: 3}
+    frameSeconds: 0.1
+    releaseFrame: 2
+    flight: 1
+    projectile: {fileID: 21300000, guid: 4e867246e5084ce582aff4c984412ba9, type: 3}
+    flightSeconds: 0.65
+    projectileHeight: 0.7
+    arcHeight: 2
+    handAnchor: {x: 0.78, y: 0.6}
+    dropHeight: 4
+    spinDegrees: 540

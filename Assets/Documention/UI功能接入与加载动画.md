@@ -1,3 +1,5 @@
+> 2026-12-09更新：旧Tools生成／验证工具、程序地形和蘑菇回忆系统已移除；F8测试工具已恢复，现行操作见《F8测试工具使用说明》。原有可编辑资产请结合当前Inspector使用，目录以《当前资源清理与动画目录说明》为准。
+
 # UI 功能接入与加载动画
 
 更新：2026-12-02。本说明记录实际游戏接入情况；较早文档中的“仅展示、尚未绑定”说明以此处为准。
@@ -44,7 +46,7 @@ Inspector 可编辑：`Characters` 引用顺序、`Step Seconds`（默认 0.2）
 | CollectionBook | 正式图鉴。开书动画、人物／Boss 页签、选中彩色与未选中单色图标、人物六时期翻页、Boss 展示、锁定提示、卡片详情和返回。修复资源目录失效引用。 |
 | CardSlot | 图鉴缩略卡和详情卡的可编辑分层外观；图鉴控制器注入时期皮肤、人物和解锁信息，单独拖到场景不会自行生成业务。 |
 | StatCard | 三选一的卡片模板；EventChoicePanel 为三个实例分别绑定数据与选择动作，单独拖入场景不会自行触发事件。 |
-| FlashcardCollection / FlashcardListItem | 保留的旧列表图鉴及列表项，控制器兼容逻辑仍在；正式入口使用 CollectionBook，不同时创建两套图鉴。 |
+| FlashcardCollection / FlashcardListItem | 旧列表图鉴及列表项已删除；正式入口继续使用CollectionBook。 |
 | LoadingPanel | 六个人物轮播、2 秒展示和连续推进的进度条，详见上节。 |
 
 ## 设置与音频配置
@@ -99,3 +101,11 @@ Inspector 可编辑：`Characters` 引用顺序、`Step Seconds`（默认 0.2）
 安装预制体前逐一比较源文件哈希；校验期间用户另改的文件不覆盖。资源 GUID 保留，新增脚本有独立 meta。验证输出与安装前备份保存在 `outputs/ui-functions`，不作为运行资源。
 
 本次验证结果：四次真实切场景展示均约 2.001 秒；UI FUNCTION VALIDATION PASSED，覆盖实际下一阶段按钮；125 个自有脚本索引／GUID 审核通过，原有 45 个脚本 GUID 保留。新增弹窗已离屏渲染检查，正文与返回按钮可见，手工制作的加载／时期美术 RectTransform 在运行前后保持一致。
+
+## 删除旧UI后的加载清理（2026-12-09）
+
+- `EndingPanel`、`ChoiceHistoryPanel`已删除，JourneyUI不再要求加载这两个旧预制体。当前结局继续复用StageIntroduction显示endingTitle/endingText。
+- 移除已删除人生抉择历史页的打开、翻页和返回回调；现有抉择选择流程及运行中的选择数据保留。
+- JourneyUIPrefabs.asset清除这两个面板的失效screens项，flashcardItem清空已删除FlashcardListItem引用。正式图鉴CollectionBook保持原入口。
+- 保留旧枚举数值作为占位，防止存活预制体的screen/action序列化编号错位。其他必需界面缺失仍会明确报错，不把所有加载错误静默忽略。
+- 未恢复删除的资源，未重建或重排用户修改的UI预制体。脚本编译与静态引用检查，未启动Unity游戏测试。旧Console记录需要Clear；重新进入运行后观察新日志。

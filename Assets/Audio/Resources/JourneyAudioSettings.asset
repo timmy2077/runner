@@ -435,16 +435,6 @@ MonoBehaviour:
     minimumInterval: 0.08
     maximumVoices: 2
     loop: 0
-  - key: Memory_Pickup
-    label: "拾取记忆碎片"
-    clip: {fileID: 8300000, guid: cf3891afdf24456bae9c97fe9679151e, type: 3}
-    enabled: 1
-    domain: 1
-    volume: 0.46
-    pitch: 1
-    minimumInterval: 0.08
-    maximumVoices: 2
-    loop: 0
   - key: Skill_Unlock
     label: "能力解锁"
     clip: {fileID: 8300000, guid: bb66fb04799144d78e7e7ee103f5ca87, type: 3}

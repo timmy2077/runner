@@ -76,13 +76,6 @@ public class JourneyFlashcardPanel : MonoBehaviour
         if (View.book != null)
         {
             if (!View.book.HasBindings) return;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (View.book.unlockAllStageBaseCardsForTesting)
-                foreach (var card in View.book.baseCards ?? new JourneyCollectionBookView.BaseCard[0])
-                    if (card != null) JourneyFlashcardCollection.Unlock("stage_" + (int)card.stage);
-            if (View.book.unlockInfancyCardForTesting)
-                JourneyFlashcardCollection.Unlock("stage_0");
-#endif
             SelectBookTab(0);
             return;
         }
@@ -107,7 +100,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
             items[i].lockedBadge.SetActive(!unlocked);
         }
         for (int i = entries.Count; i < items.Count; i++) items[i].gameObject.SetActive(false);
-        View.collectionCount.text = "已收集 " + count + " / " + entries.Count + "  ·  童年、少年、青年、中年的第二次抉择获得";
+        View.collectionCount.text = "已收集 " + count + " / " + entries.Count + "  ·  童年到中年进入 Boss 关卡时选择走向获得";
         if (selected == null || !entries.Contains(selected)) selected = entries.Count > 0 ? entries[0] : null;
         ShowDetail(selected);
     }
@@ -140,7 +133,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
         View.lockedArtwork.sprite = routes.Settings != null && routes.Settings.lockedSilhouette != null ? routes.Settings.lockedSilhouette : art;
         View.artwork.gameObject.SetActive(unlocked && View.artwork.sprite != null);
         View.lockedArtwork.gameObject.SetActive(!unlocked && View.lockedArtwork.sprite != null);
-        View.description.text = unlocked ? route.description + "\n" + route.CollectionQuote : "在这一时期的第二次抉择中，遇见另一种可能。";
+        View.description.text = unlocked ? route.description + "\n" + route.CollectionQuote : "进入这一时期的 Boss 关卡时选择走向，遇见另一种可能。";
         View.descriptionScroll.StopMovement();
         View.descriptionScroll.verticalNormalizedPosition = 1;
     }
@@ -180,11 +173,22 @@ public class JourneyFlashcardPanel : MonoBehaviour
             {
                 var profile = campaign.stages[(int)groupStage];
                 var demon = campaign.demonSettings != null ? campaign.demonSettings.Find(profile.demon) : null;
-                if (demon != null)
-                    data.Add(new BookEntry { title = demon.title, stage = groupStage, portrait = demon.sprite,
-                        description = demon.introduction + "\n\n" + demon.resolution, quote = demon.resolution, tint = demon.tint,
-                        hint = "走过" + BookStageTitle(groupStage) + "的 Boss 挑战后，收录这段相遇。",
+                foreach (var slot in group.slots)
+                {
+                    var card = Array.Find(View.book.bossCards ?? new JourneyCollectionBookView.BossCard[0],
+                        item => item != null && item.stage == groupStage && item.formIndex == slot.bossFormIndex);
+                    if (demon == null) continue;
+                    var artwork = card != null ? card.artwork : null;
+                    var form = demon.boss != null && demon.boss.forms != null && slot.bossFormIndex < demon.boss.forms.Length
+                        ? demon.boss.forms[slot.bossFormIndex] : null;
+                    data.Add(new BookEntry {
+                        title = artwork != null && artwork.cardTitle != null ? artwork.cardTitle.text : form != null ? form.title : demon.title,
+                        stage = groupStage, portrait = form != null ? form.sprite : demon.sprite, artwork = artwork,
+                        description = card != null ? card.description : demon.introduction,
+                        quote = artwork != null && artwork.quote != null ? artwork.quote.text : demon.introduction,
+                        hint = "战胜" + demon.title + "后，收录它的所有形态。",
                         unlocked = JourneyFlashcardCollection.Data.Contains("boss_" + (int)groupStage) });
+                }
             }
             else
             {
@@ -198,7 +202,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
                         data.Add(new BookEntry { title = route.CollectionTitle, stage = route.stage, portrait = route.CollectionPortrait,
                             artwork = route.collectionCard,
                             description = route.description + "\n\n" + route.CollectionQuote, quote = route.CollectionQuote,
-                            hint = "在" + BookStageTitle(groupStage) + "第二次抉择中选择“" + route.title + "”后收录。",
+                            hint = "进入" + BookStageTitle(groupStage) + " Boss 关卡时选择“" + route.title + "”走向后收录。",
                             unlocked = JourneyFlashcardCollection.Data.Contains(route.routeId) });
             }
             for (int i = 0; i < group.slots.Length; i++)
@@ -253,13 +257,16 @@ public class JourneyFlashcardPanel : MonoBehaviour
         book.previous.interactable = bookPage > 0; book.next.interactable = bookPage < pageCount - 1;
         int total = 0, count = 0;
         foreach (var group in book.groups)
-            if (group.boss == (bookTab == 1) && (bookTab != 0 || book.characterStagePages || (int)group.stage == bookPage))
+            if (group.boss == (bookTab == 1) && (group.boss ? group.page == bookPage : book.characterStagePages || (int)group.stage == bookPage))
                 foreach (var slot in group.slots)
                     if (bookEntries.TryGetValue(slot, out var entry)) { total++; if (entry.unlocked) count++; }
         if (book.collectionCount != null)
+        {
+            book.collectionCount.gameObject.SetActive(bookTab == 0 || book.showBossCollectionCount);
             book.collectionCount.text = string.Format(string.IsNullOrEmpty(book.collectionCountFormat)
                 ? "{0}   本页已收录 {2} / {3}" : book.collectionCountFormat,
                 bookTab == 0 ? "人物图鉴" : "Boss 图鉴", bookPage + 1, count, total);
+        }
     }
 
     void ShowBookDetail(JourneyCollectionBookView.Slot slot)
@@ -300,6 +307,7 @@ public class JourneyFlashcardPanel : MonoBehaviour
             view.applySkinOnEnable = false;
             if (view.itemIcon != null) { view.itemIcon.sprite = null; view.itemIcon.enabled = false; }
             if (view.itemName != null) view.itemName.text = "无";
+            view.SetWithoutWeapon(true);
         }
         if (view.cardTitle != null) view.cardTitle.text = entry.title;
         if (view.stage != null) view.stage.text = BookStageTitle(entry.stage);

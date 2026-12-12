@@ -62,7 +62,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4206947096326083878, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_text
-      value: "\u6273\u624B"
+      value: "\u6273\u624b"
       objectReference: {fileID: 0}
     - target: {fileID: 4206947096326083878, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_fontAsset
@@ -78,7 +78,7 @@ PrefabInstance:
       objectReference: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
     - target: {fileID: 5283732698618122169, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_text
-      value: "\u5DE5\u4EBA"
+      value: "\u5de5\u4eba"
       objectReference: {fileID: 0}
     - target: {fileID: 5283732698618122169, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_fontAsset
@@ -186,7 +186,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6176069165989680474, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_text
-      value: "\u7528\u53CC\u624B\uFF0C\u6491\u8D77\u5E73\u51E1\u7684\u65E5\u5E38\u3002"
+      value: "\u7528\u53cc\u624b\uff0c\u6491\u8d77\u5e73\u51e1\u7684\u65e5\u5e38\u3002"
       objectReference: {fileID: 0}
     - target: {fileID: 6176069165989680474, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_fontAsset
@@ -194,11 +194,11 @@ PrefabInstance:
       objectReference: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
     - target: {fileID: 6176069165989680474, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_fontSizeMax
-      value: 7
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 6176069165989680474, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_fontSizeMin
-      value: 2.5
+      value: 5.5
       objectReference: {fileID: 0}
     - target: {fileID: 6176069165989680474, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_sharedMaterial
@@ -206,7 +206,7 @@ PrefabInstance:
       objectReference: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
     - target: {fileID: 6176069165989680474, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_enableAutoSizing
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7039682334365437542, guid: 67e6e12dc46d3b44ebb7eb09a1d475cb, type: 3}
       propertyPath: m_Sprite

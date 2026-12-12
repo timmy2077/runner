@@ -57,6 +57,36 @@ public sealed class JourneyEventPanelView : MonoBehaviour
     public bool useSettingsAppearance;
     [Header("时期卡框（仅顶部配色不同）")]
     public Sprite childhoodFrame, adolescenceFrame, youngAdultFrame, middleAgeFrame;
+    [Header("抉择图标与选中反馈")]
+    public Sprite protectionIcon, observationIcon, recoveryIcon;
+    [Min(1)] public float selectedScale = 1.05f;
+    public Color childhoodSelection = new Color32(212, 181, 54, 255);
+    public Color adolescenceSelection = new Color32(50, 100, 160, 255);
+    public Color youngAdultSelection = new Color32(64, 96, 64, 255);
+    public Color middleAgeSelection = new Color32(120, 64, 40, 255);
+
+    public Sprite IconForBenefit(LifeBenefit benefit)
+    {
+        switch (benefit)
+        {
+            case LifeBenefit.Protection: return protectionIcon;
+            case LifeBenefit.EarlierWarning: return observationIcon;
+            case LifeBenefit.RecoveryGrace: return recoveryIcon;
+            default: return null;
+        }
+    }
+
+    public Color SelectionColor(LifeStage stage)
+    {
+        switch (stage)
+        {
+            case LifeStage.Childhood: return childhoodSelection;
+            case LifeStage.Adolescence: return adolescenceSelection;
+            case LifeStage.YoungAdult: return youngAdultSelection;
+            case LifeStage.MiddleAge: return middleAgeSelection;
+            default: return numberColor;
+        }
+    }
 
     public Sprite FrameForStage(LifeStage stage)
     {

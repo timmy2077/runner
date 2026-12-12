@@ -1,3 +1,5 @@
+> 2026-12-09更新：旧Tools生成／验证工具、程序地形和蘑菇回忆系统已移除；F8测试工具已恢复，现行操作见《F8测试工具使用说明》。原有可编辑资产请结合当前Inspector使用，目录以《当前资源清理与动画目录说明》为准。
+
 # Boss 动画目录使用指引
 
 Boss 逐帧素材统一放在 `Assets/Sprite/Boss动画/`，按时期、Boss、形态和动作分类。每个动作目录保留原 PNG、AnimationClip 和旧 AnimatorController，文件名不改；图片、动画与 metadata 字节不改，GUID 保持不变。
@@ -14,9 +16,9 @@ Boss 逐帧素材统一放在 `Assets/Sprite/Boss动画/`，按时期、Boss、�
 1. Project 进入 `Assets/Sprite/Boss动画`，展开相应时期、形态和动作。
 2. `.png` 是帧图，`.anim` 是动画片段；在 Animation 窗口打开片段可直接调帧顺序与时间。
 3. 正式关卡使用 `Assets/Resources/Boss/Campaign` 中的 BossDefinition，修改对应 Forms → Animations 插槽即可换动作。无需重新生成 Boss 预制体。
-4. 通用控制器仍在 `Assets/Animation/Boss/UniversalBoss.controller`。动作目录保留的旧控制器用于原资源预览，不替换正式公用控制器。
-5. 黑影怪扑袭的原片段仍保留原绑定路径；正式战斗用的重绑定版本仍在 `Assets/Animation/Boss/Campaign/GhostPounceCombat.anim`，不要互换。
-6. 中旋风目前只有静态外观 `Assets/Art/Boss/MediumWhirlwind.png`，没有独立动画序列，因此未编造新的中旋风动画目录。
+4. 通用控制器仍在 `Assets/Animations/Boss/UniversalBoss.controller`。动作目录保留的旧控制器用于原资源预览，不替换正式公用控制器。
+5. 黑影怪扑袭的原片段仍保留原绑定路径；正式战斗用的重绑定版本仍在 `Assets/Animations/Boss/Campaign/GhostPounceCombat.anim`，不要互换。
+6. 中旋风循环位于 `中年期/时间旋风/中旋风/待机/idle.anim`。中旋风本体和大旋风技能召唤的中旋风共用该片段。原静态图 `Assets/Art/Boss/MediumWhirlwind.png` 用作中旋风血条头像。
 
 ## 旧目录对照
 

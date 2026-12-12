@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public enum LifeChoiceKind { StageBenefit, Direction, DemonBenefit }
+public enum LifeEventTiming { Default, OrdinaryProgress, Distance, BossEntry, SceneTrigger }
 public enum LifeBenefit { None, Protection, EarlierWarning, RecoveryGrace }
 
 [Serializable]
@@ -28,8 +29,13 @@ public class LifeEventDefinition
     public string eventId;
     public LifeStage stage;
     public LifeChoiceKind kind;
-    // Kept for existing serialized assets; current milestones are fixed by kind.
-    [HideInInspector] public float triggerProgress = 0.5f;
+    [Tooltip("默认沿用原流程；也可按路程比例、距离、Boss入口或场景触发区自由配置。")]
+    public LifeEventTiming timing;
+    [Range(0, 1)] public float triggerProgress = 0.5f;
+    [Min(0), Tooltip("从本期起点向前的世界单位距离，不是 Transform 的世界 X 坐标。")]
+    public float triggerDistance;
+    public LifeEventTiming EffectiveTiming => timing != LifeEventTiming.Default ? timing
+        : kind == LifeChoiceKind.Direction ? LifeEventTiming.BossEntry : LifeEventTiming.OrdinaryProgress;
     public string title;
     [TextArea(2, 6)] public string prompt;
     public LifeEventOption[] options = new LifeEventOption[3];
@@ -58,7 +64,7 @@ public class LifeEventSettings : ScriptableObject
     [Header("全部事件：ID 区分大小写，发布后保持稳定")]
     public LifeEventDefinition[] events = new LifeEventDefinition[0];
     public const float ChoiceProgress = 0.5f;
-    [Tooltip("开启：总进度50%触发一次抉择，进入Boss片段立即触发走向，不等待落地。关闭仅供手动触发调试。")]
+    [Tooltip("开启：按每个事件的出现时机触发；场景触发区模式仍等待进入范围。关闭：全部改由场景触发区触发。")]
     public bool scheduleByProgress = true;
     [Header("UI 预制体（双击资源可编辑界面）")]
     public JourneyEventPanelView panelPrefab;
@@ -75,25 +81,43 @@ public class LifeEventSettings : ScriptableObject
 
     public static LifeEventSettings Load() => Resources.Load<LifeEventSettings>("LifeEventSettings");
 
-    public static bool IsDue(LifeEventDefinition item, float progress, bool enteredBossArena)
-        => item != null && (item.kind == LifeChoiceKind.StageBenefit ? progress >= ChoiceProgress
-            : item.kind == LifeChoiceKind.Direction && enteredBossArena);
+    public static bool IsDue(LifeEventDefinition item, float ordinaryRunProgress, bool enteredBossArena, float travelledDistance = 0)
+    {
+        if (item == null || (item.kind != LifeChoiceKind.StageBenefit && item.kind != LifeChoiceKind.Direction)) return false;
+        switch (item.EffectiveTiming)
+        {
+            case LifeEventTiming.OrdinaryProgress: return ordinaryRunProgress >= Mathf.Clamp01(item.triggerProgress);
+            case LifeEventTiming.Distance: return travelledDistance >= Mathf.Max(0, item.triggerDistance);
+            case LifeEventTiming.BossEntry: return enteredBossArena;
+            default: return false;
+        }
+    }
 
-    // Shared by automatic play and validation. Serialized legacy progress values
-    // and deprecated third events cannot move or add a milestone.
     public static LifeEventDefinition NextScheduled(LifeEventDefinition[] events, int stage,
-        LifeEventState history, float progress, bool enteredBossArena)
+        LifeEventState history, float ordinaryRunProgress, bool enteredBossArena, float travelledDistance = 0)
     {
         if (stage < 1 || stage > 4 || history == null || history.pending != null) return null;
         LifeEventDefinition direction = null;
         foreach (var item in events ?? new LifeEventDefinition[0])
         {
             if (item == null || (int)item.stage != stage || history.HasChoice(item.eventId)
-                || !IsDue(item, progress, enteredBossArena)) continue;
+                || !IsDue(item, ordinaryRunProgress, enteredBossArena, travelledDistance)) continue;
             if (item.kind == LifeChoiceKind.StageBenefit) return item;
             direction = item;
         }
         return direction;
+    }
+
+    public static float ReservedProgress(LifeEventDefinition item, float ordinaryDistance, float totalDistance, float bossProgress)
+    {
+        if (item == null) return -1;
+        switch (item.EffectiveTiming)
+        {
+            case LifeEventTiming.OrdinaryProgress: return ordinaryDistance / Mathf.Max(.01f, totalDistance) * Mathf.Clamp01(item.triggerProgress);
+            case LifeEventTiming.Distance: return item.triggerDistance / Mathf.Max(.01f, totalDistance);
+            case LifeEventTiming.BossEntry: return bossProgress;
+            default: return -1;
+        }
     }
 
     public LifeEventDefinition Find(string id)
@@ -121,6 +145,10 @@ public class LifeEventSettings : ScriptableObject
             string error;
             if (item == null) { errors.Add("事件库存在空元素。"); continue; }
             if (!item.IsValid(out error)) errors.Add(error);
+            if (!Enum.IsDefined(typeof(LifeEventTiming), item.timing) || float.IsNaN(item.triggerProgress)
+                || float.IsInfinity(item.triggerProgress) || item.triggerProgress < 0 || item.triggerProgress > 1
+                || float.IsNaN(item.triggerDistance) || float.IsInfinity(item.triggerDistance) || item.triggerDistance < 0)
+                errors.Add("出现时机数值无效：" + item.eventId);
             if (!eventIds.Add(item.eventId ?? "")) errors.Add("事件 ID 重复：" + item.eventId);
             foreach (var option in item.options ?? new LifeEventOption[0])
                 if (option != null && !optionIds.Add(option.optionId ?? ""))

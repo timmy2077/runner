@@ -64,7 +64,9 @@ public class JourneyLaneHazard : MonoBehaviour
             if (box.isTrigger != killOnTouch) box.isTrigger = killOnTouch;
             if (playerBox == null || !playerBox.enabled || !playerBox.gameObject.activeInHierarchy
                 || !box.enabled || !box.gameObject.activeInHierarchy) continue;
-            bool ignore = !killOnTouch && !AffectsLane(player.LaneIndex);
+            var strollerTrack = box.GetComponentInParent<JourneyStrollerTrack>();
+            bool ignore = player.DebugObstacleNoclip || (!killOnTouch && (!AffectsLane(player.LaneIndex)
+                || (strollerTrack != null && strollerTrack.IgnoresCollisionWith(player))));
             if (Physics2D.GetIgnoreCollision(box, playerBox) != ignore) Physics2D.IgnoreCollision(box, playerBox, ignore);
         }
     }

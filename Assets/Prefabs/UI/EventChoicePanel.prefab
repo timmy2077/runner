@@ -627,6 +627,10 @@ MonoBehaviour:
   resultLeaveCaption: {fileID: 0}
   numberColor: {r: 0.157, g: 0.482, b: 0.169, a: 1}
   useRouteArtwork: 1
+  protectionIcon: {fileID: 21300000, guid: 4d10233d96874f489aa5ac0675a041ba, type: 3}
+  observationIcon: {fileID: 21300000, guid: 8a4ef2ca497f4761a70ffe1f1e0fb7b1, type: 3}
+  recoveryIcon: {fileID: 21300000, guid: 60ddef15638644e78933fd58dc0b8b62, type: 3}
+  selectedScale: 1.05
   useSettingsAppearance: 0
   childhoodFrame: {fileID: 21300000, guid: 2a549cbe138943b0a822da24c5d755ca, type: 3}
   adolescenceFrame: {fileID: 21300000, guid: e8ad162ad27c49029f8792bc2b4830f1, type: 3}
@@ -716,7 +720,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.035, g: 0.045, b: 0.08, a: 0.86}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.75}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1042,7 +1046,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u786E\u5B9A\u9009\u62E9"
+  m_text: "\u7ee7\u7eed"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
   m_sharedMaterial: {fileID: 4702775875570421858, guid: 27540fc841ba8f649a2a5af016eb7347, type: 2}
@@ -1158,12 +1162,12 @@ GameObject:
   - component: {fileID: 4018950682186161361}
   - component: {fileID: 9215823494766325486}
   m_Layer: 0
-  m_Name: BackgroundHalftone
+  m_Name: BackgroundOverlay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2060612648014722395
 RectTransform:
   m_ObjectHideFlags: 0

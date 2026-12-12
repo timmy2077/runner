@@ -142,7 +142,7 @@ BoxCollider2D:
   m_GameObject: {fileID: 1477007168622517501}
   m_Enabled: 1
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: fe5b7f56c91352d4db0fb0ea2c4c5b35, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0

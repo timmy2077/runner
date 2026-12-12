@@ -15,158 +15,159 @@ MonoBehaviour:
   routes:
   - routeId: C_explorer
     stage: 1
-    title: "探索自然"
-    description: "童年的选择：探索自然"
-    cardTitle: "小小探索家"
-    cardQuote: "想把每一片叶子认清。"
+    title: "\u9752\u86d9\u5c0f\u5b50"
+    description: "\u6b66\u5668\uff1a\u9752\u86d9\u6c34\u67aa\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+    cardTitle: "\u9752\u86d9\u5c0f\u5b50"
+    cardQuote: "\u8e66\u8e66\u8df3\u8df3\uff0c\u5feb\u4e50\u957f\u5927\u3002"
     cardSprite: {fileID: 0}
     collectionCard: {fileID: 336352035160964350, guid: 4ea48ecf2179c6846b090b54d4fe12c6, type: 3}
-    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
-    characterAnimator: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: fafa20a580924b2ea22a9c126ac8aede, type: 3}
+    characterAnimator: {fileID: 9100000, guid: 8c0440b224664cf19dfbcf907d7f4e27, type: 2}
     characterVisualPrefab: {fileID: 0}
-    usesPreviewArt: 1
+    usesPreviewArt: 0
     accent: {r: 0.45, g: 0.72, b: 0.45, a: 1}
   - routeId: C_artist
     stage: 1
-    title: "学习绘画"
-    description: "童年的选择：学习绘画"
-    cardTitle: "画出想象"
-    cardQuote: "把脑海里的世界画给你看。"
+    title: "\u5c0f\u5b66\u751f"
+    description: "\u6b66\u5668\uff1a\u7eb8\u98de\u673a\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+    cardTitle: "\u5c0f\u5b66\u751f"
+    cardQuote: "\u628a\u5c0f\u5c0f\u5fc3\u613f\u6298\u8fdb\u7eb8\u98de\u673a\u3002"
     cardSprite: {fileID: 0}
     collectionCard: {fileID: 7160025212783584724, guid: 4f35b708095b2754bafd7af485785ac8, type: 3}
-    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
+    characterSprite: {fileID: 21300000, guid: 8f41a69439b1488d92dc4ae777846137, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
-    usesPreviewArt: 1
+    usesPreviewArt: 0
     accent: {r: 0.45, g: 0.72, b: 0.45, a: 1}
   - routeId: C_sport
     stage: 1
-    title: "喜欢运动"
-    description: "童年的选择：喜欢运动"
-    cardTitle: "追风的孩子"
-    cardQuote: "和朋友一起跑向风。"
+    title: "\u5609\u8c6a"
+    description: "\u6b66\u5668\uff1a\u73a9\u5177\u62f3\u5957\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+    cardTitle: "\u5609\u8c6a"
+    cardQuote: "\u62ab\u4e0a\u62ab\u98ce\uff0c\u5c31\u6709\u4e86\u52c7\u6c14\u3002"
     cardSprite: {fileID: 0}
     collectionCard: {fileID: 7400024248769827469, guid: ebb0f0e75d450cc4b9c5b34b361ccccc, type: 3}
-    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
+    characterSprite: {fileID: 21300000, guid: ad9da9f7d4f94726816260b9eb17c311, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
-    usesPreviewArt: 1
+    usesPreviewArt: 0
     accent: {r: 0.45, g: 0.72, b: 0.45, a: 1}
   - routeId: T_football
     stage: 2
-    title: "奔向球场"
-    description: "少年的选择：奔向球场"
-    cardTitle: "少年小智"
-    cardQuote: "这是一首简单的歌，没有什么独特，我得到了惩罚啊～"
+    title: "\u4f53\u80b2\u751f"
+    description: "\u6b66\u5668\uff1a\u63a5\u529b\u68d2\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+    cardTitle: "\u4f53\u80b2\u751f"
+    cardQuote: "\u63a5\u8fc7\u8fd9\u4e00\u68d2\uff0c\u8dd1\u5411\u4e0b\u4e00\u7a0b\u3002"
     cardSprite: {fileID: 21300000, guid: 670a5a8d79c84d73aba0dee8e41958a0, type: 3}
     collectionCard: {fileID: 6428003295690546609, guid: f8622bb99cecba3469cc6a9b98b4c100, type: 3}
-    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
+    characterSprite: {fileID: 21300000, guid: d89bdb46768a41f9828ad8ebef2091e4, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
     usesPreviewArt: 0
     accent: {r: 0.3, g: 0.57, b: 0.85, a: 1}
   - routeId: T_science
     stage: 2
-    title: "钻研科学"
-    description: "少年的选择：钻研科学"
-    cardTitle: "未来的研究者"
-    cardQuote: "先问为什么，再试一次。"
+    title: "\u9ad8\u4e2d\u751f"
+    description: "\u6b66\u5668\uff1a\u8bfe\u672c\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+    cardTitle: "\u9ad8\u4e2d\u751f"
+    cardQuote: "\u7ffb\u8fc7\u8fd9\u4e00\u9875\uff0c\u518d\u5411\u524d\u4e00\u6b65\u3002"
     cardSprite: {fileID: 0}
     collectionCard: {fileID: 5372230971435167183, guid: 0f41b72a75246e74cb6a0a22c4274545, type: 3}
-    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
+    characterSprite: {fileID: 21300000, guid: 61873c83d3cc4d5b8bd1a864d3034b74, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
-    usesPreviewArt: 1
+    usesPreviewArt: 0
     accent: {r: 0.3, g: 0.57, b: 0.85, a: 1}
   - routeId: T_literature
     stage: 2
-    title: "热爱文字"
-    description: "少年的选择：热爱文字"
-    cardTitle: "写下青春"
-    cardQuote: "把不能说出口的心事写下来。"
+    title: "\u7cbe\u795e\u5c0f\u4f19"
+    description: "\u6b66\u5668\uff1a\u68d2\u7403\u68cd\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+    cardTitle: "\u7cbe\u795e\u5c0f\u4f19"
+    cardQuote: "\u4e0d\u7f81\u7684\u5916\u8868\uff0c\u85cf\u7740\u5c11\u5e74\u5fc3\u4e8b\u3002"
     cardSprite: {fileID: 0}
     collectionCard: {fileID: 6181596600054270840, guid: a5d3f4055e6d8b842bf788c3a8dd1a95, type: 3}
-    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
-    characterAnimator: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 1640f87095ee555a8bd14c8b0b8320d3, type: 3}
+    characterAnimator: {fileID: 9100000, guid: e72e4ca813ec5c64fafbc7dbad658649, type: 2}
+    characterReferenceHeight: 2.64
     characterVisualPrefab: {fileID: 0}
-    usesPreviewArt: 1
+    usesPreviewArt: 0
     accent: {r: 0.3, g: 0.57, b: 0.85, a: 1}
   - routeId: Y_doctor
     stage: 3
-    title: "成为医生"
-    description: "青年的选择：成为医生"
-    cardTitle: "白衣的日常"
-    cardQuote: "今天，也想接住一个人的不安。"
+    title: "\u767d\u9886"
+    description: "\u6b66\u5668\uff1a\u957f\u67c4\u96e8\u4f1e\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+    cardTitle: "\u767d\u9886"
+    cardQuote: "\u7a7f\u8fc7\u98ce\u96e8\uff0c\u5954\u5411\u81ea\u5df1\u7684\u751f\u6d3b\u3002"
     cardSprite: {fileID: 0}
     collectionCard: {fileID: 8542431478383383356, guid: 99cccf49f3fdf3f45b0f5ce617605624, type: 3}
-    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
-    characterAnimator: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: ae8c22949a354470aee32e3de7418b55, type: 3}
+    characterAnimator: {fileID: 9100000, guid: ad741e34c0fd419c977d2e31aabcb125, type: 2}
     characterVisualPrefab: {fileID: 0}
-    usesPreviewArt: 1
+    usesPreviewArt: 0
     accent: {r: 0.25, g: 0.58, b: 0.56, a: 1}
   - routeId: Y_teacher
     stage: 3
-    title: "成为老师"
-    description: "青年的选择：成为老师"
-    cardTitle: "课堂里的光"
-    cardQuote: "让另一个人看见自己的可能。"
+    title: "\u5916\u5356\u5458"
+    description: "\u6b66\u5668\uff1a\u5916\u5356\u4fdd\u6e29\u7bb1\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+    cardTitle: "\u5916\u5356\u5458"
+    cardQuote: "\u628a\u6bcf\u4e00\u4efd\u6e29\u70ed\u9001\u5230\u3002"
     cardSprite: {fileID: 0}
     collectionCard: {fileID: 3405552051171211382, guid: ff296b1443cd2f042aebe21fdeda1f81, type: 3}
-    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
+    characterSprite: {fileID: 21300000, guid: cc3a06d7d497497ca338b01e60cea3aa, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
-    usesPreviewArt: 1
+    usesPreviewArt: 0
     accent: {r: 0.25, g: 0.58, b: 0.56, a: 1}
   - routeId: Y_creator
     stage: 3
-    title: "自由创作"
-    description: "青年的选择：自由创作"
-    cardTitle: "自己的节奏"
-    cardQuote: "认真做着喜欢的事情。"
+    title: "\u908b\u9062\u7537"
+    description: "\u6b66\u5668\uff1a\u53ef\u4e50\u74f6\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+    cardTitle: "\u908b\u9062\u7537"
+    cardQuote: "\u65e5\u5b50\u6162\u4e00\u70b9\uff0c\u4e5f\u6709\u6ecb\u5473\u3002"
     cardSprite: {fileID: 0}
     collectionCard: {fileID: 3477108214547226924, guid: 239667c86ac021a4d886bb25398cfee3, type: 3}
-    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
+    characterSprite: {fileID: 21300000, guid: e01dd433bb6d486db6fdb65eedee8669, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
-    usesPreviewArt: 1
+    usesPreviewArt: 0
     accent: {r: 0.25, g: 0.58, b: 0.56, a: 1}
   - routeId: M_professional
     stage: 4
-    title: "专注事业"
-    description: "中年的选择：专注事业"
-    cardTitle: "深耕这一程"
-    cardQuote: "不再赶路，也在向前。"
+    title: "\u5de5\u4eba"
+    description: "\u6b66\u5668\uff1a\u6273\u624b\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+    cardTitle: "\u5de5\u4eba"
+    cardQuote: "\u7528\u53cc\u624b\uff0c\u6491\u8d77\u5e73\u51e1\u7684\u65e5\u5e38\u3002"
     cardSprite: {fileID: 0}
     collectionCard: {fileID: 1498495977983176187, guid: 8e6c62f9ef4036e42b1428c27f628197, type: 3}
-    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
-    characterAnimator: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: bf5a1f21985243d4b11d2d9b886fdbaf, type: 3}
+    characterAnimator: {fileID: 9100000, guid: e6d5af1cf0b04e5ea3bdff7d30d69fd2, type: 2}
     characterVisualPrefab: {fileID: 0}
-    usesPreviewArt: 1
+    usesPreviewArt: 0
     accent: {r: 0.75, g: 0.49, b: 0.31, a: 1}
   - routeId: M_family
     stage: 4
-    title: "陪伴家人"
-    description: "中年的选择：陪伴家人"
-    cardTitle: "回家的灯"
-    cardQuote: "给重要的人留一盏灯。"
+    title: "\u5564\u9152\u809a"
+    description: "\u6b66\u5668\uff1a\u9152\u74f6\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+    cardTitle: "\u5564\u9152\u809a"
+    cardQuote: "\u5fd9\u788c\u8fc7\u540e\uff0c\u7ed9\u81ea\u5df1\u6b47\u53e3\u6c14\u3002"
     cardSprite: {fileID: 0}
     collectionCard: {fileID: 5721492990102260392, guid: 6d7354dfccf0d7a46ad5ffa44376d4e2, type: 3}
-    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
+    characterSprite: {fileID: 21300000, guid: b4cdca6f591e4c0290782205f52c6392, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
-    usesPreviewArt: 1
+    usesPreviewArt: 0
     accent: {r: 0.75, g: 0.49, b: 0.31, a: 1}
   - routeId: M_balance
     stage: 4
-    title: "平衡生活"
-    description: "中年的选择：平衡生活"
-    cardTitle: "留白的日子"
-    cardQuote: "让责任和自己都有位置。"
+    title: "\u9493\u9c7c\u4f6c"
+    description: "\u6b66\u5668\uff1a\u9493\u9c7c\u7aff\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+    cardTitle: "\u9493\u9c7c\u4f6c"
+    cardQuote: "\u7b49\u4e00\u5c3e\u9c7c\uff0c\u4e5f\u7b49\u4e00\u9635\u6e05\u98ce\u3002"
     cardSprite: {fileID: 0}
     collectionCard: {fileID: 8578066600189709848, guid: a7868f24ddb310640bb9d4ae205b37be, type: 3}
-    characterSprite: {fileID: 21300000, guid: f96275d55a12d864484e592917f30bc1, type: 3}
+    characterSprite: {fileID: 21300000, guid: 4ff20414cbc94113b78c77fd2da958ed, type: 3}
     characterAnimator: {fileID: 0}
     characterVisualPrefab: {fileID: 0}
-    usesPreviewArt: 1
+    usesPreviewArt: 0
     accent: {r: 0.75, g: 0.49, b: 0.31, a: 1}
   lockedSilhouette: {fileID: 21300000, guid: 5d737309734f4ca7af97054bb3dd569e, type: 3}

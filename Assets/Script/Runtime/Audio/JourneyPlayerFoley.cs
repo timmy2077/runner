@@ -18,7 +18,7 @@ public sealed class JourneyPlayerFoley : MonoBehaviour
         previousX = x; initialized = true;
         var session = LifeJourneySession.Instance;
         var audio = JourneyAudio.Instance;
-        if (session == null || !session.IsPlaying || audio == null || audio.Settings == null)
+        if (session == null || !session.IsPlaying || audio == null || audio.Settings == null || player.MountedStroller != null)
         { distance = 0; return; }
         bool grounded = player.IsGrounded && body.velocity.y <= .1f;
         if (!grounded) airSeconds += Time.deltaTime;

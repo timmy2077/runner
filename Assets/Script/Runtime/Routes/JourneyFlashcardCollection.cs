@@ -35,8 +35,7 @@ public static class JourneyFlashcardCollection
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void ResetSession() { caches.Clear(); }
     public static bool Unlock(string id) => Data.Unlock(id);
-    // Test collections are kept separate from normal play, but this explicit preview
-    // action fills both so entering a stage from F8 does not hide the unlocked cards.
+
     public static int UnlockAllConfiguredForTesting(LifeJourneySettings campaign, JourneyRouteSettings routes)
     {
         if (!JourneyDebugTools.Available) return 0;
@@ -62,6 +61,7 @@ public static class JourneyFlashcardCollection
         }
         return added;
     }
+
     public static void Clear()
     {
         caches[Key] = new JourneyFlashcardData();

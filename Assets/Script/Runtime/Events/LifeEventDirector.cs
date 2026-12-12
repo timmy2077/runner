@@ -41,8 +41,7 @@ public class LifeEventDirector : MonoBehaviour
         if (journey.StageIndex < 1 || journey.StageIndex > 4) return;
         if (Settings != null && Settings.scheduleByProgress)
         {
-            TryOpenScheduledEvent();
-            return;
+            if (TryOpenScheduledEvent()) return;
         }
         foreach (var trigger in requests)
         {
@@ -55,11 +54,14 @@ public class LifeEventDirector : MonoBehaviour
                     Debug.LogWarning("人生事件点 " + trigger.name + " 无法触发：" + (error ?? "事件 ID 不存在/重复、阶段不匹配或碰撞器未启用。"), trigger);
                 continue;
             }
-            if (!LifeEventSettings.IsDue(item, journey.Course != null ? journey.Course.Progress : journey.Progress, EnteredBossArena)) continue;
+            if (Settings.scheduleByProgress && item.EffectiveTiming != LifeEventTiming.SceneTrigger) continue;
+            if (item.kind != LifeChoiceKind.StageBenefit && item.kind != LifeChoiceKind.Direction) continue;
             Trigger(item, trigger.name);
             break;
         }
     }
+
+    float OrdinaryRunProgress => journey.Course != null ? journey.Course.OrdinaryRunProgress : 0;
 
     bool EnteredBossArena => journey.Course != null && (journey.Course.HasBossArena
         ? journey.Course.IsInBossArena : journey.Encounter?.Definition != null
@@ -69,11 +71,11 @@ public class LifeEventDirector : MonoBehaviour
     // player's world position, never the ahead-of-camera prefab spawn callback.
     public bool TryOpenScheduledEvent()
     {
-        if (!journey.IsPlaying || journey.Run == null || Pending != null || Settings == null || !Settings.scheduleByProgress) return false;
+        if (!isActiveAndEnabled || !journey.IsPlaying || journey.Run == null || Pending != null || Settings == null || !Settings.scheduleByProgress) return false;
         var next = LifeEventSettings.NextScheduled(Settings.events, journey.StageIndex, journey.Run.lifeEvents,
-            journey.Course != null ? journey.Course.Progress : journey.Progress, EnteredBossArena);
+            OrdinaryRunProgress, EnteredBossArena, journey.Course != null ? journey.Course.TravelledDistance : 0);
         if (next == null || !next.IsValid(out _)) return false;
-        Trigger(next, next.kind == LifeChoiceKind.Direction ? "进入Boss关卡片段" : "关卡进度50%");
+        Trigger(next, "配置的出现时机：" + next.EffectiveTiming);
         return true;
     }
 
@@ -135,9 +137,9 @@ public class LifeEventDirector : MonoBehaviour
         }
         journey.SetEventState(JourneyState.EventResult);
         JourneyAudio.Play("Choice_Confirm");
-        panel.Show();
         LastStatus = "已选择 " + Pending.snapshot.options[SelectedIndex].optionId + (IsPreview ? "（预览，不改变人生与图鉴）" : "（本期效果已应用）");
         if (Settings != null && Settings.verboseLogging) Debug.Log(LastStatus);
+        Continue();
     }
 
     public void Continue()

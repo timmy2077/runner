@@ -64,7 +64,7 @@ MonoBehaviour:
     loop: 1
   - context: 7
     label: "图鉴 · 纸页间的微光（独立旋律）"
-    clip: {fileID: 8300000, guid: e7831425592f4fd5a2c196b65b3d5ab2, type: 3}
+    clip: {fileID: 0}
     enabled: 1
     volume: 0.57
     loop: 1

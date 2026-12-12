@@ -4,6 +4,8 @@ using UnityEngine;
 [DisallowMultipleComponent, RequireComponent(typeof(RectTransform)), DefaultExecutionOrder(-200)]
 public sealed class JourneySafeArea : MonoBehaviour
 {
+    [SerializeField, Tooltip("镜像左右避让，让居中界面保持在整屏中线。贴边控件关闭此项。")]
+    bool mirrorHorizontalInsets = true;
     RectTransform rect;
 
     public static RectTransform Create(RectTransform parent)
@@ -25,7 +27,7 @@ public sealed class JourneySafeArea : MonoBehaviour
     public void Apply(Rect safePixels, Vector2 screenSize)
     {
         if (rect == null) rect = (RectTransform)transform;
-        var normalized = Normalize(safePixels, screenSize);
+        var normalized = Normalize(safePixels, screenSize, mirrorHorizontalInsets);
         Vector2 min = normalized.min, max = normalized.max;
         if (rect.anchorMin == min && rect.anchorMax == max) return;
         // Keep authored padding in Canvas units, so it is added inside the safe area.
@@ -39,7 +41,7 @@ public sealed class JourneySafeArea : MonoBehaviour
 
     // Mirror horizontal cutout insets so centered UI stays at the screen center.
     // Keep top/bottom system insets independent, as required by gesture navigation.
-    public static Rect Normalize(Rect safePixels, Vector2 screenSize)
+    public static Rect Normalize(Rect safePixels, Vector2 screenSize, bool mirrorHorizontalInsets = true)
     {
         if (screenSize.x <= 0 || screenSize.y <= 0 || safePixels.width <= 0 || safePixels.height <= 0)
             return new Rect(0, 0, 1, 1);
@@ -51,7 +53,7 @@ public sealed class JourneySafeArea : MonoBehaviour
         float horizontalInset = Mathf.Max(left, 1f - right);
         // A viewport that excludes the screen center has no centered safe subset.
         // Preserve its usable rectangle instead of expanding into the cutout.
-        if (horizontalInset < 0.5f)
+        if (mirrorHorizontalInsets && horizontalInset < 0.5f)
         {
             left = horizontalInset;
             right = 1f - horizontalInset;

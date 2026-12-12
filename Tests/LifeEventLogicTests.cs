@@ -74,13 +74,13 @@ public static class LifeEventLogicTests
             var history = new LifeEventState();
             bool active = stage >= 1 && stage <= 4;
             check(LifeEventSettings.NextScheduled(events, stage, history, .4999f, false) == null, "no early midpoint or route");
-            check(LifeEventSettings.NextScheduled(events, stage, history, .5f, false) == (active ? midpoint : null), "midpoint boundary inclusive only in four stages");
+            check(LifeEventSettings.NextScheduled(events, stage, history, .5f, false) == (active ? midpoint : null), "ordinary running midpoint boundary inclusive only in four stages");
             history.pending = new LifeEventPending();
             check(LifeEventSettings.NextScheduled(events, stage, history, 1, true) == null, "pending event blocks another popup");
             history.pending = null;
             history.choices.Add(new LifeEventChoiceRecord { eventId = "mid" });
             check(LifeEventSettings.NextScheduled(events, stage, history, .99f, false) == null, "progress alone cannot open route before arena entry");
-            check(LifeEventSettings.NextScheduled(events, stage, history, .7f, true) == (active ? direction : null), "entering Boss chunk opens direction");
+            check(LifeEventSettings.NextScheduled(events, stage, history, 1, true) == (active ? direction : null), "entering Boss chunk opens direction");
             history.choices.Add(new LifeEventChoiceRecord { eventId = "route" });
             check(LifeEventSettings.NextScheduled(events, stage, history, 1, true) == null, "looping Boss chunk cannot duplicate route or open retired event");
             history.choices.Clear();

@@ -15,10 +15,18 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
     public Image backArtwork;
     public Image backLettering;
 
-    [Header("卡片彩虹反光")]
+    [Header("卡片角度反光")]
     public MeshRenderer highlightSurface;
     public bool enableHighlight = true;
     [Range(0, 1)] public float highlightStrength = .32f;
+    [Header("人物白边彩虹光")]
+    [Range(0, 1)] public float portraitRainbowStrength = .5f;
+    public Shader portraitRainbowShader;
+    Material portraitRainbowMaterial;
+    Material originalPortraitMaterial;
+    [Header("Boss 卡紫色幻光")]
+    [Range(0, 1)] public float bossHighlightStrength = .82f;
+    [Range(8, 80)] public float bossHighlightSharpness = 22f;
 
     [Header("渲染清晰度")]
     [Tooltip("预览贴图最小宽度；实际尺寸还会随屏幕显示像素提高。")]
@@ -52,6 +60,9 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
     MaterialPropertyBlock highlightProperties;
     float lastHighlightStrength = -1;
     bool lastHighlightEnabled;
+    bool bossHighlight;
+    float lastBossHighlightStrength = -1;
+    float lastBossHighlightSharpness = -1;
 
     void Awake() => Initialize();
 
@@ -70,32 +81,35 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
     {
         Initialize();
         unlocked = isUnlocked;
+        bossHighlight = source != null && source.bossCard;
         if (frontCard != null)
         {
             frontCard.applySkinOnEnable = false;
             frontCard.gameObject.SetActive(unlocked);
             if (unlocked && source != null)
             {
-                frontCard.skinCatalog = source.skinCatalog;
-                frontCard.ApplyStage(source.previewStage);
-                CopyImage(source.cardBackground, frontCard.cardBackground);
-                CopyImage(source.brand, frontCard.brand);
-                CopyImage(source.stageBadge, frontCard.stageBadge);
-                CopyImage(source.stageIcon, frontCard.stageIcon);
-                CopyImage(source.itemBackground, frontCard.itemBackground);
-                CopyImage(source.itemIcon, frontCard.itemIcon);
-                CopyImage(source.portrait, frontCard.portrait);
-                if (frontCard.portrait != null && source.portrait != null)
-                    frontCard.portrait.gameObject.SetActive(source.portrait.gameObject.activeSelf);
-                CopyText(source.cardTitle, frontCard.cardTitle);
-                CopyText(source.stage, frontCard.stage);
-                CopyText(source.quote, frontCard.quote);
-                CopyText(source.itemName, frontCard.itemName);
+                frontCard.CopyArtworkFrom(source);
             }
         }
         if (lockedFront != null) lockedFront.gameObject.SetActive(!unlocked);
         ApplyBack(source, unlocked);
+        ConfigurePortraitRainbow();
+        RefreshHighlight();
         UpdateFacing();
+    }
+
+    void ConfigurePortraitRainbow()
+    {
+        if (frontCard == null || frontCard.portrait == null) return;
+        var portrait = frontCard.portrait;
+        if (portraitRainbowMaterial == null)
+        {
+            var shader = portraitRainbowShader != null ? portraitRainbowShader : Resources.Load<Shader>("JourneyUI/CardPreview3D/PortraitRainbow");
+            if (shader == null) return;
+            originalPortraitMaterial = portrait.material;
+            portraitRainbowMaterial = new Material(shader) { name = "PortraitRainbow (Preview)", hideFlags = HideFlags.DontSave };
+        }
+        portrait.material = !bossHighlight && unlocked ? portraitRainbowMaterial : originalPortraitMaterial;
     }
 
     void ApplyBack(JourneyCollectionCardView source, bool isUnlocked)
@@ -166,7 +180,7 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
 
     public void Rotate(Vector2 pixels)
     {
-        angles.y += pixels.x * degreesPerPixel;
+        angles.y -= pixels.x * degreesPerPixel;
         angles.x = Mathf.Clamp(angles.x + pixels.y * degreesPerPixel, -pitchLimit, pitchLimit);
         if (Mathf.Abs(angles.y) > 3600) { float shift = Mathf.Round(angles.y / 360) * 360; angles.y -= shift; currentAngles.y -= shift; }
     }
@@ -204,7 +218,9 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
 
     void LateUpdate()
     {
-        if (lastHighlightStrength != highlightStrength || lastHighlightEnabled != enableHighlight) RefreshHighlight();
+        if (lastHighlightStrength != highlightStrength || lastHighlightEnabled != enableHighlight
+            || lastBossHighlightStrength != bossHighlightStrength || lastBossHighlightSharpness != bossHighlightSharpness)
+            RefreshHighlight();
         float factor = 1 - Mathf.Exp(-smoothing * Time.unscaledDeltaTime);
         currentAngles = Vector2.Lerp(currentAngles, angles, factor);
         currentPan = Vector2.Lerp(currentPan, pan, factor);
@@ -217,10 +233,17 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
         if (highlightSurface == null) return;
         lastHighlightStrength = highlightStrength;
         lastHighlightEnabled = enableHighlight;
-        highlightSurface.enabled = enableHighlight && highlightStrength > 0;
+        lastBossHighlightStrength = bossHighlightStrength;
+        lastBossHighlightSharpness = bossHighlightSharpness;
+        float strength = bossHighlight ? bossHighlightStrength : highlightStrength;
+        highlightSurface.enabled = enableHighlight && strength > 0;
         if (highlightProperties == null) highlightProperties = new MaterialPropertyBlock();
         highlightSurface.GetPropertyBlock(highlightProperties);
-        highlightProperties.SetFloat("_Strength", Mathf.Clamp01(highlightStrength));
+        highlightProperties.SetFloat("_Strength", Mathf.Clamp01(strength));
+        float ordinarySharpness = highlightSurface.sharedMaterial != null && highlightSurface.sharedMaterial.HasProperty("_Sharpness")
+            ? highlightSurface.sharedMaterial.GetFloat("_Sharpness") : 40;
+        highlightProperties.SetFloat("_Sharpness", bossHighlight ? Mathf.Max(8, bossHighlightSharpness) : ordinarySharpness);
+        highlightProperties.SetFloat("_PurpleMode", bossHighlight ? 1 : 0);
         highlightSurface.SetPropertyBlock(highlightProperties);
     }
 
@@ -230,6 +253,18 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
         cardPivot.localPosition = restPosition + new Vector3(currentPan.x, currentPan.y, 0);
         cardPivot.localRotation = Quaternion.Euler(currentAngles.x, currentAngles.y, 0);
         cardPivot.localScale = restScale * currentZoom;
+        if (portraitRainbowMaterial != null && frontCard != null && frontCard.portrait != null && !bossHighlight)
+        {
+            var pose = new Vector4(currentAngles.x * Mathf.Deg2Rad, currentAngles.y * Mathf.Deg2Rad, 0, 0);
+            portraitRainbowMaterial.SetFloat("_Strength", enableHighlight ? portraitRainbowStrength : 0);
+            portraitRainbowMaterial.SetVector("_CardAngles", pose);
+            var rendered = frontCard.portrait.materialForRendering;
+            if (rendered != null && rendered.shader == portraitRainbowMaterial.shader)
+            {
+                rendered.SetFloat("_Strength", enableHighlight ? portraitRainbowStrength : 0);
+                rendered.SetVector("_CardAngles", pose);
+            }
+        }
         UpdateFacing();
     }
 
@@ -242,7 +277,13 @@ public sealed class JourneyCardPreview3DRig : MonoBehaviour
     }
 
     void OnDisable() => ReleaseTarget();
-    void OnDestroy() => ReleaseTarget();
+    void OnDestroy()
+    {
+        ReleaseTarget();
+        if (portraitRainbowMaterial == null) return;
+        if (frontCard != null && frontCard.portrait != null) frontCard.portrait.material = originalPortraitMaterial;
+        if (Application.isPlaying) Destroy(portraitRainbowMaterial); else DestroyImmediate(portraitRainbowMaterial);
+    }
 
     void ReleaseTarget()
     {

@@ -1,3 +1,5 @@
+> 2026-12-09更新：旧Tools生成／验证工具、程序地形和蘑菇回忆系统已移除；F8测试工具已恢复，现行操作见《F8测试工具使用说明》。原有可编辑资产请结合当前Inspector使用，目录以《当前资源清理与动画目录说明》为准。
+
 # UI 预制体编辑说明
 
 ## 2026-12-06 心魔来袭预警图（素材已导入）
@@ -78,7 +80,18 @@
 - `SafeArea/Title`：暖赭金 #B9854B，真实 MiSansBoldSDF，字号 56，居中排版。
 - `SafeArea/Description`：深棕 #5C4129，MiSansRegularSDF，字号 26，自动换行；字号、行距、矩形大小直接编辑此 TMP。
 
-标准 CanvasScaler 使用 Expand 与 1280×720 参考分辨率，背景全屏，安全区只限制文字。JourneyScreenView 的 title、body 保留原引用，content 指向 SafeArea；去掉失效的按钮绑定和正文自动高度组件。`JourneyUI.ShowIntroduction` 继续填写当前时期名称、介绍和能力说明，不覆盖字体、颜色或布局。当前页面不设置开始按钮，沿用现有会话自动进关逻辑；本次仅调整视觉与资产引用。
+标准 CanvasScaler 使用 Expand 与 1280×720 参考分辨率，背景全屏，安全区只限制文字。JourneyScreenView 的 title、body 保留原引用，content 指向 SafeArea；去掉失效的按钮绑定和正文自动高度组件。`JourneyUI.ShowIntroduction` 仅填写当前时期名称与配置的介绍正文，不覆盖字体、颜色或布局。当前页面不设置开始按钮，沿用现有会话自动进关逻辑。
+
+2026-12-09：六时期介绍使用用户确认的精简文案，正文在 `Assets/Resources/LifeJourneySettings.asset → Stages → Introduction` 编辑。人物状态与生活场景搭配当前时期的能力变化；`JourneyUI.ShowIntroduction` 直接显示正文，不再额外拼接提示。时期过渡引用同一份 Introduction 时同步显示。原有动画、布局、字号和停留时间沿用预制体配置。
+
+- **幼年期**：你对什么都好奇，爬过房间的地板，慢慢认识这个世界。
+- **童年期**：秋千和滑梯装满了你的童年，你总想去更远的地方看看。现在可以跳跃和滑铲。
+- **少年期**：操场上的风吹起校服，你带着倔强，迫不及待地奔向未来。现在学会了冲刺。
+- **青年期**：你提着行李站在月台，开始独自决定人生的方向。你失去了冲刺的能力。
+- **中年期**：忙碌了一天，你在车站等车，心里惦记着家人。你失去了滑铲的能力。
+- **老年期**：你沿着水边散步，看看晚霞，聊聊往事。如今只能小幅跳跃。
+
+能力配置同步：童年 `canSprint=0`、`canSlide=1`；少年开放冲刺；青年起 `canSprint=0`；中年起 `canSlide=0`；老年保留 `jumpForce=4.5` 的小幅单跳且无二段跳。角色输入和 HUD 均读取时期能力开关。
 
 首次创建缺失的时期介绍使用 `JourneyUIPrefabBuilder.BuildSimpleStageIntroduction`。已有预制体不会自动重建；`Tools/Restyle-StageIntroduction.cs` 仅供隔离工程显式迁移。Unity 编译及六时期×四画幅（1280×720、960×720、1760×720、694×432）实际文案渲染通过，文字无溢出／越界，运行时保留作者字号与颜色；134 个自有脚本索引／元数据审核通过。预览和原预制体备份在 `outputs/stage-introduction`。
 

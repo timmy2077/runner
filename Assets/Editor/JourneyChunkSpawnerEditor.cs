@@ -56,7 +56,7 @@ public class JourneyChunkSpawnerEditor : Editor
         if (missing) EditorGUILayout.HelpBox("目录存在空引用，运行时会跳过；请补齐或删除空槽位。", MessageType.Warning);
         if (arenaInOrdinary) EditorGUILayout.HelpBox("BossChunk 已单独配置，普通列表中的同一引用会被跳过，避免先跑完整块才开始预警。请删除普通列表里重复的 BossChunk。", MessageType.Warning);
         if (duplicate) EditorGUILayout.HelpBox("同组重复引用会合并。请用 Appearance Count 配置连续重复次数。", MessageType.Warning);
-        if (unique == 0 && source.usePrefabChunks) EditorGUILayout.HelpBox("没有有效预制体，运行时将临时使用程序地形。", MessageType.Error);
+        if (unique == 0) EditorGUILayout.HelpBox("没有有效关卡预制体，运行时将停止加载。请补齐目录。", MessageType.Error);
         if (catalogue.Count == 1) EditorGUILayout.HelpBox("目录只有一个不同的预制体。增加不同片段后才能获得地形变化。", MessageType.Warning);
         if (source.spawnDistance <= 0 || float.IsNaN(source.spawnDistance) || float.IsInfinity(source.spawnDistance))
             EditorGUILayout.HelpBox("固定 / 备用长度必须是有效正数。自动拼接模式不要求它与预制体宽度相同。", MessageType.Error);
@@ -84,12 +84,6 @@ public class JourneyChunkSpawnerEditor : Editor
             EditorGUILayout.LabelField("已走 / 总距离", course.TravelledDistance.ToString("0.#") + " / " + course.TotalDistance.ToString("0.#") + " 米");
             EditorGUILayout.LabelField("最近预加载（不代表脚下）", "组 " + course.LastSpawnedGroup + " · " + course.LastSpawnedPrefab);
             EditorGUILayout.LabelField("活跃 / 池内", course.ActiveSegmentCount + " / " + course.PooledChunkCount);
-            using (new EditorGUI.DisabledScope(journey == null || (journey.State != JourneyState.Playing && journey.State != JourneyState.Paused)))
-            {
-                if (GUILayout.Button("测试：下一片段（先生成再传送）"))
-                    course.SeekProgress(course.ProgressInSegment(course.CurrentSegmentIndex + 1));
-                if (GUILayout.Button("测试：回到本关起点")) course.SeekProgress(0);
-            }
             Repaint();
         }
         EditorGUILayout.Space();
@@ -103,13 +97,11 @@ public class JourneyChunkSpawnerEditor : Editor
         if (settings == null) return;
         if (GUILayout.Button("阶段与能力配置")) Selection.activeObject = settings;
         if (GUILayout.Button("心魔与出招配置")) Selection.activeObject = settings.demonSettings;
-        if (GUILayout.Button("程序地形与障碍权重配置")) Selection.activeObject = settings.generationSettings;
     }
 
     void OnSceneGUI()
     {
         var source = (ChunkSpawner)target;
-        if (!source.usePrefabChunks) return;
         var journey = LifeJourneySession.Instance;
         var layout = source.connectByEdges ? JourneyChunkLayout.Build(source, journey != null && journey.Run != null ? journey.Run.routeSeed : 0) : null;
         float left = layout != null ? layout.edges[0] : source.initialSpawnPosition.x + source.chunkStartLocalX;

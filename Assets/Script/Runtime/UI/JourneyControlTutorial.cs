@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum JourneyTutorialAction { None, SwipeUp, SwipeDown, Jump, Slide }
+public enum JourneyTutorialAction { None, SwipeUp, SwipeDown, Jump, Slide, Skill }
 
 // One life's unlocks live in JourneyRunState, independent of HUD visibility/scenes.
 public static class JourneyControlTutorial
@@ -13,12 +13,13 @@ public static class JourneyControlTutorial
             var session = LifeJourneySession.Instance;
             if (session == null) return false;
             var tools = session.GetComponent<JourneyDebugTools>();
-            return tools != null ? tools.SkipControlTutorials : session.IsTestRun;
+            return tools != null ? tools.SkipControlTutorials : session.IsTestRun && session.StageIndex > (int)LifeStage.Childhood;
         }
     }
 
+
     public static int Bit(JourneyTutorialAction action) => action >= JourneyTutorialAction.SwipeUp
-        && action <= JourneyTutorialAction.Slide ? 1 << ((int)action - 1) : 0;
+        && action <= JourneyTutorialAction.Skill ? 1 << ((int)action - 1) : 0;
 
     public static bool IsUnlocked(JourneyTutorialAction action)
     {
@@ -34,6 +35,9 @@ public static class JourneyControlTutorial
         var tutorial = session.UI != null ? session.UI.ControlTutorial : null;
         if (tutorial != null && tutorial.CurrentStep != JourneyTutorialAction.None)
             return tutorial.CurrentStep == action;
+        if (session.Profile != null && session.Profile.stage == LifeStage.Childhood
+            && (action == JourneyTutorialAction.SwipeUp || action == JourneyTutorialAction.SwipeDown))
+            return IsUnlocked(JourneyTutorialAction.Jump) && IsUnlocked(JourneyTutorialAction.Slide);
         return IsUnlocked(action);
     }
 

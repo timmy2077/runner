@@ -15,17 +15,12 @@ public sealed class JourneyAudioSettingsEditor : Editor
         EditorGUIUtility.PingObject(settings);
     }
 
-    [MenuItem("浮生六阶/音频/打开完整试听页")]
-    public static void OpenAudition() => Application.OpenURL(new System.Uri(
-        System.IO.Path.Combine(Application.dataPath, "Audio/Preview~/音效试听.html")).AbsoluteUri);
-
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
         DrawPropertiesExcluding(serializedObject, "m_Script", "sounds");
         EditorGUILayout.Space();
         EditorGUILayout.HelpBox("展开条目可替换 Clip、调整音量与间隔。Key 由游戏事件使用，请保持唯一。选中音频后可在 Inspector 底部试听。环境草案默认关闭。", MessageType.Info);
-        if (GUILayout.Button("打开完整中文试听页")) OpenAudition();
         search = EditorGUILayout.TextField("搜索音效（中文 / Key）", search);
         var sounds = serializedObject.FindProperty("sounds");
         EditorGUILayout.LabelField("完整音效", sounds.arraySize + " 项");

@@ -12,10 +12,12 @@ public class LifeJourneySession : MonoBehaviour
     public LifeStageProfile Profile { get; private set; }
     public int StageIndex { get; private set; } = -1;
     public float Progress { get; private set; }
+    public float OldAgeRouteProgress => oldAgeFarewell != null
+        ? Mathf.Lerp(oldAgeDanmaku.BeforeFarewellProgress, 1, oldAgeFarewell.RouteProgress)
+        : oldAgeDanmaku != null ? oldAgeDanmaku.RouteProgress : 0;
     public bool IsStageScene => StageIndex >= 0 && Profile != null;
     public bool IsPlaying => IsStageScene && State == JourneyState.Playing;
     public bool EncounterActive => IsPlaying && Encounter != null && Encounter.IsPresent;
-    public float DurationScale => 1;
     public JourneyUI UI { get; private set; }
     public LifeEventDirector Events { get; private set; }
     public LifeCourseGenerator Course { get; private set; }
@@ -26,15 +28,36 @@ public class LifeJourneySession : MonoBehaviour
     public bool BossDefeated => EncounterResolved;
     public bool IsStageExiting { get; private set; }
     public bool HasPlayerExitedScreen { get; private set; }
+    public float StageExitStartX { get; private set; }
+    public float StageExitDistance { get; private set; }
+    // Same 1.02 viewport threshold and leftmost visible edge as UpdateStageExit.
+    public float ScreenExitRunDistance
+    {
+        get
+        {
+            var player = PlayerController.Instance;
+            var camera = Camera.main;
+            if (player == null || camera == null) return 0;
+            float left = player.GetComponent<Collider2D>().bounds.min.x;
+            foreach (var renderer in player.GetComponentsInChildren<SpriteRenderer>())
+                if (renderer.enabled && renderer.gameObject.activeInHierarchy) left = Mathf.Min(left, renderer.bounds.min.x);
+            float depth = camera.WorldToViewportPoint(player.transform.position).z;
+            float edge = camera.ViewportToWorldPoint(new Vector3(1.02f, .5f, depth)).x;
+            return Mathf.Max(0, edge - left);
+        }
+    }
 
     float debugProgress;
+    public bool IsTestRun { get; private set; }
     int restartStageToBegin = -1;
     bool openingRequested, hasSeenOpening;
-    public bool IsTestRun { get; private set; }
+    bool startedFromStageScene;
     float deathTimer;
     bool resuming;
     Coroutine resumeCountdown;
     JourneyPresentation presentation;
+    JourneyOldAgeDanmaku oldAgeDanmaku;
+    JourneyOldAgeFarewell oldAgeFarewell;
     AsyncOperation loading;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
@@ -59,6 +82,8 @@ public class LifeJourneySession : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        if (Application.isMobilePlatform)
+            Application.targetFrameRate = 60;
         Settings = LifeJourneySettings.Load();
         Run = null;
         gameObject.AddComponent<JourneyAudio>();
@@ -67,6 +92,7 @@ public class LifeJourneySession : MonoBehaviour
         musicRoot.AddComponent<JourneyMusic>();
         UI = gameObject.AddComponent<JourneyUI>();
         Events = gameObject.AddComponent<LifeEventDirector>();
+        oldAgeDanmaku = gameObject.AddComponent<JourneyOldAgeDanmaku>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         gameObject.AddComponent<JourneyDebugTools>();
 #endif
@@ -95,21 +121,22 @@ public class LifeJourneySession : MonoBehaviour
     {
         if (mode != LoadSceneMode.Single || Settings == null)
             return;
+        CancelOldAgeFarewell();
         StageIndex = Settings.FindStage(scene.name);
         Events.ClearRuntime();
         Course = null;
         Encounter = null;
         Progress = 0;
         IsStageExiting = HasPlayerExitedScreen = false;
+        StageExitStartX = StageExitDistance = 0;
         Profile = IsValidStage(StageIndex) ? Settings.stages[StageIndex] : null;
-        HideLegacyInterface(scene);
-        JourneyLegacyIsolation.Apply(scene);
         JourneyAudioChannel.RefreshSources();
         Events.Routes.ResetForStage();
         if (Profile == null)
         {
             restartStageToBegin = -1;
             Run = null;
+            startedFromStageScene = false;
             IsTestRun = false;
             State = JourneyState.Menu;
             Time.timeScale = 1;
@@ -120,6 +147,7 @@ public class LifeJourneySession : MonoBehaviour
         // Opening a stage directly in the editor starts a fresh session for that stage.
         if (Run == null || Run.stageIndex != StageIndex || Run.finished)
         {
+            startedFromStageScene = true;
             IsTestRun = Application.isEditor || Debug.isDebugBuild;
             Run = new JourneyRunState
             {
@@ -129,6 +157,7 @@ public class LifeJourneySession : MonoBehaviour
             };
         }
         JourneyFlashcardCollection.Unlock("stage_" + StageIndex);
+        oldAgeDanmaku?.ResetForStage();
         SetState(JourneyState.Introduction);
         presentation = Camera.main != null ? Camera.main.gameObject.AddComponent<JourneyPresentation>() : null;
         var encounterRoot = new GameObject("Journey Encounters");
@@ -136,27 +165,17 @@ public class LifeJourneySession : MonoBehaviour
         Encounter = encounterRoot.AddComponent<JourneyEncounterDirector>();
         Encounter.Initialize(this);
         // A restart keeps the completed loading frame until the new course is ready.
-        bool showOpening = StageIndex == 0 && openingRequested && !IsTestRun;
+        bool showOpening = StageIndex == 0 && openingRequested && !startedFromStageScene;
         openingRequested = false;
         if (showOpening)
             UI.ShowFirstIntroduction(() => { hasSeenOpening = true; BeginBirthSequence(); });
-        else if (StageIndex == 0 && !IsTestRun && string.IsNullOrEmpty(Run.playerName))
+        else if (StageIndex == 0 && !startedFromStageScene && string.IsNullOrEmpty(Run.playerName))
             BeginBirthSequence();
         else if (restartStageToBegin != StageIndex) UI.ShowIntroduction(Profile);
     }
 
-    static void HideLegacyInterface(Scene scene)
-    {
-        foreach (var root in scene.GetRootGameObjects())
-        {
-            foreach (var canvas in root.GetComponentsInChildren<Canvas>(true))
-                canvas.enabled = false;
-            foreach (var ui in root.GetComponentsInChildren<PuaseUI>(true))
-                ui.enabled = false;
-            foreach (var healthBar in root.GetComponentsInChildren<HealthBar>(true))
-                healthBar.enabled = false;
-        }
-    }
+
+
 
     bool IsValidStage(int stage) => Settings != null && stage >= 0 && stage < Settings.stages.Length;
     void Update()
@@ -187,6 +206,9 @@ public class LifeJourneySession : MonoBehaviour
             }
 
         }
+
+        if (Profile != null && Profile.stage == LifeStage.OldAge)
+            Progress = OldAgeRouteProgress;
 
         if (State == JourneyState.Ending && Input.GetKeyDown(KeyCode.Escape)) ReturnToMenu();
 
@@ -225,7 +247,6 @@ public class LifeJourneySession : MonoBehaviour
     public void RegisterCourse(LifeCourseGenerator course)
     {
         Course = course;
-        course.gameObject.AddComponent<JourneyLaneGuide>();
         if (debugProgress > 0)
         {
             course.SeekProgress(debugProgress);
@@ -240,6 +261,9 @@ public class LifeJourneySession : MonoBehaviour
         if (state != JourneyState.Paused)
             resuming = false;
         Time.timeScale = state == JourneyState.Playing || state == JourneyState.Menu || state == JourneyState.Loading ? 1 : 0;
+        if (state == JourneyState.Playing && UI != null && UI.ControlTutorial != null
+            && UI.ControlTutorial.IsWaitingForInput)
+            Time.timeScale = 0;
         if (state != JourneyState.Playing && PlayerController.Instance != null)
             PlayerController.Instance.ClearInput();
     }
@@ -253,7 +277,7 @@ public class LifeJourneySession : MonoBehaviour
         if (StageIndex > 0)
         {
             var previous = Settings.stages[StageIndex - 1];
-            if ((!previous.CanJump && Profile.CanJump) || (!previous.canDoubleJump && Profile.canDoubleJump)
+            if ((!previous.CanJump && Profile.CanJump)
                 || (!previous.canSprint && Profile.canSprint) || (!previous.canSlide && Profile.canSlide))
                 JourneyAudio.Play("Skill_Unlock");
         }
@@ -265,9 +289,10 @@ public class LifeJourneySession : MonoBehaviour
         if (loading != null || UI.IsOpeningIntroduction || UI.IsBirthSequence) return;
         openingRequested = !hasSeenOpening || UI.RepeatFirstIntroduction;
         if (Run != null) JourneyAudio.Play("Rebirth");
+        startedFromStageScene = false;
         IsTestRun = false;
-        restartStageToBegin = -1;
         debugProgress = 0;
+        restartStageToBegin = -1;
         Run = new JourneyRunState { routeSeed = NewRouteSeed() };
         LoadStage(0);
     }
@@ -275,13 +300,7 @@ public class LifeJourneySession : MonoBehaviour
     // Serialized legacy button adapters always start a new life.
     public void NewJourney(bool ignored) => NewJourney();
 
-    // Explicit editor/development preview; does not create or read a saved first-launch flag.
-    public void DebugPreviewFirstIntroduction()
-    {
-        if ((!JourneyDebugTools.Available) || loading != null) return;
-        hasSeenOpening = false;
-        NewJourney();
-    }
+
 
     public void RestartCurrentStage()
     {
@@ -313,15 +332,34 @@ public class LifeJourneySession : MonoBehaviour
         UI.ShowIntroduction(Profile, BeginStage);
     }
 
+
+
+    public void DebugPreviewFirstIntroduction()
+    {
+        if ((!JourneyDebugTools.Available) || loading != null) return;
+        hasSeenOpening = false;
+        NewJourney();
+    }
+
     public bool DebugEnterStage(int stage, float progress = 0)
     {
         if ((!JourneyDebugTools.Available) || !IsValidStage(stage) || loading != null) return false;
         IsTestRun = true;
+        startedFromStageScene = true;
         restartStageToBegin = -1;
         debugProgress = Mathf.Clamp(progress, 0, 0.99f);
         Run = new JourneyRunState { stageIndex = stage, routeSeed = NewRouteSeed(), completedStages = (1 << stage) - 1 };
         LoadStage(stage);
         return true;
+    }
+
+    public void CancelStageExitForTesting()
+    {
+        if (!JourneyDebugTools.Available) return;
+        IsStageExiting = HasPlayerExitedScreen = false;
+        StageExitStartX = StageExitDistance = 0;
+        PlayerController.Instance?.CancelStageExitRun();
+        if (Camera.main != null) Camera.main.GetComponent<CameraFollow>()?.ReleaseStageExit();
     }
 
     public void Die()
@@ -401,14 +439,7 @@ public class LifeJourneySession : MonoBehaviour
     }
 
 
-    public void Remember(int slot)
-    {
-        if (!IsPlaying || !Run.Remember(StageIndex, slot))
-            return;
-        string text = Profile.memories != null && slot < Profile.memories.Length ? Profile.memories[slot] : "记住这一刻。";
-        JourneyAudio.Play("Memory_Pickup");
-        UI.Notify(text, 5);
-    }
+
 
     public void CompleteStage()
     {
@@ -432,13 +463,65 @@ public class LifeJourneySession : MonoBehaviour
 
     public void BeginStageExit()
     {
+        if (oldAgeDanmaku != null && oldAgeDanmaku.ControlsEnding) return;
         if (!IsPlaying || IsStageExiting || !BossDefeated) return;
+        StageExitStartX = PlayerController.Instance != null ? PlayerController.Instance.transform.position.x : 0;
+        StageExitDistance = ScreenExitRunDistance;
         IsStageExiting = true;
         Progress = 1;
         Encounter?.CancelAttacks();
         UI.ShowBossWarning(false);
         PlayerController.Instance?.BeginStageExitRun();
         if (Camera.main != null) Camera.main.GetComponent<CameraFollow>()?.LockForStageExit();
+    }
+
+    public void BeginOldAgeReflectionInput()
+    {
+        if (!IsPlaying || Profile.stage != LifeStage.OldAge) return;
+        UI.ClearHeldInput();
+        SetState(JourneyState.ReflectionInput);
+    }
+
+    public void ResumeOldAgeReflection()
+    {
+        if (State != JourneyState.ReflectionInput) return;
+        UI.ClearHeldInput();
+        SetState(JourneyState.Playing);
+    }
+
+    public void FinishOldAgeReflection()
+    {
+        if (!IsPlaying || Profile.stage != LifeStage.OldAge || Run == null) return;
+        var prefab = Resources.Load<JourneyOldAgeFarewell>("JourneyUI/OldAge/OldAgeFarewell");
+        if (prefab == null)
+        {
+            Debug.LogError("缺少老年期墓碑离场预制体。", this);
+            return;
+        }
+        Encounter?.CancelAttacks();
+        SetState(JourneyState.Farewell);
+        UI.ShowFarewellHUD();
+        oldAgeFarewell = Instantiate(prefab, transform);
+        oldAgeFarewell.Begin(PlayerController.Instance, CompleteOldAgeFarewell);
+    }
+
+    void CompleteOldAgeFarewell()
+    {
+        if (State != JourneyState.Farewell || Run == null) return;
+        Run.completedStages |= 1 << StageIndex;
+        Run.finished = true;
+        UI.ClearHeldInput();
+        PlayerController.Instance?.FreezeBody();
+        SetState(JourneyState.Ending);
+        UI.ShowEnding();
+    }
+
+    void CancelOldAgeFarewell()
+    {
+        if (oldAgeFarewell == null) return;
+        oldAgeFarewell.Cancel();
+        Destroy(oldAgeFarewell.gameObject);
+        oldAgeFarewell = null;
     }
 
     void UpdateStageExit()
@@ -460,13 +543,7 @@ public class LifeJourneySession : MonoBehaviour
         CompleteStage();
     }
 
-    public void CancelStageExitForTesting()
-    {
-        if (!JourneyDebugTools.Available) return;
-        IsStageExiting = HasPlayerExitedScreen = false;
-        PlayerController.Instance?.CancelStageExitRun();
-        if (Camera.main != null) Camera.main.GetComponent<CameraFollow>()?.ReleaseStageExit();
-    }
+
 
     public void DefeatBoss()
     {
@@ -502,6 +579,7 @@ public class LifeJourneySession : MonoBehaviour
     {
         if (loading != null)
             return;
+        CancelOldAgeFarewell();
         CancelResumeCountdown();
         Events.ClearRuntime();
         Run = null;
@@ -515,6 +593,7 @@ public class LifeJourneySession : MonoBehaviour
     {
         if (!IsValidStage(stage) || loading != null)
             return;
+        CancelOldAgeFarewell();
         CancelResumeCountdown();
         Run.stageIndex = stage;
         UI.ClearHeldInput();

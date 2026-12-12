@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51021b53463048d6bd1ee269fb76174a, type: 3}
+  m_Name: JourneyOldAgeDanmakuSettings
+  m_EditorClassIdentifier: 
+  startDelay: 1
+  pairInterval: 2
+  lineDelay: 0.2
+  memorySpeed: 420
+  speedMultiplier: 0.6
+  farewellRoutePortion: 0.05
+  memories:
+  - stage: 0
+    firstLine: "幼年时，你第一次伸手拥抱这个世界。"
+    secondLine: "你凭借{trait}，战胜了{boss}。"
+    fallbackTrait: "好奇与依恋"
+    opponent: "初来的不安"
+  - stage: 1
+    firstLine: "童年时，你带着{trait}，勇敢地往前跑。"
+    secondLine: "你凭借自己的{trait}，战胜了{boss}。"
+    fallbackTrait: "勇敢"
+    opponent: "恐惧"
+  - stage: 2
+    firstLine: "少年时，你曾迷茫，也认真选择了{route}。"
+    secondLine: "你凭借自己的{trait}，战胜了{boss}。"
+    fallbackTrait: "坚持"
+    opponent: "焦虑"
+  - stage: 3
+    firstLine: "青年时，你在岔路口选择了{route}。"
+    secondLine: "你凭借自己的{trait}，战胜了{boss}。"
+    fallbackTrait: "独立"
+    opponent: "迷茫"
+  - stage: 4
+    firstLine: "中年时，你扛起生活，也没有忘记自己。"
+    secondLine: "你凭借自己的{trait}，战胜了{boss}。"
+    fallbackTrait: "坚韧"
+    opponent: "压力"
+  crowdCount: 60
+  crowdInterval: 0.25
+  maxConcurrent: 18
+  crowdRows: 4
+  crowdSpeed: {x: 210, y: 290}
+  horizontalGap: 70
+  finalSpeed: 270
+  finalColor: {r: 0.7254902, g: 0.5215686, b: 0.2941177, a: 1}
+  maxInputCharacters: 40
+  wishes:
+  - "愿你平安喜乐，万事胜意。"
+  - "愿你有被生活偏爱的运气。"
+  - "好好吃饭，好好睡觉。"
+  - "愿你走的每一步，都算数。"
+  - "愿今天的你，比昨天轻松一点。"
+  - "人生是旷野，去看看吧。"
+  - "允许一切发生，也允许自己慢下来。"
+  - "别急，花会沿路盛开。"
+  - "你已经做得很好了。"
+  - "把自己照顾好，比什么都重要。"
+  - "愿有人懂你的欲言又止。"
+  - "愿你始终有重新出发的勇气。"
+  - "累了就歇一歇，天不会塌。"
+  - "愿你心中有光，脚下有路。"
+  - "日子很长，慢慢走。"
+  - "不必满分，尽力就好。"
+  - "愿你还有热爱，也还有期待。"
+  - "愿远方的你，今天也被温柔以待。"
+  - "愿你奔向的，都是值得的人和事。"
+  - "愿家人平安，常有团圆。"
+  - "愿你喜欢自己，也被人喜欢。"
+  - "愿你能坦然说一句：我不后悔。"
+  - "别把自己的光弄丢了。"
+  - "没有白走的路，也没有白爱的清晨。"
+  - "愿你拥有说不的底气。"
+  - "愿你忙有所值，闲有所趣。"
+  - "生活有点难，但你真的很棒。"
+  - "愿你眼里有笑，心里有暖。"
+  - "愿所有等待，都有回响。"
+  - "今天也要给自己点个赞。"
+  - "愿你不慌不忙，也不负所望。"
+  - "做自己的太阳，无须借别人的光。"
+  - "你的人生，先让自己满意。"
+  - "愿你一路生花，也记得回家。"
+  - "慢一点也没关系，别停下就好。"
+  - "愿你睡个好觉，做个好梦。"
+  - "世界很大，烦恼可以很小。"
+  - "愿你偶尔躺平，也始终快乐。"
+  - "该吃吃，该喝喝，难事明天再说。"
+  - "愿你情绪稳定，钱包也稳定。"
+  - "祝你今天上班不内耗，下班有盼头。"
+  - "愿你的每次出发，都能平安抵达。"
+  - "别让昨天的雨，淋湿今天的自己。"
+  - "愿你带着勇敢，也带着柔软。"
+  - "愿你终于学会，和自己好好相处。"
+  - "下一站，也许就有好消息。"
+  - "愿你的努力，不辜负自己的热爱。"
+  - "做不到的事，就先放一放。"
+  - "愿你拥有很多很多小确幸。"
+  - "山高路远，记得一路看风景。"
+  - "愿你有钱也有闲，有人伴也有自由。"
+  - "今天的烦恼，今天到此为止。"
+  - "愿你不被年龄定义，依然闪闪发亮。"
+  - "愿你不赶时间，也不赶人生。"
+  - "愿你会为一顿热饭感到幸福。"
+  - "能走到这里的你，已经很了不起。"
+  - "愿你对过去释怀，对未来期待。"
+  - "愿我们都能成为自己喜欢的大人。"
+  - "愿世界和平，愿你我安好。"
+  - "这一生，辛苦你了。"
+  - "夯爆了"
+  - "不烧心"
+  - "中国购物开箱"
+  - "大结果"
+  - "一人公司"
+  - "中式 DNA 觉醒"
+  - "夯"
+  - "烧心"
+  - "老己"
+  - "幸福者退让"
+  - "严肃 xx"
+  - "纯过日子"
+  - "不吃压力"

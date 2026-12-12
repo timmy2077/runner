@@ -13,16 +13,66 @@ MonoBehaviour:
   m_Name: ChildhoodBoss
   m_EditorClassIdentifier: 
   title: "\u9ED1\u5F71\u602A"
+  defeatFlyoutSeconds: 0.65
+  defeatFlyoutRise: 0.6
   forms:
   - title: "\u9ED1\u5F71\u602A"
-    maxHealth: 10
+    maxHealth: 5
     sprite: {fileID: 21300000, guid: 98b7a6cdc154d984184c1041c830a2e0, type: 3}
+    hudPortrait: {fileID: 21300000, guid: a181daa13bea598680c41ede2f8c36ea, type: 3}
+    hudPortraitOffset: {x: 0, y: 0}
+    hudPortraitScale: 0.92
     visualHeight: 4.4
+    positionOffset: {x: 0, y: 0}
     flipX: 1
     transformationSeconds: 1
     warningSeconds: 2
     attackSeconds: 1.6
     recoverySeconds: 2.5
+    projectileReleaseNormalized: 0.2
+    laneDash:
+      warningMultiplier: 0.5
+      rushSeconds: 0.22
+      hiddenSeconds: 0.08
+      returnSeconds: 0.35
+      edgePadding: 0.3
+      groundClearance: 0.05
+      hitboxWidth: 1.4
+      hitboxHeight: 2.6
+      windupEndNormalized: 0.4275862
+      rushEndNormalized: 0.6344828
+      returnStartNormalized: 0.7724138
+    paperSpray:
+      enabled: 0
+      projectilePrefab: {fileID: 0}
+      count: 28
+      turnTwice: 0
+      turnWarningSeconds: 0.75
+      intervalSeconds: 0.06
+      burstPauseSeconds: 0
+      speed: 8
+      mouthAnchor: {x: 0.08, y: 0.55}
+      mouthOffset: {x: 0, y: 0}
+      laneHeight: 0.75
+      nearLaneArtworkOffsetY: 0
+      settleDistance: 2.5
+    paperRain: 0
+    paperRainSeconds: 1
+    rainPaperScale: 1
+    summonAnimation: {fileID: 0}
+    sprayAnimationScale: 1
+    summonAnimationScale: 1
+    trainCharge: 0
+    trainWarningSeconds: 4
+    signSummon:
+      enabled: 0
+      sprite: {fileID: 0}
+      laneIntervalSeconds: 1
+      riseSeconds: 0.35
+      activeSeconds: 1.6
+      width: 1.5
+      height: 2.6
+      targetOffsetX: 0.6
     animations:
       idle: {fileID: 7400000, guid: 75133bfa7f852cb42a68dc87acc2ccc8, type: 2}
       appear: {fileID: 0}

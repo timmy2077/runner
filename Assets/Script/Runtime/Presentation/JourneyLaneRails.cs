@@ -10,7 +10,6 @@ public class JourneyLaneRails : MonoBehaviour
     [Tooltip("拖动此对象的 Y 位置，调整远道脚底高度。")]
     public Transform farRay;
     [Min(1)] public float rayLength = 36;
-    public bool showInGame = true;
 
     public bool IsConfigured => nearRay != null && farRay != null;
     public float Height(int lane) => (lane == 0 ? nearRay : farRay).position.y;

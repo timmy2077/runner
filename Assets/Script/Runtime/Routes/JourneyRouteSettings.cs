@@ -16,6 +16,8 @@ public class JourneyRouteDefinition
     public JourneyCollectionCardView collectionCard;
     public Sprite characterSprite;
     public RuntimeAnimatorController characterAnimator;
+    [Min(0), Tooltip("统一画布动作的参考身高（未乘显示缩放）。0沿用玩家默认值；512px／PPU150、站立高396px的动作填2.64，避免滑铲／跳跃帧被逐帧撑高。")]
+    public float characterReferenceHeight;
     [Tooltip("仅含视觉的预制体。不要放控制器、刚体或碰撞器。为空则使用角色图片。")]
     public GameObject characterVisualPrefab;
     [Tooltip("原型期间复用少年样例立绘。替换为正式方向角色后关闭。")]

@@ -926,6 +926,7 @@ MonoBehaviour:
   seekSeconds: 2
   keyboardNavigation: 1
   controlsHoldSeconds: 2.5
+  resumeAfterDragSeconds: 1
   alwaysShowNavigation: 1
   animationConfigured: 1
   goldenNavigationConfigured: 1
@@ -2087,6 +2088,7 @@ GameObject:
   - component: {fileID: 4681169468507613074}
   - component: {fileID: 683257220114207124}
   - component: {fileID: 2411257441548632597}
+  - component: {fileID: 2019589201739502450}
   m_Layer: 5
   m_Name: FilmFrame
   m_TagString: Untagged
@@ -2213,6 +2215,19 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2019589201739502450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9109387253878430014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7cd97486f66472ead6aafc6424b5c8e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  introduction: {fileID: 2426704014450450923}
 --- !u!1 &9124047067242444509
 GameObject:
   m_ObjectHideFlags: 0

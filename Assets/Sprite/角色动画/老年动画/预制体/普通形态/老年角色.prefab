@@ -43,7 +43,6 @@ GameObject:
   - component: {fileID: 2805115814332403312}
   - component: {fileID: 3502251193636321980}
   - component: {fileID: 7992668455843022014}
-  - component: {fileID: 1041613819313190155}
   m_Layer: 0
   m_Name: 老年角色
   m_TagString: Player
@@ -84,13 +83,10 @@ MonoBehaviour:
   moveSpeed: 3
   sprintSpeed: 10
   jumpForce: 9
-  doubleJumpSpeed: 8
+  doubleJumpSpeed: 0
   slideDuration: 0.72
   laneChangeSeconds: 0.6
   damage: 1
-  damageText: {fileID: 0}
-  energy: 0
-  energyText: {fileID: 0}
   healthText: {fileID: 0}
   groundLayer:
     serializedVersion: 2
@@ -100,7 +96,7 @@ MonoBehaviour:
   jumpTakeoffSeconds: 0.08
   jumpLandingSeconds: 0.2
   jumpApexSpeed: 1.2
-  routeArtworkHeight: 3.15
+  routeArtworkHeight: 2.7
   artworkReferenceHeight: 2.64
 --- !u!50 &3502251193636321980
 Rigidbody2D:
@@ -164,21 +160,6 @@ CapsuleCollider2D:
   m_Offset: {x: -0.003961563, y: -0.035654783}
   m_Size: {x: 0.5396166, y: 0.92869043}
   m_Direction: 0
---- !u!114 &1041613819313190155
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3815757791224095311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2d7057ab9af77884faf8394fbbc16923, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  maxEnergy: 3
-  prefabToSpawn: {fileID: 2179537855901228172, guid: e62050d30451f774aa2fa8921d8d5a5c, type: 3}
-  spawnPosition: {fileID: 4968673584616927904}
 --- !u!1 &6631650564097420643
 GameObject:
   m_ObjectHideFlags: 0
@@ -238,7 +219,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: -0.5, z: 0}
-  m_LocalScale: {x: 1.193181818, y: 1.193181818, z: 1}
+  m_LocalScale: {x: 1.022727273, y: 1.022727273, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 654524096558974775}

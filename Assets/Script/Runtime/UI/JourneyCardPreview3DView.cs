@@ -53,17 +53,25 @@ public sealed class JourneyCardPreview3DView : MonoBehaviour
         gameObject.SetActive(true);
         shown = true;
         Canvas.ForceUpdateCanvases();
-        if (Rig == null && rigPrefab != null)
+        if (Rig == null)
         {
-            // One independent rig per viewer; never recreate or relayout its UI on opening.
-            Rig = Instantiate(rigPrefab);
-            Rig.name = "CardPreview3DRenderRig";
-            Rig.transform.position = previewOrigin;
+            // Recover a missing instance reference from the authored runtime catalog.
+            var prefab = rigPrefab != null ? rigPrefab : JourneyUIPrefabs.Load()?.cardPreviewRig;
+            if (prefab != null)
+            {
+                rigPrefab = prefab;
+                // One independent rig per viewer; never rebuild the card UI on opening.
+                Rig = Instantiate(prefab);
+                Rig.name = "CardPreview3DRenderRig";
+                Rig.transform.position = previewOrigin;
+            }
         }
         if (Rig == null)
         {
-            Debug.LogError("3D 卡片展示缺少 Rig Prefab，请检查 CardPreview3D 预制体。", this);
+            Debug.LogError("3D 卡片展示缺少 Rig Prefab，请检查 CardPreview3D 预制体或 JourneyUIPrefabs 的 Card Preview Rig。", this);
+            var callback = closed;
             Hide();
+            callback?.Invoke();
             return;
         }
         Rig.gameObject.SetActive(true);

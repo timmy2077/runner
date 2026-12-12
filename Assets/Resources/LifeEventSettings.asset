@@ -11,278 +11,294 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ca354ed113d040a3a09e9eedd52e3fdb, type: 3}
   m_Name: LifeEventSettings
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   events:
   - eventId: C01
     stage: 1
     kind: 0
-    triggerProgress: 0.5
-    title: "给自己一份支持"
-    prompt: "每个人都可以有自己的节奏。选择一份陪你走过这段时期的帮助。"
+    timing: 0
+    triggerProgress: 0.63
+    triggerDistance: 0
+    title: "\u7ED9\u81EA\u5DF1\u4E00\u4EFD\u652F\u6301"
+    prompt: "\u6BCF\u4E2A\u4EBA\u90FD\u53EF\u4EE5\u6709\u81EA\u5DF1\u7684\u8282\u594F\u3002\u9009\u62E9\u4E00\u4EFD\u966A\u4F60\u8D70\u8FC7\u8FD9\u6BB5\u65F6\u671F\u7684\u5E2E\u52A9\u3002"
     options:
     - optionId: C01_A
-      answer: "允许别人帮助我"
-      traitName: "一次守护"
-      plannedEffect: "本期抵挡一次障碍接触，随后短暂保护。"
-      resultText: "这一次，你选择了允许别人帮助我。"
-      narrativeFlag: ""
-      routeId: ""
+      answer: "\u5141\u8bb8\u522b\u4eba\u5e2e\u52a9\u6211"
+      traitName: "\u4e00\u6b21\u5b88\u62a4"
+      plannedEffect: "\u672C\u671F\u62B5\u6321\u4E00\u6B21\u969C\u788D\u63A5\u89E6\uFF0C\u968F\u540E\u77ED\u6682\u4FDD\u62A4\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5141\u8bb8\u522b\u4eba\u5e2e\u52a9\u6211\u3002"
+      narrativeFlag: 
+      routeId: 
       benefit: 1
       benefitAmount: 1
     - optionId: C01_B
-      answer: "先看清前面的路"
-      traitName: "多一点观察"
-      plannedEffect: "本期 Boss 危险预告延长0.5秒。"
-      resultText: "这一次，你选择了先看清前面的路。"
-      narrativeFlag: ""
-      routeId: ""
+      answer: "\u5148\u770b\u6e05\u524d\u9762\u7684\u8def"
+      traitName: "\u591a\u4e00\u70b9\u89c2\u5bdf"
+      plannedEffect: "\u672C\u671F Boss \u5371\u9669\u9884\u544A\u5EF6\u957F0.5\u79D2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5148\u770b\u6e05\u524d\u9762\u7684\u8def\u3002"
+      narrativeFlag: 
+      routeId: 
       benefit: 2
       benefitAmount: 0.5
     - optionId: C01_C
-      answer: "留一点喘息的时间"
-      traitName: "从容起步"
-      plannedEffect: "本期每次抉择后继续前行，保护3秒。"
-      resultText: "这一次，你选择了留一点喘息的时间。"
-      narrativeFlag: ""
-      routeId: ""
+      answer: "\u7559\u4e00\u70b9\u5598\u606f\u7684\u65f6\u95f4"
+      traitName: "\u4ece\u5bb9\u8d77\u6b65"
+      plannedEffect: "\u672C\u671F\u6BCF\u6B21\u6289\u62E9\u540E\u7EE7\u7EED\u524D\u884C\uFF0C\u4FDD\u62A43\u79D2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u7559\u4e00\u70b9\u5598\u606f\u7684\u65f6\u95f4\u3002"
+      narrativeFlag: 
+      routeId: 
       benefit: 3
       benefitAmount: 3
   - eventId: C02
     stage: 1
     kind: 1
+    timing: 0
     triggerProgress: 0.5
-    title: "这一次，走向哪里"
-    prompt: "三条路都值得认真走过。你的选择会改变这一时期的角色，并留下一张闪卡。"
+    triggerDistance: 0
+    title: "\u8FD9\u4E00\u6B21\uFF0C\u8D70\u5411\u54EA\u91CC"
+    prompt: "\u4E09\u6761\u8DEF\u90FD\u503C\u5F97\u8BA4\u771F\u8D70\u8FC7\u3002\u4F60\u7684\u9009\u62E9\u4F1A\u6539\u53D8\u8FD9\u4E00\u65F6\u671F\u7684\u89D2\u8272\uFF0C\u5E76\u7559\u4E0B\u4E00\u5F20\u95EA\u5361\u3002"
     options:
     - optionId: C02_A
-      answer: "探索自然"
-      traitName: "小小探索家"
-      plannedEffect: "切换这一时期的角色，获得对应闪卡并加入图鉴。"
-      resultText: "这一次，你选择了探索自然。"
-      narrativeFlag: "C_explorer"
-      routeId: "C_explorer"
+      answer: "\u9752\u86d9\u5c0f\u5b50"
+      traitName: "\u9752\u86d9\u5c0f\u5b50"
+      plannedEffect: "\u6b66\u5668\uff1a\u9752\u86d9\u6c34\u67aa\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u9752\u86d9\u5c0f\u5b50\u5f62\u6001\u3002"
+      narrativeFlag: C_explorer
+      routeId: C_explorer
       benefit: 0
       benefitAmount: 0
     - optionId: C02_B
-      answer: "学习绘画"
-      traitName: "画出想象"
-      plannedEffect: "切换这一时期的角色，获得对应闪卡并加入图鉴。"
-      resultText: "这一次，你选择了学习绘画。"
-      narrativeFlag: "C_artist"
-      routeId: "C_artist"
+      answer: "\u5c0f\u5b66\u751f"
+      traitName: "\u5c0f\u5b66\u751f"
+      plannedEffect: "\u6b66\u5668\uff1a\u7eb8\u98de\u673a\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5c0f\u5b66\u751f\u5f62\u6001\u3002"
+      narrativeFlag: C_artist
+      routeId: C_artist
       benefit: 0
       benefitAmount: 0
     - optionId: C02_C
-      answer: "喜欢运动"
-      traitName: "追风的孩子"
-      plannedEffect: "切换这一时期的角色，获得对应闪卡并加入图鉴。"
-      resultText: "这一次，你选择了喜欢运动。"
-      narrativeFlag: "C_sport"
-      routeId: "C_sport"
+      answer: "\u5609\u8c6a"
+      traitName: "\u5609\u8c6a"
+      plannedEffect: "\u6b66\u5668\uff1a\u73a9\u5177\u62f3\u5957\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5609\u8c6a\u5f62\u6001\u3002"
+      narrativeFlag: C_sport
+      routeId: C_sport
       benefit: 0
       benefitAmount: 0
   - eventId: T01
     stage: 2
     kind: 0
-    triggerProgress: 0.5
-    title: "给自己一份支持"
-    prompt: "每个人都可以有自己的节奏。选择一份陪你走过这段时期的帮助。"
+    timing: 0
+    triggerProgress: 0.62299997
+    triggerDistance: 0
+    title: "\u7ED9\u81EA\u5DF1\u4E00\u4EFD\u652F\u6301"
+    prompt: "\u6BCF\u4E2A\u4EBA\u90FD\u53EF\u4EE5\u6709\u81EA\u5DF1\u7684\u8282\u594F\u3002\u9009\u62E9\u4E00\u4EFD\u966A\u4F60\u8D70\u8FC7\u8FD9\u6BB5\u65F6\u671F\u7684\u5E2E\u52A9\u3002"
     options:
     - optionId: T01_A
-      answer: "允许别人帮助我"
-      traitName: "一次守护"
-      plannedEffect: "本期抵挡一次障碍接触，随后短暂保护。"
-      resultText: "这一次，你选择了允许别人帮助我。"
-      narrativeFlag: ""
-      routeId: ""
+      answer: "\u5141\u8bb8\u522b\u4eba\u5e2e\u52a9\u6211"
+      traitName: "\u4e00\u6b21\u5b88\u62a4"
+      plannedEffect: "\u672C\u671F\u62B5\u6321\u4E00\u6B21\u969C\u788D\u63A5\u89E6\uFF0C\u968F\u540E\u77ED\u6682\u4FDD\u62A4\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5141\u8bb8\u522b\u4eba\u5e2e\u52a9\u6211\u3002"
+      narrativeFlag: 
+      routeId: 
       benefit: 1
       benefitAmount: 1
     - optionId: T01_B
-      answer: "先看清前面的路"
-      traitName: "多一点观察"
-      plannedEffect: "本期 Boss 危险预告延长0.5秒。"
-      resultText: "这一次，你选择了先看清前面的路。"
-      narrativeFlag: ""
-      routeId: ""
+      answer: "\u5148\u770b\u6e05\u524d\u9762\u7684\u8def"
+      traitName: "\u591a\u4e00\u70b9\u89c2\u5bdf"
+      plannedEffect: "\u672C\u671F Boss \u5371\u9669\u9884\u544A\u5EF6\u957F0.5\u79D2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5148\u770b\u6e05\u524d\u9762\u7684\u8def\u3002"
+      narrativeFlag: 
+      routeId: 
       benefit: 2
       benefitAmount: 0.5
     - optionId: T01_C
-      answer: "留一点喘息的时间"
-      traitName: "从容起步"
-      plannedEffect: "本期每次抉择后继续前行，保护3秒。"
-      resultText: "这一次，你选择了留一点喘息的时间。"
-      narrativeFlag: ""
-      routeId: ""
+      answer: "\u7559\u4e00\u70b9\u5598\u606f\u7684\u65f6\u95f4"
+      traitName: "\u4ece\u5bb9\u8d77\u6b65"
+      plannedEffect: "\u672C\u671F\u6BCF\u6B21\u6289\u62E9\u540E\u7EE7\u7EED\u524D\u884C\uFF0C\u4FDD\u62A43\u79D2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u7559\u4e00\u70b9\u5598\u606f\u7684\u65f6\u95f4\u3002"
+      narrativeFlag: 
+      routeId: 
       benefit: 3
       benefitAmount: 3
   - eventId: T02
     stage: 2
     kind: 1
+    timing: 0
     triggerProgress: 0.5
-    title: "这一次，走向哪里"
-    prompt: "三条路都值得认真走过。你的选择会改变这一时期的角色，并留下一张闪卡。"
+    triggerDistance: 0
+    title: "\u8FD9\u4E00\u6B21\uFF0C\u8D70\u5411\u54EA\u91CC"
+    prompt: "\u4E09\u6761\u8DEF\u90FD\u503C\u5F97\u8BA4\u771F\u8D70\u8FC7\u3002\u4F60\u7684\u9009\u62E9\u4F1A\u6539\u53D8\u8FD9\u4E00\u65F6\u671F\u7684\u89D2\u8272\uFF0C\u5E76\u7559\u4E0B\u4E00\u5F20\u95EA\u5361\u3002"
     options:
     - optionId: T02_A
-      answer: "奔向球场"
-      traitName: "少年小智"
-      plannedEffect: "切换这一时期的角色，获得对应闪卡并加入图鉴。"
-      resultText: "这一次，你选择了奔向球场。"
-      narrativeFlag: "T_football"
-      routeId: "T_football"
+      answer: "\u4f53\u80b2\u751f"
+      traitName: "\u4f53\u80b2\u751f"
+      plannedEffect: "\u6b66\u5668\uff1a\u63a5\u529b\u68d2\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u4f53\u80b2\u751f\u5f62\u6001\u3002"
+      narrativeFlag: T_football
+      routeId: T_football
       benefit: 0
       benefitAmount: 0
     - optionId: T02_B
-      answer: "钻研科学"
-      traitName: "未来的研究者"
-      plannedEffect: "切换这一时期的角色，获得对应闪卡并加入图鉴。"
-      resultText: "这一次，你选择了钻研科学。"
-      narrativeFlag: "T_science"
-      routeId: "T_science"
+      answer: "\u9ad8\u4e2d\u751f"
+      traitName: "\u9ad8\u4e2d\u751f"
+      plannedEffect: "\u6b66\u5668\uff1a\u8bfe\u672c\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u9ad8\u4e2d\u751f\u5f62\u6001\u3002"
+      narrativeFlag: T_science
+      routeId: T_science
       benefit: 0
       benefitAmount: 0
     - optionId: T02_C
-      answer: "热爱文字"
-      traitName: "写下青春"
-      plannedEffect: "切换这一时期的角色，获得对应闪卡并加入图鉴。"
-      resultText: "这一次，你选择了热爱文字。"
-      narrativeFlag: "T_literature"
-      routeId: "T_literature"
+      answer: "\u7cbe\u795e\u5c0f\u4f19"
+      traitName: "\u7cbe\u795e\u5c0f\u4f19"
+      plannedEffect: "\u6b66\u5668\uff1a\u68d2\u7403\u68cd\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u7cbe\u795e\u5c0f\u4f19\u5f62\u6001\u3002"
+      narrativeFlag: T_literature
+      routeId: T_literature
       benefit: 0
       benefitAmount: 0
   - eventId: Y01
     stage: 3
     kind: 0
+    timing: 0
     triggerProgress: 0.5
-    title: "给自己一份支持"
-    prompt: "每个人都可以有自己的节奏。选择一份陪你走过这段时期的帮助。"
+    triggerDistance: 0
+    title: "\u7ED9\u81EA\u5DF1\u4E00\u4EFD\u652F\u6301"
+    prompt: "\u6BCF\u4E2A\u4EBA\u90FD\u53EF\u4EE5\u6709\u81EA\u5DF1\u7684\u8282\u594F\u3002\u9009\u62E9\u4E00\u4EFD\u966A\u4F60\u8D70\u8FC7\u8FD9\u6BB5\u65F6\u671F\u7684\u5E2E\u52A9\u3002"
     options:
     - optionId: Y01_A
-      answer: "允许别人帮助我"
-      traitName: "一次守护"
-      plannedEffect: "本期抵挡一次障碍接触，随后短暂保护。"
-      resultText: "这一次，你选择了允许别人帮助我。"
-      narrativeFlag: ""
-      routeId: ""
+      answer: "\u5141\u8bb8\u522b\u4eba\u5e2e\u52a9\u6211"
+      traitName: "\u4e00\u6b21\u5b88\u62a4"
+      plannedEffect: "\u672C\u671F\u62B5\u6321\u4E00\u6B21\u969C\u788D\u63A5\u89E6\uFF0C\u968F\u540E\u77ED\u6682\u4FDD\u62A4\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5141\u8bb8\u522b\u4eba\u5e2e\u52a9\u6211\u3002"
+      narrativeFlag: 
+      routeId: 
       benefit: 1
       benefitAmount: 1
     - optionId: Y01_B
-      answer: "先看清前面的路"
-      traitName: "多一点观察"
-      plannedEffect: "本期 Boss 危险预告延长0.5秒。"
-      resultText: "这一次，你选择了先看清前面的路。"
-      narrativeFlag: ""
-      routeId: ""
+      answer: "\u5148\u770b\u6e05\u524d\u9762\u7684\u8def"
+      traitName: "\u591a\u4e00\u70b9\u89c2\u5bdf"
+      plannedEffect: "\u672C\u671F Boss \u5371\u9669\u9884\u544A\u5EF6\u957F0.5\u79D2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5148\u770b\u6e05\u524d\u9762\u7684\u8def\u3002"
+      narrativeFlag: 
+      routeId: 
       benefit: 2
       benefitAmount: 0.5
     - optionId: Y01_C
-      answer: "留一点喘息的时间"
-      traitName: "从容起步"
-      plannedEffect: "本期每次抉择后继续前行，保护3秒。"
-      resultText: "这一次，你选择了留一点喘息的时间。"
-      narrativeFlag: ""
-      routeId: ""
+      answer: "\u7559\u4e00\u70b9\u5598\u606f\u7684\u65f6\u95f4"
+      traitName: "\u4ece\u5bb9\u8d77\u6b65"
+      plannedEffect: "\u672C\u671F\u6BCF\u6B21\u6289\u62E9\u540E\u7EE7\u7EED\u524D\u884C\uFF0C\u4FDD\u62A43\u79D2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u7559\u4e00\u70b9\u5598\u606f\u7684\u65f6\u95f4\u3002"
+      narrativeFlag: 
+      routeId: 
       benefit: 3
       benefitAmount: 3
   - eventId: Y02
     stage: 3
     kind: 1
+    timing: 0
     triggerProgress: 0.5
-    title: "这一次，走向哪里"
-    prompt: "三条路都值得认真走过。你的选择会改变这一时期的角色，并留下一张闪卡。"
+    triggerDistance: 0
+    title: "\u8FD9\u4E00\u6B21\uFF0C\u8D70\u5411\u54EA\u91CC"
+    prompt: "\u4E09\u6761\u8DEF\u90FD\u503C\u5F97\u8BA4\u771F\u8D70\u8FC7\u3002\u4F60\u7684\u9009\u62E9\u4F1A\u6539\u53D8\u8FD9\u4E00\u65F6\u671F\u7684\u89D2\u8272\uFF0C\u5E76\u7559\u4E0B\u4E00\u5F20\u95EA\u5361\u3002"
     options:
     - optionId: Y02_A
-      answer: "成为医生"
-      traitName: "白衣的日常"
-      plannedEffect: "切换这一时期的角色，获得对应闪卡并加入图鉴。"
-      resultText: "这一次，你选择了成为医生。"
-      narrativeFlag: "Y_doctor"
-      routeId: "Y_doctor"
+      answer: "\u767d\u9886"
+      traitName: "\u767d\u9886"
+      plannedEffect: "\u6b66\u5668\uff1a\u957f\u67c4\u96e8\u4f1e\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u767d\u9886\u5f62\u6001\u3002"
+      narrativeFlag: Y_doctor
+      routeId: Y_doctor
       benefit: 0
       benefitAmount: 0
     - optionId: Y02_B
-      answer: "成为老师"
-      traitName: "课堂里的光"
-      plannedEffect: "切换这一时期的角色，获得对应闪卡并加入图鉴。"
-      resultText: "这一次，你选择了成为老师。"
-      narrativeFlag: "Y_teacher"
-      routeId: "Y_teacher"
+      answer: "\u5916\u5356\u5458"
+      traitName: "\u5916\u5356\u5458"
+      plannedEffect: "\u6b66\u5668\uff1a\u5916\u5356\u4fdd\u6e29\u7bb1\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5916\u5356\u5458\u5f62\u6001\u3002"
+      narrativeFlag: Y_teacher
+      routeId: Y_teacher
       benefit: 0
       benefitAmount: 0
     - optionId: Y02_C
-      answer: "自由创作"
-      traitName: "自己的节奏"
-      plannedEffect: "切换这一时期的角色，获得对应闪卡并加入图鉴。"
-      resultText: "这一次，你选择了自由创作。"
-      narrativeFlag: "Y_creator"
-      routeId: "Y_creator"
+      answer: "\u908b\u9062\u7537"
+      traitName: "\u908b\u9062\u7537"
+      plannedEffect: "\u6b66\u5668\uff1a\u53ef\u4e50\u74f6\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u908b\u9062\u7537\u5f62\u6001\u3002"
+      narrativeFlag: Y_creator
+      routeId: Y_creator
       benefit: 0
       benefitAmount: 0
   - eventId: M01
     stage: 4
     kind: 0
+    timing: 0
     triggerProgress: 0.5
-    title: "给自己一份支持"
-    prompt: "每个人都可以有自己的节奏。选择一份陪你走过这段时期的帮助。"
+    triggerDistance: 0
+    title: "\u7ED9\u81EA\u5DF1\u4E00\u4EFD\u652F\u6301"
+    prompt: "\u6BCF\u4E2A\u4EBA\u90FD\u53EF\u4EE5\u6709\u81EA\u5DF1\u7684\u8282\u594F\u3002\u9009\u62E9\u4E00\u4EFD\u966A\u4F60\u8D70\u8FC7\u8FD9\u6BB5\u65F6\u671F\u7684\u5E2E\u52A9\u3002"
     options:
     - optionId: M01_A
-      answer: "允许别人帮助我"
-      traitName: "一次守护"
-      plannedEffect: "本期抵挡一次障碍接触，随后短暂保护。"
-      resultText: "这一次，你选择了允许别人帮助我。"
-      narrativeFlag: ""
-      routeId: ""
+      answer: "\u5141\u8bb8\u522b\u4eba\u5e2e\u52a9\u6211"
+      traitName: "\u4e00\u6b21\u5b88\u62a4"
+      plannedEffect: "\u672C\u671F\u62B5\u6321\u4E00\u6B21\u969C\u788D\u63A5\u89E6\uFF0C\u968F\u540E\u77ED\u6682\u4FDD\u62A4\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5141\u8bb8\u522b\u4eba\u5e2e\u52a9\u6211\u3002"
+      narrativeFlag: 
+      routeId: 
       benefit: 1
       benefitAmount: 1
     - optionId: M01_B
-      answer: "先看清前面的路"
-      traitName: "多一点观察"
-      plannedEffect: "本期 Boss 危险预告延长0.5秒。"
-      resultText: "这一次，你选择了先看清前面的路。"
-      narrativeFlag: ""
-      routeId: ""
+      answer: "\u5148\u770b\u6e05\u524d\u9762\u7684\u8def"
+      traitName: "\u591a\u4e00\u70b9\u89c2\u5bdf"
+      plannedEffect: "\u672C\u671F Boss \u5371\u9669\u9884\u544A\u5EF6\u957F0.5\u79D2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5148\u770b\u6e05\u524d\u9762\u7684\u8def\u3002"
+      narrativeFlag: 
+      routeId: 
       benefit: 2
       benefitAmount: 0.5
     - optionId: M01_C
-      answer: "留一点喘息的时间"
-      traitName: "从容起步"
-      plannedEffect: "本期每次抉择后继续前行，保护3秒。"
-      resultText: "这一次，你选择了留一点喘息的时间。"
-      narrativeFlag: ""
-      routeId: ""
+      answer: "\u7559\u4e00\u70b9\u5598\u606f\u7684\u65f6\u95f4"
+      traitName: "\u4ece\u5bb9\u8d77\u6b65"
+      plannedEffect: "\u672C\u671F\u6BCF\u6B21\u6289\u62E9\u540E\u7EE7\u7EED\u524D\u884C\uFF0C\u4FDD\u62A43\u79D2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u7559\u4e00\u70b9\u5598\u606f\u7684\u65f6\u95f4\u3002"
+      narrativeFlag: 
+      routeId: 
       benefit: 3
       benefitAmount: 3
   - eventId: M02
     stage: 4
     kind: 1
+    timing: 0
     triggerProgress: 0.5
-    title: "这一次，走向哪里"
-    prompt: "三条路都值得认真走过。你的选择会改变这一时期的角色，并留下一张闪卡。"
+    triggerDistance: 0
+    title: "\u8FD9\u4E00\u6B21\uFF0C\u8D70\u5411\u54EA\u91CC"
+    prompt: "\u4E09\u6761\u8DEF\u90FD\u503C\u5F97\u8BA4\u771F\u8D70\u8FC7\u3002\u4F60\u7684\u9009\u62E9\u4F1A\u6539\u53D8\u8FD9\u4E00\u65F6\u671F\u7684\u89D2\u8272\uFF0C\u5E76\u7559\u4E0B\u4E00\u5F20\u95EA\u5361\u3002"
     options:
     - optionId: M02_A
-      answer: "专注事业"
-      traitName: "深耕这一程"
-      plannedEffect: "切换这一时期的角色，获得对应闪卡并加入图鉴。"
-      resultText: "这一次，你选择了专注事业。"
-      narrativeFlag: "M_professional"
-      routeId: "M_professional"
+      answer: "\u5de5\u4eba"
+      traitName: "\u5de5\u4eba"
+      plannedEffect: "\u6b66\u5668\uff1a\u6273\u624b\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5de5\u4eba\u5f62\u6001\u3002"
+      narrativeFlag: M_professional
+      routeId: M_professional
       benefit: 0
       benefitAmount: 0
     - optionId: M02_B
-      answer: "陪伴家人"
-      traitName: "回家的灯"
-      plannedEffect: "切换这一时期的角色，获得对应闪卡并加入图鉴。"
-      resultText: "这一次，你选择了陪伴家人。"
-      narrativeFlag: "M_family"
-      routeId: "M_family"
+      answer: "\u5564\u9152\u809a"
+      traitName: "\u5564\u9152\u809a"
+      plannedEffect: "\u6b66\u5668\uff1a\u9152\u74f6\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u5564\u9152\u809a\u5f62\u6001\u3002"
+      narrativeFlag: M_family
+      routeId: M_family
       benefit: 0
       benefitAmount: 0
     - optionId: M02_C
-      answer: "平衡生活"
-      traitName: "留白的日子"
-      plannedEffect: "切换这一时期的角色，获得对应闪卡并加入图鉴。"
-      resultText: "这一次，你选择了平衡生活。"
-      narrativeFlag: "M_balance"
-      routeId: "M_balance"
+      answer: "\u9493\u9c7c\u4f6c"
+      traitName: "\u9493\u9c7c\u4f6c"
+      plannedEffect: "\u6b66\u5668\uff1a\u9493\u9c7c\u7aff\n\u6280\u80fd\uff1a\u5bf9 Boss \u9020\u62101\u70b9\u4f24\u5bb3\uff0c\u51b7\u53745\u79d2\u3002"
+      resultText: "\u8fd9\u4e00\u6b21\uff0c\u4f60\u9009\u62e9\u4e86\u9493\u9c7c\u4f6c\u5f62\u6001\u3002"
+      narrativeFlag: M_balance
+      routeId: M_balance
       benefit: 0
       benefitAmount: 0
   scheduleByProgress: 1

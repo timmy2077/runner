@@ -13,7 +13,14 @@ public sealed class BossPresentation : MonoBehaviour
     BossFormDefinition form;
     Sprite fallback;
     float height = 2.2f, normalSpeed = 1;
-    bool paused;
+    bool paused, manualAttackPose;
+    AnimationClip skillAttack, skillTelegraph;
+    float skillScale = 1, activeScale = 1;
+    [Min(.05f), SerializeField] float hitFlashSeconds = .24f;
+    [SerializeField] Color hitFlashColor = new Color(1, .25f, .25f, 1);
+    float hitFlashRemaining;
+    public void FlashHit() { hitFlashRemaining = hitFlashSeconds; }
+    void Update() { if (!paused) hitFlashRemaining = Mathf.Max(0, hitFlashRemaining - Time.deltaTime); }
     Bounds contentBounds;
     readonly Dictionary<Sprite, Vector2[]> spriteVertices = new Dictionary<Sprite, Vector2[]>();
     public SpriteRenderer Renderer => visual;
@@ -53,6 +60,8 @@ public sealed class BossPresentation : MonoBehaviour
     public void Configure(BossFormDefinition value, Sprite fallbackSprite, float fallbackHeight)
     {
         form = value;
+        skillAttack = skillTelegraph = null;
+        skillScale = activeScale = 1;
         fallback = value != null && value.sprite != null ? value.sprite : fallbackSprite;
         height = value != null ? value.visualHeight : fallbackHeight;
         visual.transform.localPosition = Vector3.zero;
@@ -93,6 +102,8 @@ public sealed class BossPresentation : MonoBehaviour
 
     AnimationClip Clip(BossAnimationState state)
     {
+        if (state == BossAnimationState.Attack && skillAttack != null) return skillAttack;
+        if (state == BossAnimationState.Telegraph && skillTelegraph != null) return skillTelegraph;
         var animations = form != null ? form.animations : null;
         if (animations == null) return null;
         var clip = animations.Get(state);
@@ -101,10 +112,34 @@ public sealed class BossPresentation : MonoBehaviour
             ? null : animations.idle;
     }
 
+    public void SetSkillAnimations(AnimationClip attack, AnimationClip telegraph, float scale = 1)
+    {
+        skillAttack = attack;
+        skillTelegraph = telegraph;
+        skillScale = Mathf.Max(.1f, scale);
+        if (overrides == null) return;
+        var clips = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+        overrides.GetOverrides(clips);
+        for (int i = 0; i < clips.Count; i++)
+        {
+            var key = clips[i].Key;
+            if (key.name == "BossSlot_Attack") clips[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, Clip(BossAnimationState.Attack));
+            else if (key.name == "BossSlot_Telegraph") clips[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, Clip(BossAnimationState.Telegraph));
+        }
+        overrides.ApplyOverrides(clips);
+    }
+
     public void Play(BossAnimationState state, float duration = 0)
     {
+        manualAttackPose = false;
+        activeScale = state == BossAnimationState.Attack || state == BossAnimationState.Telegraph ? skillScale : 1;
+        if (state == BossAnimationState.Telegraph && form != null && form.animations != null
+            && skillTelegraph != null && skillTelegraph == form.animations.idle) activeScale = 1;
+        if (visual != null) visual.transform.localScale = Vector3.one;
         if (animator == null || animator.runtimeAnimatorController == null) return;
-        var clip = form != null && form.animations != null ? form.animations.Get(state) : null;
+        var clip = state == BossAnimationState.Attack && skillAttack != null ? skillAttack
+            : state == BossAnimationState.Telegraph && skillTelegraph != null ? skillTelegraph
+            : form != null && form.animations != null ? form.animations.Get(state) : null;
         if (clip == null && (state == BossAnimationState.Transform || state == BossAnimationState.Death))
         {
             normalSpeed = 0;
@@ -117,19 +152,66 @@ public sealed class BossPresentation : MonoBehaviour
         animator.Update(0);
     }
 
+    // Read the evaluated animation in LateUpdate, after Animator applies this frame.
+    // During a hurt action, do not release a shot against an unrelated pose.
+    public float AttackProgress(float fallbackProgress)
+    {
+        if (form == null || form.animations == null || form.animations.attack == null
+            || animator == null || animator.runtimeAnimatorController == null || !animator.isInitialized)
+            return Mathf.Clamp01(fallbackProgress);
+        var state = animator.GetCurrentAnimatorStateInfo(0);
+        return state.IsName(BossAnimationState.Attack.ToString()) ? Mathf.Clamp01(state.normalizedTime) : -1;
+    }
+
+    // Sample the existing clip in sections: retreat during warning, pounce during
+    // the fast crossing, recovery during re-entry. Gameplay owns the crossing path.
+    public void SampleAttackPose(float normalized)
+    {
+        if (animator == null || animator.runtimeAnimatorController == null) return;
+        manualAttackPose = true;
+        activeScale = skillScale;
+        animator.speed = 0;
+        animator.Play(BossAnimationState.Attack.ToString(), 0, Mathf.Clamp01(normalized));
+        animator.Update(0);
+    }
+
+    public Vector3 AttackTranslationWorld => visual != null && visual.transform.parent != null
+        ? visual.transform.parent.TransformVector(visual.transform.localPosition) : Vector3.zero;
+
+    public void EndManualAttackPose()
+    {
+        manualAttackPose = false;
+        if (animator != null) animator.speed = paused ? 0 : normalSpeed;
+    }
+
+    public void FreezeDefeatedPose()
+    {
+        // Keep the exact current pose/scale while gameplay knocks the root offscreen.
+        manualAttackPose = true;
+        normalSpeed = 0;
+        hitFlashRemaining = 0;
+        if (animator != null) animator.speed = 0;
+    }
+
     public void SetPaused(bool value)
     {
         paused = value;
-        if (animator != null) animator.speed = value ? 0 : normalSpeed;
+        if (animator != null) animator.speed = value || manualAttackPose ? 0 : normalSpeed;
     }
 
     public void SetDisplay(float scale, Color color)
     {
         float size = fallback != null ? height / Mathf.Max(0.01f, contentBounds.size.y) : 1;
-        var mountScale = new Vector3(FlipX ? -size : size, size, size) * scale;
+        var mountScale = new Vector3(FlipX ? -size : size, size, size) * (scale * activeScale);
         appearance.localScale = mountScale;
         // Mirror the complete animated mount, including authored pounce translation.
         appearance.localPosition = -Vector3.Scale(contentBounds.center, mountScale);
+        if (hitFlashRemaining > 0 && Mathf.FloorToInt(hitFlashRemaining * 30) % 2 == 0)
+        {
+            float alpha = color.a;
+            color = hitFlashColor;
+            color.a = alpha;
+        }
         visual.color = color;
     }
 

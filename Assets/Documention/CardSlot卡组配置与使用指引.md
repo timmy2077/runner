@@ -1,3 +1,5 @@
+> 2026-12-09更新：旧Tools生成／验证工具、程序地形和蘑菇回忆系统已移除；F8测试工具已恢复，现行操作见《F8测试工具使用说明》。原有可编辑资产请结合当前Inspector使用，目录以《当前资源清理与动画目录说明》为准。
+
 # CardSlot 卡组配置与使用指引
 
 ## 资源位置
@@ -36,7 +38,9 @@
 | ItemCaption | “专武”，仅为原卡面中的图鉴标签，不新增装备系统 |
 | ItemBackground | 原“专武底.png”，用配置的时期颜色着色 |
 | ItemBackground/ItemIcon | 右下角道具图 |
-| ItemBackground/ItemName | 道具名称，独立 TMP |
+| ItemBackground/ItemName | 有专武时的道具名称，独立 TMP |
+| ItemBackground/NoWeaponContent | 仅无专武时启用的居中 Horizontal Layout Group |
+| ItemBackground/NoWeaponContent/NoWeaponName | 独立 TMP“无”，固定14号，整栏居中 |
 
 位置、间距、大小直接修改 RectTransform。文字内容、字号、颜色、对齐直接修改 TextMeshProUGUI。文字默认开启 Auto Size，可在组件中关闭后输入固定字号；所有文字保持 MiSansRegularSDF 和 Normal，不叠加模拟粗体。
 

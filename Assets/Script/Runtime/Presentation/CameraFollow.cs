@@ -8,6 +8,8 @@ public class CameraFollow : MonoBehaviour
     public Vector2 minPosition;
     bool hasCourseStart;
     float courseStartX;
+    bool hasCourseEnd;
+    float courseEndX;
     float previousHalfWidth = -1;
     public bool IsExitLocked { get; private set; }
     public void LockForStageExit() { IsExitLocked = true; }
@@ -44,6 +46,13 @@ public class CameraFollow : MonoBehaviour
         ClampToCourseStart();
     }
 
+    public void SetCourseEnd(float rightEdge)
+    {
+        hasCourseEnd = true;
+        courseEndX = rightEdge;
+        ClampToCourseStart();
+    }
+
     void ClampToCourseStart()
     {
         var camera = GetComponent<Camera>();
@@ -51,6 +60,8 @@ public class CameraFollow : MonoBehaviour
         minPosition.x = courseStartX + camera.orthographicSize * camera.aspect;
         var position = transform.position;
         position.x = Mathf.Max(position.x, minPosition.x);
+        if (hasCourseEnd)
+            position.x = Mathf.Min(position.x, Mathf.Max(minPosition.x, courseEndX - camera.orthographicSize * camera.aspect));
         transform.position = position;
     }
 
@@ -64,8 +75,15 @@ public class CameraFollow : MonoBehaviour
             // Recalculate after window/aspect changes. Fixed six-unit look-ahead can hide the player.
             minPosition.x = courseStartX + halfWidth;
             lookAhead = Mathf.Clamp(lookAhead, -halfWidth * 0.6f, halfWidth * 0.6f);
+            var session = LifeJourneySession.Instance;
+            var encounter = session != null ? session.Encounter : null;
+            if (encounter != null && encounter.IsPresent && encounter.Definition != null && encounter.Definition.playerViewportX > 0)
+                lookAhead = (.5f - encounter.Definition.playerViewportX) * halfWidth * 2;
         }
-        return Mathf.Max(playerX + lookAhead, minPosition.x);
+        float x = Mathf.Max(playerX + lookAhead, minPosition.x);
+        if (hasCourseEnd && camera != null && camera.orthographic)
+            x = Mathf.Min(x, Mathf.Max(minPosition.x, courseEndX - camera.orthographicSize * camera.aspect));
+        return x;
     }
 
     public void SnapToTarget(Transform player)

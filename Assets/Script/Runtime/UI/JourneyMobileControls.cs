@@ -32,8 +32,10 @@ public sealed class JourneyMobileControls : MonoBehaviour
     {
         get
         {
-            if (!isActiveAndEnabled || PlayerController.Instance == null || Time.timeScale <= 0) return false;
             var session = LifeJourneySession.Instance;
+            bool tutorialInput = session != null && session.UI != null && session.UI.ControlTutorial != null
+                && session.UI.ControlTutorial.IsWaitingForLaneInput;
+            if (!isActiveAndEnabled || PlayerController.Instance == null || (Time.timeScale <= 0 && !tutorialInput)) return false;
             return session == null || (session.IsPlaying && !session.IsStageExiting
                 && (session.UI == null || !session.UI.IsShowingDialog));
         }

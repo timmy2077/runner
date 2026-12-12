@@ -76,7 +76,7 @@ public class JourneyRouteRuntime : MonoBehaviour
     {
         if (PlayerController.Instance != null)
         {
-            PlayerController.Instance.SetRouteAppearance(route.characterSprite, route.characterAnimator, route.characterVisualPrefab);
+            PlayerController.Instance.SetRouteAppearance(route.characterSprite, route.characterAnimator, route.characterVisualPrefab, route.characterReferenceHeight);
             JourneyAudio.Play("Character_Change");
         }
     }
